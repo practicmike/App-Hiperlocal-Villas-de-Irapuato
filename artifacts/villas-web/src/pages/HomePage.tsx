@@ -565,7 +565,10 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
             >
               <LocateFixed size={18} /> o explora lo que hay cerca
             </button>
-            <div className="mt-1 flex justify-center gap-2">
+            <div className="mt-1 flex flex-wrap justify-center gap-2">
+              <Link href="/vivir" className="flex items-center gap-2 rounded-full border border-casas/40 bg-panel/90 px-4 py-2.5 text-sm font-bold text-casas">
+                <Home size={16} /> Vivir aquí
+              </Link>
               {!guest && (
                 <button onClick={openSaved} className="flex items-center gap-2 rounded-full border border-white/10 bg-panel/90 px-4 py-2.5 text-sm font-bold">
                   <Bookmark size={16} /> Guardados{saved.ids.length > 0 && <span className="text-casas">{saved.ids.length}</span>}

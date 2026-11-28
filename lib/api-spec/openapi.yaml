@@ -13,6 +13,7 @@ tags:
   - name: auth
   - name: universe
   - name: admin
+  - name: homes
 paths:
   /healthz:
     get:
@@ -1387,6 +1388,142 @@ paths:
         "204":
           description: Resuelta
 
+  # ----------------------------------------------------------------- vivir aquí
+  /homes/wish:
+    get:
+      operationId: getMyHomeWish
+      tags: [homes]
+      summary: La búsqueda de casa de quien pregunta (vecino con sesión o visitante con su cookie)
+      responses:
+        "200":
+          description: Su búsqueda, o null si no tiene
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyHomeWishState"
+    post:
+      operationId: saveMyHomeWish
+      tags: [homes]
+      summary: Publicar (o reescribir) lo que busca. La IA lo lee y quita datos personales
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeWishInput"
+      responses:
+        "201":
+          description: Publicada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyHomeWish"
+    patch:
+      operationId: updateMyHomeWish
+      tags: [homes]
+      summary: Corregir lo que entendimos, pausar, cerrar o renovar 30 días
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeWishUpdate"
+      responses:
+        "200":
+          description: Actualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyHomeWish"
+  /homes/offers/{id}/response:
+    post:
+      operationId: respondHomeOffer
+      tags: [homes]
+      summary: Aceptar (compartir contacto) o rechazar una casa ofrecida
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeOfferAnswer"
+      responses:
+        "200":
+          description: Respuesta guardada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomeOfferAnswerResult"
+  /merchant/homes:
+    get:
+      operationId: merchantGetHomes
+      tags: [merchant]
+      summary: Quien ofrece casa ve quién quiere vivir en Villas (sin nombres) y sus ofertas
+      responses:
+        "200":
+          description: Demanda y ofertas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OffererHomes"
+  /merchant/homes/offers:
+    post:
+      operationId: merchantOfferHome
+      tags: [merchant]
+      summary: Ofrecer una de sus casas a una búsqueda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeOfferInput"
+      responses:
+        "201":
+          description: Enviada
+  /admin/homes:
+    get:
+      operationId: adminListHomes
+      tags: [admin]
+      summary: Todas las búsquedas con sus datos privados, ofertas y casas que les quedan
+      responses:
+        "200":
+          description: Búsquedas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminHomes"
+  /admin/homes/wishes/{id}:
+    patch:
+      operationId: adminUpdateHomeWish
+      tags: [admin]
+      summary: Editar el texto público (quitar datos personales) o despublicar
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminHomeWishUpdate"
+      responses:
+        "204":
+          description: Actualizada
+  /admin/homes/offers:
+    post:
+      operationId: adminOfferHome
+      tags: [admin]
+      summary: El creador ofrece una casa a una búsqueda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeOfferInput"
+      responses:
+        "201":
+          description: Enviada
+
 components:
   parameters:
     IdParam:
@@ -1713,7 +1850,10 @@ components:
         receivedThisMonth:
           type: integer
           description: Vecinos que le mandaron otros comercios, este mes
-      required: [placeId, placeName, welcomeOffer, todayVisits, totalVisits, neighbors, recent, kind, news, slug, sentThisMonth, receivedThisMonth]
+        isProperty:
+          type: boolean
+          description: El link es de una casa (venta o renta), no de un comercio
+      required: [placeId, placeName, welcomeOffer, todayVisits, totalVisits, neighbors, recent, kind, news, slug, sentThisMonth, receivedThisMonth, isProperty]
     MerchantRecentVisit:
       type: object
       properties:
@@ -2882,3 +3022,388 @@ components:
           type: string
           format: date-time
       required: [id, placeName, residentName, residentPhone, message, resolved, createdAt]
+    HomeOperation:
+      type: string
+      enum: [renta, venta]
+    HomeWishStatus:
+      type: string
+      enum: [active, paused, closed, hidden, expired]
+    HomeOfferStatus:
+      type: string
+      enum: [sent, accepted, declined, expired]
+    HomeOfferVia:
+      type: string
+      enum: [directo, creador]
+    HomeWishFacts:
+      type: object
+      properties:
+        operation:
+          anyOf:
+            - $ref: "#/components/schemas/HomeOperation"
+            - type: "null"
+        bedrooms:
+          type: [integer, "null"]
+        budgetMax:
+          type: [integer, "null"]
+        moveWhen:
+          type: [string, "null"]
+        tags:
+          type: array
+          items:
+            type: string
+      required: [operation, bedrooms, budgetMax, moveWhen, tags]
+    HomeMatch:
+      type: object
+      properties:
+        placeId:
+          type: string
+          format: uuid
+        score:
+          type: integer
+          description: 0 a 100
+        ok:
+          type: array
+          items:
+            type: string
+        partial:
+          type: array
+          items:
+            type: string
+      required: [placeId, score, ok, partial]
+    MyHomeOffer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        placeId:
+          type: string
+          format: uuid
+        placeName:
+          type: string
+        slug:
+          type: [string, "null"]
+        priceLabel:
+          type: [string, "null"]
+        operation:
+          type: [string, "null"]
+        zone:
+          type: [string, "null"]
+        imageUrl:
+          type: [string, "null"]
+        contactName:
+          type: [string, "null"]
+        message:
+          type: [string, "null"]
+        sentBy:
+          type: string
+          enum: [anunciante, creador]
+        match:
+          $ref: "#/components/schemas/HomeMatch"
+        status:
+          $ref: "#/components/schemas/HomeOfferStatus"
+        via:
+          anyOf:
+            - $ref: "#/components/schemas/HomeOfferVia"
+            - type: "null"
+        whatsapp:
+          type: [string, "null"]
+          description: Solo si aceptó y el contacto es directo
+        isNew:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, placeId, placeName, slug, priceLabel, operation, zone, imageUrl, contactName, message, sentBy, match, status, via, whatsapp, isNew, createdAt]
+    MyHomeWish:
+      allOf:
+        - $ref: "#/components/schemas/HomeWishFacts"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            text:
+              type: string
+            publicText:
+              type: string
+            status:
+              $ref: "#/components/schemas/HomeWishStatus"
+            expiresAt:
+              type: string
+              format: date-time
+            createdAt:
+              type: string
+              format: date-time
+            detail:
+              type: integer
+              description: 0 a 100, qué tan bien se describió
+            liveOffers:
+              type: integer
+            maxLiveOffers:
+              type: integer
+            offers:
+              type: array
+              items:
+                $ref: "#/components/schemas/MyHomeOffer"
+          required: [id, text, publicText, status, expiresAt, createdAt, detail, liveOffers, maxLiveOffers, offers]
+    MyHomeWishState:
+      type: object
+      properties:
+        wish:
+          anyOf:
+            - $ref: "#/components/schemas/MyHomeWish"
+            - type: "null"
+        isResident:
+          type: boolean
+          description: Vecino con sesión (se quiere mudar dentro de Villas)
+      required: [wish, isResident]
+    HomeWishInput:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 20
+          maxLength: 1500
+        name:
+          type: [string, "null"]
+          maxLength: 80
+          description: Solo visitantes. Privado, lo ve el creador
+        phone:
+          type: [string, "null"]
+          maxLength: 20
+          description: Solo visitantes. Privado, lo ve el creador
+      required: [text]
+    HomeWishUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, paused, closed]
+        renew:
+          type: boolean
+        operation:
+          anyOf:
+            - $ref: "#/components/schemas/HomeOperation"
+            - type: "null"
+        bedrooms:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 10
+        tags:
+          type: array
+          maxItems: 12
+          items:
+            type: string
+            maxLength: 40
+    HomeOfferAnswer:
+      type: object
+      properties:
+        accept:
+          type: boolean
+      required: [accept]
+    HomeOfferAnswerResult:
+      type: object
+      properties:
+        via:
+          anyOf:
+            - $ref: "#/components/schemas/HomeOfferVia"
+            - type: "null"
+        whatsapp:
+          type: [string, "null"]
+      required: [via, whatsapp]
+    HomeOfferInput:
+      type: object
+      properties:
+        wishId:
+          type: string
+          format: uuid
+        placeId:
+          type: string
+          format: uuid
+        message:
+          type: [string, "null"]
+          maxLength: 300
+      required: [wishId, placeId]
+    OffererHome:
+      type: object
+      properties:
+        placeId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        operation:
+          type: [string, "null"]
+        priceLabel:
+          type: [string, "null"]
+        bedrooms:
+          type: [integer, "null"]
+      required: [placeId, name, operation, priceLabel, bedrooms]
+    DemandWish:
+      allOf:
+        - $ref: "#/components/schemas/HomeWishFacts"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            publicText:
+              type: string
+            isResident:
+              type: boolean
+            createdAt:
+              type: string
+              format: date-time
+            matches:
+              type: array
+              description: Sus casas que le quedan, de mejor a peor
+              items:
+                $ref: "#/components/schemas/HomeMatch"
+            offeredPlaceIds:
+              type: array
+              items:
+                type: string
+                format: uuid
+            full:
+              type: boolean
+              description: Ya tiene el máximo de ofertas vivas
+          required: [id, publicText, isResident, createdAt, matches, offeredPlaceIds, full]
+    OffererOffer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        placeName:
+          type: string
+        wishPublicText:
+          type: string
+        status:
+          $ref: "#/components/schemas/HomeOfferStatus"
+        via:
+          anyOf:
+            - $ref: "#/components/schemas/HomeOfferVia"
+            - type: "null"
+        contactName:
+          type: [string, "null"]
+        contactWhatsapp:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, placeName, wishPublicText, status, via, contactName, contactWhatsapp, createdAt]
+    OffererHomes:
+      type: object
+      properties:
+        homes:
+          type: array
+          items:
+            $ref: "#/components/schemas/OffererHome"
+        counts:
+          type: object
+          properties:
+            renta:
+              type: integer
+            venta:
+              type: integer
+            similar:
+              type: integer
+              description: Búsquedas a las que alguna de sus casas les queda en 60% o más
+          required: [renta, venta, similar]
+        topTags:
+          type: array
+          items:
+            type: string
+        wishes:
+          type: array
+          items:
+            $ref: "#/components/schemas/DemandWish"
+        offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/OffererOffer"
+      required: [homes, counts, topTags, wishes, offers]
+    AdminHomeOffer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        placeName:
+          type: string
+        sentBy:
+          type: string
+          enum: [anunciante, creador]
+        status:
+          $ref: "#/components/schemas/HomeOfferStatus"
+        via:
+          anyOf:
+            - $ref: "#/components/schemas/HomeOfferVia"
+            - type: "null"
+        score:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, placeName, sentBy, status, via, score, createdAt]
+    AdminHomeWish:
+      allOf:
+        - $ref: "#/components/schemas/HomeWishFacts"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            text:
+              type: string
+            publicText:
+              type: string
+            status:
+              $ref: "#/components/schemas/HomeWishStatus"
+            isResident:
+              type: boolean
+            name:
+              type: string
+            phone:
+              type: [string, "null"]
+            zone:
+              type: [string, "null"]
+            expiresAt:
+              type: string
+              format: date-time
+            createdAt:
+              type: string
+              format: date-time
+            offers:
+              type: array
+              items:
+                $ref: "#/components/schemas/AdminHomeOffer"
+            matches:
+              type: array
+              description: Las 5 casas que mejor le quedan
+              items:
+                $ref: "#/components/schemas/HomeMatch"
+          required: [id, text, publicText, status, isResident, name, phone, zone, expiresAt, createdAt, offers, matches]
+    AdminHomes:
+      type: object
+      properties:
+        wishes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminHomeWish"
+        homes:
+          type: array
+          items:
+            $ref: "#/components/schemas/OffererHome"
+      required: [wishes, homes]
+    AdminHomeWishUpdate:
+      type: object
+      properties:
+        publicText:
+          type: string
+          minLength: 10
+          maxLength: 1500
+        status:
+          type: string
+          enum: [active, hidden, closed]
