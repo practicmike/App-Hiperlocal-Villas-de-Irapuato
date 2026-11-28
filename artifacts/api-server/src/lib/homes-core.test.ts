@@ -131,7 +131,7 @@ test("la ficha de una casa en frases, no en etiquetas", () => {
 test("la línea de la tarjeta: lo que decide si la abres", () => {
   assert.equal(factsLine(prop({ bedrooms: 4, parking: 2, garden: true, bathrooms: 2 })), "4 recámaras, cochera para 2 carros y jardín");
   assert.equal(factsLine(prop({ bedrooms: 3 })), "3 recámaras");
-  assert.equal(factsLine(prop({ category: "Local en renta", builtM2: 80, parking: 1 })), "80 m² y cochera para un carro");
+  assert.equal(factsLine(prop({ category: "Local en renta", builtM2: 80, parking: 1 })), "80 m² y estacionamiento para un carro");
   assert.equal(factsLine(prop({ category: "Terreno en venta", landM2: 250 })), "250 m² de terreno");
   assert.equal(factsLine(prop({})), null);
 });

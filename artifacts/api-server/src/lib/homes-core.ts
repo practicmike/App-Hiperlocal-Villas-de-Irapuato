@@ -305,7 +305,7 @@ const baths = (b: number) => {
   if (whole === 0) return "medio baño";
   return `${whole} baño${whole === 1 ? "" : "s"}${half ? " y medio" : ""}`;
 };
-const cars = (n: number) => `cochera para ${n === 1 ? "un carro" : `${n} carros`}`;
+const cars = (n: number, local = false) => `${local ? "estacionamiento" : "cochera"} para ${n === 1 ? "un carro" : `${n} carros`}`;
 const joinY = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`);
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -341,7 +341,7 @@ export function factsSentence(p: PropertyData): string | null {
   if (p.floors != null && p.floors > 0 && type !== "Local") first = first ? `${first}, ${plantas(p.floors)}` : cap(plantas(p.floors));
   if (first) out.push(`${cap(first)}.`);
   const extras: string[] = [];
-  if (p.parking != null && p.parking > 0) extras.push(cars(p.parking));
+  if (p.parking != null && p.parking > 0) extras.push(cars(p.parking, type === "Local"));
   if (p.garden) extras.push("jardín");
   if (extras.length) out.push(`${cap(joinY(extras))}.`);
   if (size) out.push(`${cap(size)}.`);
@@ -357,7 +357,7 @@ export function factsLine(p: PropertyData): string | null {
     const m2 = p.builtM2 ?? p.landM2;
     if (m2 != null) parts.push(`${m2} m²`);
   } else if (p.bedrooms != null) parts.push(`${p.bedrooms} recámara${p.bedrooms === 1 ? "" : "s"}`);
-  if (p.parking != null && p.parking > 0) parts.push(cars(p.parking));
+  if (p.parking != null && p.parking > 0) parts.push(cars(p.parking, type === "Local"));
   if (p.garden) parts.push("jardín");
   return parts.length ? cap(joinY(parts.slice(0, 3))) : null;
 }
