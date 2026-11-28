@@ -44,9 +44,8 @@ export function AdminHomes() {
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-muted">
-        Quien busca casa lo escribe con sus palabras. Revisa que el texto público no traiga datos personales; ofrécele casas o deja que
-        las ofrezcan desde el link de cada casa (Lugares → link de modo comercio).
-        {matches > 0 && <b className="text-ai"> Tienes {matches} match por presentar en Interesados.</b>}
+        Revisa que el texto público no traiga datos personales.
+        {matches > 0 && <b className="text-ai"> Tienes {matches} por presentar (ver Interesados).</b>}
       </p>
       <div className="flex gap-2">
         {(
@@ -120,7 +119,7 @@ function WishAdmin({ wish, homes }: { wish: AdminHomeWish; homes: OffererHome[] 
       <p className="mt-2 text-xs text-muted">{facts.join(" · ")}</p>
 
       <label className="mt-3 block text-xs font-bold text-muted">
-        Texto público (lo ven quienes ofrecen casa)
+        Texto público
         <textarea
           value={publicText}
           onChange={(e) => setPublicText(e.target.value)}

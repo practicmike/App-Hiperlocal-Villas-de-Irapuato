@@ -61,8 +61,7 @@ export function LandingPage({ creator }: { creator: Creator }) {
         La guía de confianza, hecha por los vecinos.
       </h1>
       <p className="mb-8 text-ink/85">
-        Encuentra casas, gente de confianza y comercios de Villas, muchas veces con el nombre del vecino que los recomienda.
-        Preguntas qué necesitas y ves qué te queda cerca.
+        Casas, oficios y comercios de Villas que un vecino recomienda.
       </p>
 
       <div className="mb-8 flex items-center gap-4 rounded-2xl border border-white/10 bg-panel/70 p-4">
@@ -94,7 +93,7 @@ export function LandingPage({ creator }: { creator: Creator }) {
       </form>
 
       <Link href="/vivir" className="mt-6 block rounded-2xl border border-casas/50 p-4 text-center text-sm">
-        ¿Buscas casa para vivir en Villas? <b className="text-casas">Velas sin cuenta</b>
+        ¿Buscas casa en Villas? <b className="text-casas">Velas aquí</b>
       </Link>
       <Link href="/" className="mt-4 block text-center text-sm font-bold text-primary underline underline-offset-4">
         Primero quiero ver la guía
@@ -145,7 +144,7 @@ export function KeyLoginPage({ token }: { token: string }) {
           <>
             <h1 className="mb-2 text-2xl font-black">Este acceso ya no abre</h1>
             <p className="mb-6 text-ink/80">
-              {errorMessage(login.error, "Pide una nueva al creador.").replace("al creador", `a ${creatorFirst}`)}
+              {errorMessage(login.error, `Pídele uno nuevo a ${creatorFirst}.`)}
             </p>
             {creator.data?.whatsapp && (
               <a

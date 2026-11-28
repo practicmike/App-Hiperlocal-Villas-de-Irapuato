@@ -108,11 +108,11 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
     const digits = body.phone ? normalizePhone(body.phone) : (existing?.guestPhone ?? "");
     guestPhone = digits.length >= 12 && digits.length <= 15 ? digits : null;
     if (!guestName || guestName.length < 2) {
-      res.status(400).json({ message: "Escribe tu nombre. Solo lo ve Mike." });
+      res.status(400).json({ message: "Escribe tu nombre." });
       return;
     }
     if (!guestPhone) {
-      res.status(400).json({ message: "Escribe tu WhatsApp a 10 dígitos. Solo lo ve Mike." });
+      res.status(400).json({ message: "Escribe tu WhatsApp a 10 dígitos." });
       return;
     }
   }
@@ -157,7 +157,7 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
       })
       .returning()) as [HomeWish];
     notifyCreator("vivir", {
-      title: resident ? "🏡 Un vecino se quiere mudar dentro de Villas" : "🏡 Alguien quiere vivir en Villas",
+      title: resident ? "🏡 Un vecino busca casa en Villas" : "🏡 Alguien busca casa en Villas",
       body: read.publicText.slice(0, 120),
       url: "/panel?tab=vivir",
       tag: `vivir-${wish.id}`,
@@ -179,7 +179,7 @@ router.patch("/homes/wish", async (req, res) => {
     return;
   }
   if (wish.status === "hidden") {
-    res.status(403).json({ message: "Mike está revisando tu búsqueda. Te escribe pronto." });
+    res.status(403).json({ message: "Mike está revisando tu búsqueda." });
     return;
   }
   const set: Partial<typeof homeWishesTable.$inferInsert> = { updatedAt: new Date() };
@@ -242,7 +242,7 @@ router.post("/homes/offers/:id/response", rateLimit("home-answer", 40, 60 * 60_0
   await db.insert(leadsTable).values({ placeId: row.place.id, source: "casa", via: via === "directo" ? "vendedor" : "creador", name, phone });
   notifyCreator("interesado", {
     title: `🏠 Match: ${row.place.name}`,
-    body: via === "creador" ? `${name ?? "Alguien"} aceptó. Preséntalo con quien ofrece la casa.` : `${name ?? "Un vecino"} y quien ofrece la casa ya pueden hablar.`,
+    body: via === "creador" ? `A ${name ?? "alguien"} le interesa. Preséntalos.` : `${name ?? "Un vecino"} ya habla con quien la ofrece.`,
     url: "/panel?tab=vivir",
     tag: `match-${id}`,
   });
@@ -364,7 +364,7 @@ router.post("/merchant/homes/offers", requireMerchant, rateLimit("home-offer", 3
   const homes = await homesOfOfferer(req.merchantPlace!);
   const home = homes.find((h) => h.id === body.placeId);
   if (!home) {
-    res.status(403).json({ message: "Esa casa no es tuya en OrbiTú. Pídele a Mike que la suba." });
+    res.status(403).json({ message: "Esa casa no está a tu nombre. Escríbele a Mike." });
     return;
   }
   const [wish] = await db.select().from(homeWishesTable).where(eq(homeWishesTable.id, body.wishId)).limit(1);

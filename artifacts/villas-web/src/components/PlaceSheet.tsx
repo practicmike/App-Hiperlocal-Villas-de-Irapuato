@@ -188,7 +188,7 @@ export function Card({
       <div className="space-y-1 text-sm">
         {place.verified && (
           <p className="flex items-center gap-1.5 text-me">
-            <BadgeCheck size={16} /> {firstName} lo conoce en persona
+            <BadgeCheck size={16} /> {firstName} {isHome ? "la" : "lo"} conoce en persona
           </p>
         )}
         {place.neighborsServed > 0 && (
@@ -216,7 +216,7 @@ export function Card({
             <KeyRound size={20} /> Pide entrar para ver el contacto
           </Link>
           <p className="pb-2 text-center text-xs text-muted">
-            Los vecinos de Villas ven el WhatsApp, quién atiende y quién lo recomienda.
+            Solo los vecinos ven el contacto.
           </p>
         </div>
       ) : (
@@ -244,7 +244,7 @@ export function Card({
         }`}
       >
         <Bookmark size={18} fill={isSaved ? "currentColor" : "none"} />
-        {isSaved ? "Guardado · está en tus Guardados" : "Guardar para después"}
+        {isSaved ? "Guardado" : "Guardar para después"}
       </button>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -542,14 +542,14 @@ function GuestContact({
   if (sent && place.viaCreator) {
     return (
       <p className="rounded-2xl border border-[#25D366]/40 bg-[#25D366]/5 p-3 text-sm">
-        Listo. {creatorFirst} te responde por WhatsApp y te presenta con el vendedor.
+        Listo. {creatorFirst} te contesta por WhatsApp.
       </p>
     );
   }
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className={btn}>
-        <MessageCircle size={20} /> {place.viaCreator ? "Me interesa · pedir informes" : "Me interesa · escribir por WhatsApp"}
+        <MessageCircle size={20} /> Me interesa
       </button>
     );
   }
@@ -559,14 +559,14 @@ function GuestContact({
   // Sin contacto directo: el mensaje va al creador, que lo presenta con el vendedor.
   const to = place.viaCreator ? creatorWhatsapp : place.whatsapp;
   const text = place.viaCreator
-    ? `Hola ${creatorFirst}, soy ${name.trim()}. Me interesa «${place.name}»${detail ? ` (${detail})` : ""} que vi en la guía de Villas. ¿Me pasas informes o me presentas con el vendedor?${link}`
+    ? `Hola ${creatorFirst}, soy ${name.trim()}. Me interesa «${place.name}»${detail ? ` (${detail})` : ""} que vi en la guía de Villas. ¿Me pasas informes?${link}`
     : `Hola${place.contactName ? ` ${place.contactName}` : ""}, soy ${name.trim()}. Vi «${place.name}» en la guía de Villas y me interesa. ¿Sigue disponible?`;
   return (
     <div className="space-y-2 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/5 p-3">
       <p className="text-sm font-black">¿Cómo te llamas?</p>
       {place.viaCreator && (
         <p className="text-xs text-ink/80">
-          Le escribes a {creatorFirst}: él conoce al vendedor en persona y te presenta. Así el vendedor no recibe mensajes de desconocidos.
+          Le escribes a {creatorFirst} y él te presenta.
         </p>
       )}
       <input
@@ -621,7 +621,7 @@ export function ShareButton({ slug, name }: { slug: string; name: string }) {
       }}
       className="flex items-center gap-1.5 pb-2 text-xs font-bold text-muted"
     >
-      <Share2 size={14} /> {copied ? "Link copiado" : "Compartir este lugar"}
+      <Share2 size={14} /> {copied ? "Link copiado" : "Compartir"}
     </button>
   );
 }

@@ -328,9 +328,9 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
 
   const status = (
     <div className="mt-3 min-h-5 text-center text-sm text-muted" aria-live="polite">
-      {search.isPending && (creator.aiEnabled && !guest ? "Buscando el mejor match…" : "Buscando…")}
+      {search.isPending && "Buscando…"}
       {tooManyGuestSearches && (
-        <span className="text-casas">Llegaste al límite de búsquedas de la vista previa. Pide entrar para buscar sin límite.</span>
+        <span className="text-casas">Llegaste al límite de búsquedas sin cuenta. Pide entrar para seguir.</span>
       )}
       {search.isError && !tooManyGuestSearches && <span className="text-alert">No pude buscar. Revisa tu conexión.</span>}
       {voiceError && !search.isPending && <span className="text-alert">{voiceError}</span>}
@@ -553,7 +553,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                 <Home size={24} className="shrink-0 text-casas" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-black text-casas">¿Buscas casa en Villas?</span>
-                  <span className="block text-xs text-muted">Casas en renta y venta, y te la ofrecen a ti. Sin cuenta.</span>
+                  <span className="block text-xs text-muted">Cuéntanos cómo la quieres y te la ofrecen.</span>
                 </span>
               </Link>
             )}
@@ -815,7 +815,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                   })}
                   {!isLoading && ranked.length === 0 && !intro && (
                     <li className="py-6 text-center text-sm text-muted">
-                      No encontré algo así todavía. Prueba describirlo con otras palabras.
+                      No encontré nada así. Prueba con otras palabras.
                     </li>
                   )}
                 </>

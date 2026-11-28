@@ -34,9 +34,7 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
   const accepted = data.offers.filter((o) => o.status === "accepted").length;
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-casas">Ofreces casa en Villas</p>
-      <h1 className="mb-1 text-3xl font-black leading-tight">Buscan casa en Villas</h1>
-      <p className="mb-4 text-sm text-muted">{data.homes.length > 1 ? `Tus ${data.homes.length} casas en OrbiTú` : placeName}</p>
+      <h1 className="mb-4 text-3xl font-black leading-tight">Buscan casa en Villas</h1>
       {creator?.whatsapp && (
         <a
           href={waLink(creator.whatsapp, `Hola ${creator.name.split(" ")[0]}, te escribo por mis casas en OrbiTú Villas.`)}
@@ -46,29 +44,25 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
         >
           <MessageCircle size={16} className="text-primary" aria-hidden />
           <span>
-            ¿Dudas o quieres subir otra casa? <b className="text-primary">Escríbele a {creator.name.split(" ")[0]}</b>
+            ¿Dudas? <b className="text-primary">Escríbele a {creator.name.split(" ")[0]}</b>
           </span>
         </a>
       )}
 
       <section className="mb-4 rounded-3xl border border-casas/40 bg-casas/10 p-4">
-        <p className="text-[11px] font-black tracking-[0.14em] text-casas">PARECIDO A LO QUE OFRECES</p>
-        <p className="mt-1 text-3xl font-black">
+        <p className="text-3xl font-black">
           {data.counts.similar}{" "}
-          <span className="text-base font-bold">{data.counts.similar === 1 ? "búsqueda le queda" : "búsquedas les quedan"} a tus casas</span>
+          <span className="text-base font-bold">{data.counts.similar === 1 ? "persona busca algo como tu casa" : "personas buscan algo como tu casa"}</span>
         </p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          En total quieren rentar {data.counts.renta} y comprar {data.counts.venta}.
-          {data.topTags.length > 0 && <> Lo más pedido: {data.topTags.join(", ").toLowerCase()}.</>} Nadie ve nombres.
-        </p>
+        {data.topTags.length > 0 && <p className="mt-1 text-sm text-muted">Lo que más piden: {data.topTags.join(", ").toLowerCase()}.</p>}
       </section>
 
       <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-space-2/80 p-1">
         {(
           [
-            ["busquedas", `Buscan (${data.wishes.length})`],
+            ["busquedas", "Buscan"],
             ["casas", "Tus casas"],
-            ["ofertas", accepted ? `Ofertas · ${accepted} ✓` : "Tus ofertas"],
+            ["ofertas", accepted ? `Ofertas (${accepted})` : "Ofertas"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -85,7 +79,7 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
       {tab === "busquedas" ? (
         data.wishes.length === 0 ? (
           <p className="rounded-2xl bg-panel/70 p-4 text-sm leading-relaxed text-muted">
-            Por ahora nadie busca algo como tus casas. Cuando aparezca alguien, lo verás aquí. Mientras, cuenta bien cómo es tu casa en «Tus casas»: eso es lo que hace el match.
+            Por ahora nadie busca algo como tu casa. Mientras, cuéntala mejor en «Tus casas».
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -103,7 +97,7 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
       )}
 
       <div className="mt-6">
-        <InstallPrompt reason="Abre a un toque quién busca casa en Villas." />
+        <InstallPrompt reason="Ábrelo a un toque." />
       </div>
     </div>
   );
@@ -143,13 +137,13 @@ function WishCard({ wish, homes, open, onToggle }: { wish: DemandWish; homes: Of
       <p className="mt-2 text-[13px] text-muted">{summary(wish)}</p>
       {best && best.common.length > 0 && (
         <p className="mt-1.5 text-[13px] text-ink/85">
-          Habla de lo mismo que tu casa: <b className="text-casas">{best.common.join(", ")}</b>
+          Menciona lo mismo que tu casa: <b className="text-casas">{best.common.join(", ")}</b>
         </p>
       )}
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-xs">
-          <span className={wish.isResident ? "text-me" : "text-ai"}>{wish.isResident ? "Vecino de Villas" : "De fuera · pasa por Mike"}</span>
-          {best && <span className="text-muted"> · tu mejor match {best.score}%</span>}
+          <span className={wish.isResident ? "text-me" : "text-ai"}>{wish.isResident ? "Vive en Villas" : "Viene de fuera"}</span>
+          {best && <span className="text-muted"> · {best.score}% con tu casa</span>}
         </span>
         {!open &&
           (wish.full ? (
@@ -185,7 +179,7 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
   const nameOf = (id: string) => homes.find((h) => h.placeId === id)?.name ?? "Tu casa";
   return (
     <div className="mt-4 border-t border-white/10 pt-4">
-      <p className="text-xs font-black tracking-[0.14em] text-muted">¿CUÁL DE TUS CASAS?</p>
+      <p className="text-sm font-bold">¿Cuál le ofreces?</p>
       <div className="mt-2 flex flex-col gap-2">
         {options.map((m) => (
           <label
@@ -214,18 +208,18 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
           </label>
         ))}
       </div>
-      <label className="mt-3 block text-xs font-black tracking-[0.14em] text-muted">
-        MENSAJE CORTO
+      <label className="mt-3 block text-sm font-bold">
+        Mensaje (opcional)
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
           maxLength={300}
-          placeholder="Cuéntale algo que le guste saber: el patio es grande, aceptamos mascotas, la primaria está a 5 minutos…"
+          placeholder="Ej. el patio es grande y aceptamos mascotas"
           className="mt-1.5 w-full resize-none rounded-xl border border-white/15 bg-space-2 p-3 text-sm font-normal tracking-normal text-ink outline-none focus:border-casas"
         />
       </label>
-      <p className="mt-2 text-xs leading-relaxed text-confianza">Esa persona decide si te comparte su contacto. Cada casa se puede ofrecer una vez a cada búsqueda.</p>
+      <p className="mt-2 text-xs leading-relaxed text-confianza">Si le interesa, te comparte su contacto.</p>
       {send.isError && <p className="mt-2 text-sm text-alert">{errorMessage(send.error, "No pude enviarla.")}</p>}
       <div className="mt-3 flex gap-2">
         <button onClick={onClose} className="min-h-11 flex-1 rounded-xl border border-white/15 text-sm text-muted">
@@ -236,7 +230,7 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
           onClick={() => send.mutate({ data: { wishId: wish.id, placeId, message: message.trim() || null } })}
           className="min-h-11 flex-[2] rounded-xl bg-casas text-sm font-black text-space disabled:opacity-40"
         >
-          {send.isPending ? "Enviando…" : "Enviar oferta"}
+          {send.isPending ? "Enviando…" : "Enviar"}
         </button>
       </div>
     </div>
@@ -244,10 +238,10 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
 }
 
 const STATE: Record<OffererOffer["status"], { label: string; cls: string }> = {
-  sent: { label: "ENVIADA · ESPERANDO", cls: "text-casas" },
-  accepted: { label: "ACEPTÓ · MATCH", cls: "text-confianza" },
+  sent: { label: "ESPERANDO RESPUESTA", cls: "text-casas" },
+  accepted: { label: "LE INTERESA", cls: "text-confianza" },
   declined: { label: "NO FUE ESTA VEZ", cls: "text-muted" },
-  expired: { label: "VENCIÓ SIN RESPUESTA", cls: "text-muted" },
+  expired: { label: "NO CONTESTÓ", cls: "text-muted" },
 };
 
 function MyOffers({ offers }: { offers: OffererOffer[] }) {
@@ -257,7 +251,7 @@ function MyOffers({ offers }: { offers: OffererOffer[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {offers.map((o) => {
-        const st = o.status === "accepted" && o.via === "creador" ? { label: "ACEPTÓ · TE PRESENTA MIKE", cls: "text-ai" } : STATE[o.status];
+        const st = o.status === "accepted" && o.via === "creador" ? { label: "LE INTERESA · MIKE LOS PRESENTA", cls: "text-ai" } : STATE[o.status];
         return (
           <li key={o.id} className={`rounded-2xl p-4 ${o.status === "declined" || o.status === "expired" ? "bg-space-2/70" : "bg-panel"}`}>
             <div className="flex items-center justify-between gap-2">
@@ -279,12 +273,11 @@ function MyOffers({ offers }: { offers: OffererOffer[] }) {
               </a>
             )}
             {o.status === "accepted" && o.via === "creador" && (
-              <p className="mt-2 text-sm text-muted">Es alguien de fuera de Villas. Mike te escribe para coordinar la visita.</p>
+              <p className="mt-2 text-sm text-muted">Mike te escribe para coordinar la visita.</p>
             )}
           </li>
         );
       })}
-      <li className="pt-1 text-center text-xs text-muted">No mostramos por qué alguien dijo que no. Así nadie se siente presionado.</li>
     </ul>
   );
 }
@@ -309,7 +302,7 @@ function YourHomes({ homes, aiEnabled }: { homes: OffererHome[]; aiEnabled: bool
             <>
               <p className="mt-2 text-sm leading-relaxed text-ink/85">{h.description || "Todavía no la describes."}</p>
               <button onClick={() => setEditing(h.placeId)} className="mt-2 flex min-h-10 items-center gap-1.5 text-sm font-bold text-casas">
-                <Pencil size={14} aria-hidden /> {h.description ? "Contarla mejor" : "Describirla"}
+                <Pencil size={14} aria-hidden /> {h.description ? "Editar" : "Descríbela"}
               </button>
             </>
           )}
@@ -335,8 +328,7 @@ function DescribeForm({ home, aiEnabled, onDone }: { home: OffererHome; aiEnable
   return (
     <div className="mt-3">
       <p className="text-sm leading-relaxed text-muted">
-        Cuéntala como se la contarías a un amigo: cómo entra la luz, qué se oye en las mañanas, para quién es ideal, qué hay cerca, qué
-        la hace distinta. Entre más le cuentes, mejor encuentra a su gente.
+        Cuéntala como a un amigo: la luz, el ruido, qué hay cerca, para quién es ideal.
       </p>
       <label className="sr-only" htmlFor={`desc-${home.placeId}`}>
         Cómo es vivir en {home.name}
@@ -350,7 +342,7 @@ function DescribeForm({ home, aiEnabled, onDone }: { home: OffererHome; aiEnable
         className="mt-2 w-full resize-y rounded-xl border border-white/15 bg-space-2 p-3 text-[15px] leading-relaxed outline-none focus:border-casas"
       />
       <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="text-xs text-muted">{text.trim().length < 150 ? "Cuéntale un poco más" : `${text.length}/2000`}</span>
+        <span className="text-xs text-muted">{text.trim().length < 150 ? "Cuenta un poco más" : `${text.length}/2000`}</span>
         {hasVoice && (
           <VoiceButton
             serverAi={aiEnabled}

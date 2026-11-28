@@ -1299,7 +1299,7 @@ function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey, house = false }:
   });
   const msg = (l: string) =>
     house
-      ? `Hola, ya subí «${placeName}» a OrbiTú Villas. Con este link ves quién está buscando casa en Villas, sin nombres, y qué tanto le queda la tuya: ${l}\n\nAhí mismo puedes contar con tus palabras cómo es vivir en tu casa. Entre mejor la cuentes, mejor encuentra a su gente. Si alguien te interesa, se la ofreces y esa persona decide si te comparte su contacto.`
+      ? `Hola, ya subí «${placeName}» a OrbiTú Villas. En este link ves quién busca casa en Villas y qué tanto le queda la tuya: ${l}\n\nAhí puedes contar cómo es vivir en tu casa. Si alguien te late, se la ofreces.`
       : `Hola, ya estás en OrbiTú Villas como «${placeName}». Abre este link en el celular de tu negocio: ${l}\n\nCuando un vecino te enseñe su credencial, apunta la cámara de tu celular a su código QR y confirma la visita. Así queda registrada su visita y le aplicas tu regalo de bienvenida.`;
   return (
     <div className="rounded-2xl border border-confianza/30 bg-confianza/5 p-3 text-sm">
@@ -1307,8 +1307,8 @@ function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey, house = false }:
       <p className="mb-2 text-xs text-muted">
         {house
           ? hasKey
-            ? "Ya tiene su link. Generar uno nuevo apaga el anterior. Sirve para todas sus casas con este mismo WhatsApp."
-            : "Con este link ve quién busca casa en Villas (sin nombres), describe su casa y la ofrece. Sirve para todas sus casas con este mismo WhatsApp."
+            ? "Ya tiene su link. Si generas otro, el anterior deja de servir."
+            : "Con este link ve quién busca casa, describe la suya y la ofrece."
           : hasKey
             ? "Este comercio ya tiene su link. Generar uno nuevo apaga el anterior en todos sus teléfonos."
             : "Genera su link y mándaselo por WhatsApp. Con él escanea las credenciales de los vecinos, sin instalar nada."}
@@ -1880,8 +1880,7 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
         <div className="rounded-2xl border border-casas/40 bg-casas/5 p-3">
           <span className="block text-sm font-black text-casas">Cuéntanos cómo es vivir aquí</span>
           <span className="mt-1 block text-xs leading-relaxed text-muted">
-            Esto es lo que hace el match: se compara con lo que escribe quien busca casa. Cuéntala como a un amigo: cómo entra la luz, qué se
-            oye en las mañanas, para quién es ideal, qué tan lejos queda la escuela o el parque, si cabe el perro, qué la hace distinta.
+            Cuéntala como a un amigo: la luz, el ruido, qué hay cerca, para quién es ideal. De aquí sale el match.
           </span>
           <textarea
             rows={8}
@@ -1892,7 +1891,7 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
           />
           <div className="mt-1 flex items-center justify-between gap-2">
             <span className={`text-[11px] ${descLen < 200 ? "text-casas" : "text-muted"}`}>
-              {descLen < 200 ? "Cuéntale un poco más: con más detalle encuentra mejor a su gente" : `${f.description.length}/2000`}
+              {descLen < 200 ? "Cuenta un poco más" : `${f.description.length}/2000`}
             </span>
             {voiceAvailable(creator.aiEnabled) && (
               <VoiceButton
@@ -1907,8 +1906,8 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
         </div>
 
         <details className="rounded-2xl bg-space-2/60 p-3 text-sm">
-          <summary className="cursor-pointer font-bold">Datos para afinar el match (opcionales)</summary>
-          <p className="mt-1 text-xs text-muted">No se muestran como lista: en la ficha se cuentan en una frase. Sirven para saber si le queda a quien busca.</p>
+          <summary className="cursor-pointer font-bold">Recámaras, baños, m² (opcional)</summary>
+          <p className="mt-1 text-xs text-muted">Solo afinan el match.</p>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
             <NumField label="Recámaras" value={f.bedrooms} onChange={(v) => set("bedrooms", v)} />
             <NumField label="Baños" step={0.5} value={f.bathrooms} onChange={(v) => set("bathrooms", v)} />
@@ -1946,7 +1945,7 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
 
         {editing.id ? (
           <>
-            <p className="text-xs text-casas">Las fotos son lo primero que ve alguien de fuera. Sube al menos una: la fachada o el lugar más bonito.</p>
+            <p className="text-xs text-casas">Sube al menos una foto.</p>
             <PhotoManager placeId={editing.id} highlight={justCreated} />
           </>
         ) : (

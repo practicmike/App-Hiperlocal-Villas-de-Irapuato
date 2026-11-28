@@ -161,7 +161,7 @@ router.post("/places/:id/lead", rateLimit("lead", 20, 60 * 60_000), async (req, 
   }
   const name = body.name?.trim() || null;
   if (body.source === "casa" && (!name || name.length < 2)) {
-    res.status(400).json({ message: "Escribe tu nombre para que el vendedor sepa quién eres." });
+    res.status(400).json({ message: "Escribe tu nombre." });
     return;
   }
   const digits = body.phone ? normalizePhone(body.phone) : "";

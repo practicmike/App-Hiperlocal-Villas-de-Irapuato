@@ -80,7 +80,7 @@ test("una recámara menos y algo caro: match parcial con motivo", () => {
   assert.ok(m.score > 0.2 && m.score < 0.6, `score ${m.score}`);
   assert.ok(m.partial.includes("Tiene 2 recámaras y buscas 3"));
   assert.ok(m.partial.includes("Se pasa un poco de tu presupuesto: $16,000"));
-  assert.ok(m.partial.includes("No dice si aceptan mascotas: pregúntalo"));
+  assert.ok(m.partial.includes("Pregunta si aceptan mascotas"));
 });
 
 test("con IA mezcla el parecido de significado", () => {

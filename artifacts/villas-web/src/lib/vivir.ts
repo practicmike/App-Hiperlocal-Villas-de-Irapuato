@@ -23,7 +23,7 @@ export const detailLabel = (n: number) => (n < 35 ? "Poco" : n < 70 ? "Bien" : "
 /** Frases para empezar a dar detalle: se agregan al final y la persona las termina. */
 export const DETAIL_HINTS: Array<{ label: string; starter: string }> = [
   { label: "Presupuesto", starter: "Podemos pagar hasta $" },
-  { label: "Recámaras", starter: "Necesitamos recámaras: " },
+  { label: "Recámaras", starter: "Recámaras que necesitamos: " },
   { label: "Cuándo", starter: "Nos gustaría mudarnos en " },
   { label: "Quiénes son", starter: "Somos " },
   { label: "Qué haces en el día", starter: "Entre semana " },

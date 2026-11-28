@@ -154,7 +154,7 @@ export type Audience = "prospecto" | "anunciante" | "creador";
 const money = (n: number) => `$${n.toLocaleString("es-MX")}`;
 
 const WORDS: Record<Audience, { buscas: string; tu: string; dice: (what: string) => string }> = {
-  prospecto: { buscas: "buscas", tu: "tu", dice: (w) => `No dice ${w}: pregúntalo` },
+  prospecto: { buscas: "buscas", tu: "tu", dice: (w) => `Pregunta ${w}` },
   anunciante: { buscas: "busca", tu: "su", dice: (w) => `Tu descripción no dice ${w}` },
   creador: { buscas: "busca", tu: "su", dice: (w) => `La descripción no dice ${w}` },
 };
@@ -187,7 +187,7 @@ export function wishMatch(
       ok.push(`Tiene las ${wish.bedrooms} recámaras que ${w.buscas}`);
       add(1.5, 1);
     } else if (home.bedrooms > wish.bedrooms) {
-      ok.push(`Tiene ${home.bedrooms} recámaras, más de las ${wish.bedrooms} que ${w.buscas}`);
+      ok.push(`Tiene ${home.bedrooms} recámaras (${w.buscas} ${wish.bedrooms})`);
       add(1.5, 1);
     } else {
       partial.push(`Tiene ${home.bedrooms} recámara${home.bedrooms === 1 ? "" : "s"} y ${w.buscas} ${wish.bedrooms}`);

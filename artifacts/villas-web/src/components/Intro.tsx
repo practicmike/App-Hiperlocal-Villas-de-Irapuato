@@ -30,8 +30,8 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
   const all: Array<{ art: ReactNode; title: string; text: string; since: number }> = [
     {
       art: <img src={`${import.meta.env.BASE_URL}icon-512.png`} alt="" className="h-32 w-32 rounded-[28px] shadow-[0_0_60px_#6eb5ff55]" />,
-      title: "Bienvenido a OrbiTú Villas",
-      text: "Comercios, oficios y casas de Villas que un vecino conoce en persona. Lo hicimos para la comunidad, para que nos encontremos más fácil.",
+      title: "Bienvenido a OrbiTú",
+      text: "Comercios, oficios y casas de Villas que un vecino conoce en persona.",
       since: 1,
     },
     {
@@ -41,7 +41,7 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
         </div>
       ),
       title: "Dime qué necesitas",
-      text: "Escríbelo o dilo con tu voz (\"plomero que venga hoy\"). El radar te muestra qué te queda más cerca, en metros. Contactas directo por WhatsApp.",
+      text: "Escríbelo o dilo («plomero que venga hoy»). Te enseño lo más cerca y le escribes directo por WhatsApp.",
       since: 1,
     },
     {
@@ -52,8 +52,8 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
       ),
       title: guest ? "Busco ser vecino de Villas" : "¿Te quieres mudar dentro de Villas?",
       text: guest
-        ? `Ve las casas en renta y venta, o cuéntanos con tus palabras cómo te imaginas tu vida aquí. Quien tenga una casa así te la ofrece, y ${first} te presenta. No necesitas cuenta.`
-        : "En «Vivir aquí» cuentas con tus palabras qué casa buscas. Quien tenga una así te la ofrece y tú decides si compartes tu contacto.",
+        ? `Mira las casas en renta y venta, o cuéntanos cómo te imaginas tu vida aquí y te llegan las que van contigo. ${first} te presenta. No necesitas cuenta.`
+        : "En «Vivir aquí» cuentas qué casa buscas y te llegan las que van contigo.",
       since: 3,
     },
     {
@@ -64,8 +64,8 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
       ),
       title: "Avisos de tu colonia",
       text: guest
-        ? "Los vecinos ven arriba del inicio los cortes de agua, apagones y calles cerradas que les tocan, con su fuente. Y pueden reportar lo que ven."
-        : "¿Sin agua o sin luz? Arriba del inicio verás los avisos que le tocan a tu privada, con su fuente. Si ves algo, repórtalo.",
+        ? "Los vecinos ven aquí los cortes de agua, apagones y calles cerradas de su privada."
+        : "Arriba del inicio ves los cortes de agua, apagones y calles cerradas de tu privada. Si ves algo, repórtalo.",
       since: 2,
     },
     {
@@ -76,8 +76,8 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
       ),
       title: "Tu credencial tiene premio",
       text: guest
-        ? `Los vecinos tienen credencial: en su primera visita a cada lugar hay regalo, y los negocios se pasan clientes con regalo entre ellos. Para entrar necesitas la invitación de un vecino o de ${first}.`
-        : "Enséñala al pagar: en tu primera visita a cada lugar hay regalo. Y con «Te lo paso», un negocio te regala algo en otro negocio de Villas.",
+        ? `Los vecinos reciben regalo en su primera visita a cada negocio. Para entrar te invita un vecino o ${first}.`
+        : "Enséñala al pagar: tu primera visita a cada negocio trae regalo, y a veces uno te regala algo en otro.",
       since: 2,
     },
   ];
@@ -119,7 +119,7 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
         <p className="text-base leading-relaxed text-ink/85 md:text-lg">{s.text}</p>
         {last && (
           <p className="mt-6 flex items-center gap-2 text-sm text-me">
-            <MessageCircle size={16} /> Lo hizo {creator.name}, tu vecino. Si algo falta, escríbele.
+            <MessageCircle size={16} /> Lo hizo {creator.name}, tu vecino.
           </p>
         )}
       </div>

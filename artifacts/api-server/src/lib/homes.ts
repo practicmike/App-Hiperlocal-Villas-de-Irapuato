@@ -253,7 +253,7 @@ export async function canOffer(wish: HomeWish | undefined, home: Place): Promise
   const offers = (await db.select().from(homeOffersTable).where(eq(homeOffersTable.wishId, wish.id))) as HomeOffer[];
   if (offers.some((o) => o.placeId === home.id)) return { ok: false, status: 409, message: "Ya ofreciste esta casa a esta búsqueda." };
   if (liveOffers(offers) >= MAX_LIVE_OFFERS) {
-    return { ok: false, status: 409, message: "Esta búsqueda ya tiene 5 ofertas esperando respuesta. Vuelve a intentar en unos días." };
+    return { ok: false, status: 409, message: "Ya tiene 5 ofertas esperando respuesta. Intenta en unos días." };
   }
   return { ok: true };
 }

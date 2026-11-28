@@ -164,12 +164,12 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
           <button
             onClick={() => setCreatorOpen(true)}
             className="flex min-h-11 items-center gap-2 rounded-full border border-primary/50 bg-panel/90 py-1 pl-1 pr-3 text-sm font-bold"
-            aria-label={`¿Dudas? Habla con ${creator.name}`}
+            aria-label={`¿Dudas? Escríbele a ${creator.name}`}
           >
             <span className="pointer-events-none scale-[0.75]">
               <CreatorAvatar creator={creator} onClick={() => {}} />
             </span>
-            <span className="-ml-2">¿Dudas? {creator.name.split(" ")[0]}</span>
+            <span className="-ml-2">¿Dudas?</span>
           </button>
         </header>
         {body}
@@ -229,36 +229,35 @@ function Intro({
 
   return (
     <main className="flex flex-1 flex-col">
-      <p className="mt-6 text-[11px] font-black tracking-[0.18em] text-casas">{isResident ? "VIVIR AQUÍ" : "VIVE EN VILLAS DE IRAPUATO"}</p>
-      <h1 className="mt-2 text-[32px] font-black leading-[1.1]">{title}</h1>
+      <h1 className="mt-8 text-[32px] font-black leading-[1.1]">{title}</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-muted">
         {isResident
-          ? "Cuéntanos cómo te imaginas tu siguiente casa en Villas. Quien tenga una así te la ofrece, y tú decides con quién hablar."
-          : "Cuéntanos cómo te imaginas tu vida aquí. Quien tenga una casa así te la ofrece, y tú decides con quién hablar. No necesitas cuenta."}
+          ? "Cuéntanos cómo te imaginas tu siguiente casa. Te llegan las que van contigo y tú decides con quién hablar."
+          : "Cuéntanos cómo te imaginas tu vida aquí. Te llegan casas que van contigo y tú decides con quién hablar."}
       </p>
 
       <button onClick={onStart} className="mt-6 flex flex-col gap-4 rounded-3xl border border-casas/70 bg-panel/90 p-5 text-left shadow-xl">
         <span className="text-base leading-relaxed text-muted">“{EXAMPLE}”</span>
         <span className="flex items-center justify-between">
-          <span className="text-sm font-bold text-casas">Escribe o dicta lo que buscas</span>
+          <span className="text-sm font-bold text-casas">Escríbelo o díctalo</span>
           <span className="grid h-12 w-12 place-items-center rounded-full bg-casas text-space">
             <Mic size={22} aria-hidden />
           </span>
         </span>
       </button>
       <p className="mt-4 flex items-center gap-2 text-sm text-confianza">
-        <Lock size={15} aria-hidden /> Tu nombre y teléfono no se muestran
+        <Lock size={15} aria-hidden /> Nadie ve tu nombre ni tu teléfono
       </p>
 
       {homes.length > 0 && (
-        <section className="mt-8" aria-label="Casas disponibles hoy">
-          <h2 className="text-lg font-black">Casas disponibles hoy</h2>
+        <section className="mt-8" aria-label="Casas en Villas">
+          <h2 className="text-lg font-black">Casas en Villas</h2>
           <div className="mt-3 flex gap-2" role="group" aria-label="Filtrar casas">
             {(
               [
-                ["todas", `Todas · ${homes.length}`],
-                ["renta", `En renta · ${counts.renta}`],
-                ["venta", `En venta · ${counts.venta}`],
+                ["todas", "Todas"],
+                ["renta", "En renta"],
+                ["venta", "En venta"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -290,7 +289,7 @@ function Intro({
             ))}
           </ul>
           <button onClick={onStart} className="mt-3 min-h-11 w-full rounded-2xl border border-casas/50 text-sm font-bold text-casas">
-            ¿No está la tuya? Cuéntanos qué buscas
+            ¿No ves la tuya? Cuéntanos cómo la quieres
           </button>
         </section>
       )}
@@ -299,8 +298,8 @@ function Intro({
         <section className="mt-8" aria-label="Lo que tendrías cerca">
           <h2 className="text-lg font-black">Lo que tendrías cerca</h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            {nearbyTotal} negocios y oficios de Villas que un vecino conoce en persona. Como vecino los contactas directo por WhatsApp
-            {nearby.welcome > 0 ? ` y ${nearby.welcome} te dan regalo de bienvenida con tu credencial.` : "."}
+            {nearbyTotal} negocios y oficios de confianza
+            {nearby.welcome > 0 ? `. ${nearby.welcome} te reciben con regalo cuando ya vives aquí.` : "."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {nearby.groups.map((c) => (
@@ -311,43 +310,20 @@ function Intro({
             ))}
           </div>
           <Link href="/" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary">
-            Ver la guía de Villas <ChevronRight size={16} aria-hidden />
+            Ver todo <ChevronRight size={16} aria-hidden />
           </Link>
         </section>
       )}
 
-      <section className="mt-8 rounded-3xl border border-primary/40 bg-panel/85 p-4" aria-label={`${creatorFirst} te ayuda`}>
-        <div className="flex items-center gap-3">
-          <CreatorAvatar creator={creator} onClick={onOpenCreator} />
-          <p className="text-sm leading-snug">
-            <b>{creatorFirst} te acompaña.</b>{" "}
-            <span className="text-muted">
-              {isResident
-                ? "Si tienes dudas sobre tu búsqueda o una casa, escríbele."
-                : "Vive en Villas, conoce a quien ofrece cada casa y te presenta cuando haya match."}
-            </span>
-          </p>
-        </div>
-        {creator.whatsapp && (
-          <a
-            href={waLink(creator.whatsapp, `Hola ${creatorFirst}, vi las casas de Villas en OrbiTú y tengo una pregunta.`)}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-black text-space"
-          >
-            <MessageCircle size={16} aria-hidden /> Escribirle a {creatorFirst}
-          </a>
-        )}
-      </section>
 
       {creator.whatsapp && (
         <a
-          href={waLink(creator.whatsapp, `Hola ${creatorFirst}, tengo una casa en Villas para rentar o vender. ¿La subes a OrbiTú?`)}
+          href={waLink(creator.whatsapp, `Hola ${creatorFirst}, tengo una casa en Villas para rentar o vender.`)}
           target="_blank"
           rel="noreferrer"
-          className="pt-6 text-center text-sm text-muted"
+          className="mt-auto pt-8 text-center text-sm text-muted"
         >
-          ¿Tienes una casa para rentar o vender en Villas? <span className="font-bold text-casas">Escríbele a {creatorFirst}</span>
+          ¿Rentas o vendes casa en Villas? <span className="font-bold text-casas">Escríbele a {creatorFirst}</span>
         </a>
       )}
     </main>
@@ -395,9 +371,9 @@ function Compose({
 
   return (
     <main className="flex flex-1 flex-col">
-      <h1 className="mt-6 text-2xl font-black">{isResident ? "Tu siguiente casa en Villas" : "Tu vida en Villas"}</h1>
+      <h1 className="mt-6 text-2xl font-black">Cuéntanos cómo la quieres</h1>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
-        Escríbelo o díctalo como se lo contarías a un amigo. Entre más detalle, mejor match.
+        Como se lo contarías a un amigo.
       </p>
 
       <div className="mt-5 rounded-3xl border border-casas/70 bg-panel/90 p-4 focus-within:border-casas">
@@ -432,7 +408,7 @@ function Compose({
 
       <div className="mt-4">
         <div className="flex justify-between text-xs">
-          <span className="text-muted">Qué tan bien te conocemos</span>
+          <span className="text-muted">Entre más nos cuentes, mejor</span>
           <span className="font-bold text-confianza">{detailLabel(detail)}</span>
         </div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-panel">
@@ -441,7 +417,7 @@ function Compose({
       </div>
 
       <div className="mt-5">
-        <p className="text-xs text-muted">Ideas para darle más detalle</p>
+        <p className="text-xs text-muted">Puedes contar</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {DETAIL_HINTS.map((h) => (
             <button
@@ -459,10 +435,7 @@ function Compose({
       {needsContact && (
         <div className="mt-6 rounded-3xl bg-panel/70 p-4">
           <p className="flex items-center gap-2 text-sm font-bold">
-            <Lock size={15} className="text-confianza" aria-hidden /> Solo para Mike
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Con esto {creator.name.split(" ")[0]} te presenta cuando aceptes una casa. Nadie más los ve.
+            <Lock size={15} className="text-confianza" aria-hidden /> Solo los ve {creator.name.split(" ")[0]}
           </p>
           <div className="mt-3 grid gap-2">
             <label className="text-xs text-muted">
@@ -498,7 +471,7 @@ function Compose({
           onClick={() => save.mutate({ data: { text: text.trim(), name: needsContact ? name.trim() : null, phone: needsContact ? phone : null } })}
           className="min-h-13 rounded-2xl bg-casas px-4 py-3.5 text-base font-black text-space disabled:opacity-40"
         >
-          {save.isPending ? "Leyendo lo que buscas…" : isEdit ? "Guardar cambios" : "Publicar lo que busco"}
+          {save.isPending ? "Publicando…" : isEdit ? "Guardar" : "Publicar"}
         </button>
         <button onClick={onCancel} className="min-h-11 text-sm text-muted">
           Cancelar
@@ -511,7 +484,7 @@ function Compose({
 // ------------------------------------------------------------------ mi búsqueda
 
 const STATUS: Record<MyHomeWish["status"], { label: string; color: string }> = {
-  active: { label: "VISIBLE, SIN TU NOMBRE", color: "text-confianza" },
+  active: { label: "PUBLICADA", color: "text-confianza" },
   paused: { label: "EN PAUSA", color: "text-muted" },
   expired: { label: "VENCIÓ", color: "text-alert" },
   hidden: { label: "MIKE LA ESTÁ REVISANDO", color: "text-ai" },
@@ -544,7 +517,7 @@ function MyWish({
   const facts = [
     wish.bedrooms ? `${wish.bedrooms} recámaras o más` : null,
     wish.budgetMax ? `Hasta ${money(wish.budgetMax)}${wish.operation === "renta" ? " al mes" : ""}` : null,
-    wish.moveWhen ? `Te mudas: ${wish.moveWhen.toLowerCase()}` : null,
+    wish.moveWhen,
   ].filter((x): x is string => !!x);
 
   return (
@@ -559,11 +532,11 @@ function MyWish({
         <p className="mt-3 text-[15px] leading-relaxed">“{showPublic ? wish.publicText : wish.text}”</p>
         {wish.publicText !== wish.text && (
           <button onClick={() => setShowPublic((v) => !v)} className="mt-1 min-h-9 text-xs font-bold text-confianza">
-            {showPublic ? "Ver lo que escribí" : "Así la ven quienes ofrecen casa"}
+            {showPublic ? "Ver la mía" : "Así la ven los demás"}
           </button>
         )}
 
-        <p className="mt-3 text-xs text-muted">Lo que entendimos{editable ? " · toca para corregir" : ""}</p>
+        <p className="mt-3 text-xs text-muted">Entendimos esto{editable ? " (toca para corregir)" : ""}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {(["renta", "venta"] as const).map((op) => (
             <button
@@ -632,21 +605,16 @@ function MyWish({
           </div>
         )}
         {wish.status === "hidden" && (
-          <p className="mt-3 text-sm leading-relaxed text-muted">Mike la está revisando antes de mostrarla. Te escribe pronto.</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">Mike la está revisando.</p>
         )}
         {update.isError && <p className="mt-2 text-sm text-alert">{errorMessage(update.error, "No pude guardar. Revisa tu conexión.")}</p>}
       </section>
 
-      <div className="mt-6 flex items-baseline justify-between">
-        <h2 className="text-base font-black">Te ofrecieron</h2>
-        <span className="text-xs text-muted">
-          {wish.liveOffers} de {wish.maxLiveOffers} lugares
-        </span>
-      </div>
+      <h2 className="mt-6 text-base font-black">Te ofrecieron</h2>
 
       {wish.offers.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-panel/60 p-4 text-sm leading-relaxed text-muted">
-          Todavía nada. Cuando alguien te ofrezca una casa la verás aquí, con qué tanto te queda y por qué.
+          Aún nada. Aquí vas a ver cada casa que te ofrezcan.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
@@ -658,17 +626,13 @@ function MyWish({
         </ul>
       )}
 
-      <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted">
-        <Sparkles size={14} className="mt-0.5 shrink-0 text-ai" aria-hidden />
-        Te avisamos aquí cuando llegue otra oferta. Sin notificaciones.
-      </p>
     </main>
   );
 }
 
 const OFFER_BADGE: Record<MyHomeOffer["status"], { label: string; cls: string } | null> = {
   sent: null,
-  accepted: { label: "Match", cls: "text-confianza" },
+  accepted: { label: "Te interesa", cls: "text-confianza" },
   declined: null,
   expired: { label: "Venció", cls: "text-muted" },
 };
@@ -688,7 +652,7 @@ function OfferRow({ offer, onOpen }: { offer: MyHomeOffer; onOpen: () => void })
           {[offer.priceLabel, offer.sentBy === "creador" ? "Te la ofrece Mike" : offer.contactName].filter(Boolean).join(" · ")}
         </span>
         <span className={`block text-xs font-bold ${score >= 75 ? "text-confianza" : "text-casas"}`}>
-          Match {score}%{badge ? <span className={badge.cls}> · {badge.label}</span> : null}
+          {score}% contigo{badge ? <span className={badge.cls}> · {badge.label}</span> : null}
         </span>
       </span>
       {offer.isNew && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-casas" aria-label="Nueva" />}
@@ -730,19 +694,19 @@ function OfferDetail({
       </button>
       {offer.imageUrl && <img src={imgSrc(offer.imageUrl)} alt="" className="mt-2 h-52 w-full rounded-3xl object-cover" />}
       <p className="mt-2 text-[11px] font-black tracking-[0.14em] text-casas">
-        TE LA OFRECEN{offer.operation === "renta" ? " · EN RENTA" : offer.operation === "venta" ? " · EN VENTA" : ""}
+        {offer.operation === "renta" ? "SE RENTA" : offer.operation === "venta" ? "SE VENDE" : "TE LA OFRECEN"}
       </p>
       <h1 className="mt-1 text-2xl font-black leading-tight">{offer.placeName}</h1>
       <p className="mt-1 text-[15px] text-muted">{[offer.priceLabel, offer.zone].filter(Boolean).join(" · ")}</p>
 
       <section className="mt-4 rounded-2xl bg-panel/90 p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[15px] font-bold">Por qué te la ofrecen</span>
-          <span className="shrink-0 text-sm font-black text-confianza">{offer.match.score}% match</span>
+          <span className="text-[15px] font-bold">Por qué te queda</span>
+          <span className="shrink-0 text-sm font-black text-confianza">{offer.match.score}%</span>
         </div>
         {offer.match.common.length > 0 && (
           <p className="mt-2 text-sm leading-relaxed text-ink/90">
-            Ustedes dos hablan de lo mismo: <b className="text-casas">{offer.match.common.join(", ")}</b>.
+            Los dos mencionan: <b className="text-casas">{offer.match.common.join(", ")}</b>.
           </p>
         )}
         <ul className="mt-3 space-y-1.5 text-sm">
@@ -772,15 +736,15 @@ function OfferDetail({
       )}
 
       <button onClick={onSeeHome} className="mt-4 min-h-11 self-start text-sm font-bold text-primary">
-        Ver la casa completa
+        Ver la casa
       </button>
 
       {offer.status === "sent" ? (
         <>
           <p className="mt-2 text-xs leading-relaxed text-muted">
             {offer.sentBy === "creador"
-              ? "Si te interesa, Mike te escribe para quedar en una visita."
-              : "Quien te la ofrece todavía no sabe quién eres. Si aceptas, compartimos tu nombre y tu WhatsApp."}
+              ? "Si te interesa, Mike te escribe para que la vayas a ver."
+              : "Si te interesa, le pasamos tu nombre y tu WhatsApp."}
           </p>
           {respond.isError && <p className="mt-2 text-sm text-alert">{errorMessage(respond.error, "No pude responder. Revisa tu conexión.")}</p>}
           <div className="mt-auto flex flex-col gap-2 pt-6">
@@ -789,7 +753,7 @@ function OfferDetail({
               onClick={() => respond.mutate({ id: offer.id, data: { accept: true } })}
               className="min-h-13 rounded-2xl bg-confianza px-4 py-3.5 text-base font-black text-space disabled:opacity-50"
             >
-              Me interesa, compartir mi contacto
+              Me interesa
             </button>
             <button
               disabled={respond.isPending}
@@ -812,12 +776,12 @@ function OfferDetail({
               <MessageCircle size={18} aria-hidden /> Escribir por WhatsApp
             </a>
           ) : (
-            <p>Hicieron match. Mike te va a presentar con quien ofrece la casa.</p>
+            <p>Te interesa. Mike te va a presentar.</p>
           )}
         </div>
       ) : (
         <p className="mt-6 flex items-center gap-2 text-sm text-muted">
-          <Clock size={15} aria-hidden /> Esta oferta venció sin respuesta.
+          <Clock size={15} aria-hidden /> Esta oferta ya venció.
         </p>
       )}
     </main>
@@ -844,7 +808,7 @@ function MatchDone({ answer, creator, onBack }: { answer: HomeOfferAnswerResult 
       <h1 className="mt-2 text-2xl font-black leading-tight">{answer.placeName}</h1>
       {direct ? (
         <>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted">Ya eres casi vecino. Pueden hablar directo.</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">Ya pueden hablar.</p>
           <a
             href={waLink(answer.whatsapp!, `Hola, vi ${answer.placeName} en OrbiTú Villas y me interesa.`)}
             target="_blank"
@@ -857,19 +821,12 @@ function MatchDone({ answer, creator, onBack }: { answer: HomeOfferAnswerResult 
       ) : (
         <>
           <p className="mt-3 text-[15px] leading-relaxed text-muted">
-            {creatorFirst} te va a presentar con quien ofrece la casa. Te escribe a tu WhatsApp para quedar en una visita.
+            {creatorFirst} te escribe por WhatsApp para que la vayas a ver.
           </p>
-          <div className="mt-6 flex w-full items-center gap-3 rounded-2xl bg-panel/90 p-3 text-left">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary font-black text-space">{creatorFirst.charAt(0)}</span>
-            <span className="text-sm leading-snug">
-              {creatorFirst} · creador de OrbiTú
-              <span className="block text-xs text-muted">Ya tiene tu búsqueda y la oferta</span>
-            </span>
-          </div>
         </>
       )}
       <button onClick={onBack} className="mt-auto min-h-12 pt-6 text-sm text-muted">
-        Volver a lo que busco
+        Volver
       </button>
     </main>
   );
