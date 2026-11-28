@@ -2245,11 +2245,14 @@ components:
         teaser:
           type: [string, "null"]
           description: Solo casas. Las primeras palabras de su descripción, para la lista
+        factsLine:
+          type: [string, "null"]
+          description: Solo casas. «4 recámaras, cochera para 2 carros y jardín»
         createdAt:
           type: string
           format: date-time
           description: Alta en Villas (para "Nuevos en Villas" en Novedades)
-      required: [id, constellation, name, category, verified, sponsored, endorsementCount, welcome, kind, delivers, hours, coverUrl, hasNews, neighbors, lat, lng, outsideVillas, zone, operation, priceLabel, teaser, createdAt]
+      required: [id, constellation, name, category, verified, sponsored, endorsementCount, welcome, kind, delivers, hours, coverUrl, hasNews, neighbors, lat, lng, outsideVillas, zone, operation, priceLabel, teaser, factsLine, createdAt]
     FrequentSearches:
       type: object
       properties:
@@ -2279,6 +2282,9 @@ components:
     PlaceDetail:
       type: object
       properties:
+        homeFacts:
+          type: [string, "null"]
+          description: Solo casas. Recámaras, baños, cochera, jardín y m² en frases
         hasCatalog:
           type: boolean
           description: Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)
@@ -2381,6 +2387,13 @@ components:
           type: [integer, "null"]
           minimum: 0
           maximum: 50
+        garden:
+          type: [boolean, "null"]
+          description: Solo casas. true = tiene jardín o patio
+        floors:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 10
         photos:
           type: array
           items:
@@ -2421,6 +2434,9 @@ components:
         - endorsementCount
         - endorserNames
         - endorsedByMe
+        - homeFacts
+        - garden
+        - floors
         - hasCatalog
         - locked
     PlacePass:
@@ -3060,6 +3076,13 @@ components:
           type: [integer, "null"]
           minimum: 0
           maximum: 50
+        garden:
+          type: [boolean, "null"]
+          description: Solo casas. true = tiene jardín o patio
+        floors:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 10
         verified:
           type: boolean
         active:
@@ -3613,7 +3636,37 @@ components:
         kind:
           type: string
           enum: [busqueda, casa, lugar]
+        context:
+          $ref: "#/components/schemas/RefineHomeContext"
       required: [text, kind]
+    RefineHomeContext:
+      type: object
+      description: Solo casas. Lo capturado en el editor, para que el texto no repita datos ni invente.
+      properties:
+        category:
+          type: string
+          maxLength: 80
+        operation:
+          type: [string, "null"]
+          enum: [venta, renta, null]
+        zone:
+          type: [string, "null"]
+          maxLength: 80
+        bedrooms:
+          type: [integer, "null"]
+        bathrooms:
+          type: [number, "null"]
+        parking:
+          type: [integer, "null"]
+        garden:
+          type: [boolean, "null"]
+        floors:
+          type: [integer, "null"]
+        landM2:
+          type: [integer, "null"]
+        builtM2:
+          type: [integer, "null"]
+      required: [category]
     RefineResult:
       type: object
       properties:

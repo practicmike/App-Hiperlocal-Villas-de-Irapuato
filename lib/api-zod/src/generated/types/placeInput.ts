@@ -106,6 +106,17 @@ export interface PlaceInput {
      * @nullable
      */
   parking: number | null;
+  /**
+     * Solo casas. true = tiene jardín o patio
+     * @nullable
+     */
+  garden?: boolean | null;
+  /**
+     * @minimum 0
+     * @maximum 10
+     * @nullable
+     */
+  floors?: number | null;
   verified: boolean;
   active: boolean;
 }

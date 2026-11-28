@@ -100,6 +100,10 @@ export const placesTable = pgTable(
     bedrooms: integer("bedrooms"),
     bathrooms: real("bathrooms"),
     parking: integer("parking"),
+    /** null = no se capturó; true = tiene jardín o patio. */
+    garden: boolean("garden"),
+    /** Plantas (pisos) de la casa. */
+    floors: integer("floors"),
     /** El creador lo conoce y lo verificó en persona. */
     verified: boolean("verified").notNull().default(true),
     active: boolean("active").notNull().default(true),

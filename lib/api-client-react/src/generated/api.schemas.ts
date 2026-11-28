@@ -459,6 +459,11 @@ export interface PlaceSummary {
      * @nullable
      */
   teaser: string | null;
+  /**
+     * Solo casas. «4 recámaras, cochera para 2 carros y jardín»
+     * @nullable
+     */
+  factsLine: string | null;
   /** Alta en Villas (para "Nuevos en Villas" en Novedades) */
   createdAt: string;
 }
@@ -492,6 +497,11 @@ export interface PlacePass {
 }
 
 export interface PlaceDetail {
+  /**
+     * Solo casas. Recámaras, baños, cochera, jardín y m² en frases
+     * @nullable
+     */
+  homeFacts: string | null;
   /** Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven) */
   hasCatalog: boolean;
   id: string;
@@ -575,6 +585,17 @@ export interface PlaceDetail {
      * @nullable
      */
   parking: number | null;
+  /**
+     * Solo casas. true = tiene jardín o patio
+     * @nullable
+     */
+  garden: boolean | null;
+  /**
+     * @minimum 0
+     * @maximum 10
+     * @nullable
+     */
+  floors: number | null;
   photos: PhotoRef[];
 }
 
@@ -1152,6 +1173,17 @@ export interface PlaceInput {
      * @nullable
      */
   parking: number | null;
+  /**
+     * Solo casas. true = tiene jardín o patio
+     * @nullable
+     */
+  garden?: boolean | null;
+  /**
+     * @minimum 0
+     * @maximum 10
+     * @nullable
+     */
+  floors?: number | null;
   verified: boolean;
   active: boolean;
 }
@@ -1533,6 +1565,46 @@ export const RefineInputKind = {
   lugar: 'lugar',
 } as const;
 
+/**
+ * @nullable
+ */
+export type RefineHomeContextOperation = typeof RefineHomeContextOperation[keyof typeof RefineHomeContextOperation] | null;
+
+
+export const RefineHomeContextOperation = {
+  venta: 'venta',
+  renta: 'renta',
+} as const;
+
+/**
+ * Solo casas. Lo capturado en el editor, para que el texto no repita datos ni invente.
+ */
+export interface RefineHomeContext {
+  /** @maxLength 80 */
+  category: string;
+  /** @nullable */
+  operation?: RefineHomeContextOperation;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  zone?: string | null;
+  /** @nullable */
+  bedrooms?: number | null;
+  /** @nullable */
+  bathrooms?: number | null;
+  /** @nullable */
+  parking?: number | null;
+  /** @nullable */
+  garden?: boolean | null;
+  /** @nullable */
+  floors?: number | null;
+  /** @nullable */
+  landM2?: number | null;
+  /** @nullable */
+  builtM2?: number | null;
+}
+
 export interface RefineInput {
   /**
      * @minLength 10
@@ -1540,6 +1612,7 @@ export interface RefineInput {
      */
   text: string;
   kind: RefineInputKind;
+  context?: RefineHomeContext;
 }
 
 export interface RefineResult {

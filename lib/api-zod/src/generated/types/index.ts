@@ -125,6 +125,8 @@ export * from './pushSubscriptionInput';
 export * from './pushSubscriptionInputKeys';
 export * from './pushTestResult';
 export * from './recordVisitRequest';
+export * from './refineHomeContext';
+export * from './refineHomeContextOperation';
 export * from './refineInput';
 export * from './refineInputKind';
 export * from './refineResult';

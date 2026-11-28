@@ -9,6 +9,7 @@ import { placeEmbeddingText } from "./search-core";
 import { logger } from "./logger";
 import { livePassTo } from "./passes";
 import { canHaveCatalog } from "./catalog-core";
+import { factsSentence } from "./homes-core";
 import { catalogItemsTable } from "@workspace/db";
 
 /** Conteo de recomendaciones por lugar, en una sola consulta. */
@@ -94,6 +95,9 @@ export async function placeDetail(place: Place, viewerId: string | null, opts: {
     bedrooms: place.bedrooms,
     bathrooms: place.bathrooms,
     parking: place.parking,
+    garden: place.garden,
+    floors: place.floors,
+    homeFacts: isProperty ? factsSentence(place) : null,
     photos: (await photosByPlace([place.id])).get(place.id) ?? [],
     // El catálogo es para pedir: solo vecinos con cuenta lo ven.
     hasCatalog: viewerId !== null && canHaveCatalog(place) && (await hasItems(place.id)),

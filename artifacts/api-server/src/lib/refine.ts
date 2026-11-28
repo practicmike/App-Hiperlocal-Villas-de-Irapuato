@@ -4,7 +4,9 @@
  */
 import { config, aiEnabled } from "./config";
 import { logger } from "./logger";
-import { scrubPersonal } from "./homes-core";
+import { and, eq, notInArray } from "drizzle-orm";
+import { db, placesTable, constellationsTable } from "@workspace/db";
+import { factsSentence, propertyType, scrubPersonal, type PropertyType } from "./homes-core";
 
 export type RefineKind = "busqueda" | "casa" | "lugar";
 
@@ -13,16 +15,88 @@ const GUIDE: Record<RefineKind, string> = {
     "Es alguien que busca casa para vivir en Villas de Irapuato y describe cómo se imagina su vida ahí. " +
     "Escríbelo en primera persona, como lo diría esa persona platicando. Quita nombres propios, teléfonos, correos y direcciones.",
   casa:
-    "Es quien ofrece una casa en Villas de Irapuato y cuenta cómo es vivir ahí. " +
-    "Escríbelo en primera persona, cálido y concreto: la luz, el ruido, qué hay cerca, para quién es ideal. " +
-    "Nada de listas ni etiquetas de portal (\"3 rec · 2 baños\"): los datos van dentro de frases.",
+    "Es la descripción de un inmueble en Villas de Irapuato, para que alguien se imagine viviendo o trabajando ahí. " +
+    "Voz neutral, hablándole de tú a quien lo lee (\"Aquí tienes…\", \"Te queda…\"); nunca en primera persona, porque lo puede publicar el vecino, un broker o Mike. " +
+    "Cálido y concreto, con frases que pinten la vida diaria. Nada de listas ni etiquetas de portal (\"3 rec · 2 baños\").",
   lugar:
     "Es la descripción de un negocio u oficio de Villas de Irapuato. Que quede claro qué hace, cómo atiende, horarios, zona y cómo contactarlo, " +
     "con frases cortas y naturales.",
 };
 
-export async function refineText(text: string, kind: RefineKind): Promise<string | null> {
+export interface HomeContext {
+  category: string;
+  operation?: "venta" | "renta" | null;
+  zone?: string | null;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  parking?: number | null;
+  garden?: boolean | null;
+  floors?: number | null;
+  landM2?: number | null;
+  builtM2?: number | null;
+}
+
+/** Qué contar según lo que es: no se vende igual un local que una casa en renta. */
+const ANGLE: Record<PropertyType, Record<"renta" | "venta", string>> = {
+  Casa: {
+    renta: "Enfoque: la vida diaria. Qué te queda caminando, cómo se vive el día a día y para quién es ideal.",
+    venta: "Enfoque: echar raíz. Espacio para crecer, el entorno a largo plazo y por qué vale la pena quedarse.",
+  },
+  Departamento: {
+    renta: "Enfoque: practicidad. Poco mantenimiento, qué te queda cerca y para quién es ideal.",
+    venta: "Enfoque: primer patrimonio o inversión. Lo práctico y lo que tiene cerca.",
+  },
+  Local: {
+    renta: "Enfoque: el negocio. Cuánta gente pasa, qué hay alrededor y para qué giro sirve.",
+    venta: "Enfoque: el negocio y la inversión. Ubicación, flujo de gente y para qué giro sirve.",
+  },
+  Terreno: {
+    renta: "Enfoque: qué se puede hacer ahí y qué tiene cerca.",
+    venta: "Enfoque: qué puedes construir ahí, el entorno y qué tiene cerca.",
+  },
+};
+
+/** Lo que de verdad hay en Villas (la guía), para que «qué hay cerca» no sea inventado. */
+export async function villasHas(): Promise<string[]> {
+  const props = db.select({ id: constellationsTable.id }).from(constellationsTable).where(eq(constellationsTable.isProperty, true));
+  const rows = await db
+    .selectDistinct({ category: placesTable.category })
+    .from(placesTable)
+    .where(and(eq(placesTable.active, true), eq(placesTable.outsideVillas, false), notInArray(placesTable.constellation, props)))
+    .limit(40);
+  return rows.map((r) => r.category.toLowerCase());
+}
+
+async function homeBrief(ctx: HomeContext): Promise<string> {
+  const type = propertyType(ctx.category);
+  const facts = factsSentence({
+    category: ctx.category,
+    bedrooms: ctx.bedrooms ?? null,
+    bathrooms: ctx.bathrooms ?? null,
+    parking: ctx.parking ?? null,
+    garden: ctx.garden ?? null,
+    floors: ctx.floors ?? null,
+    landM2: ctx.landM2 ?? null,
+    builtM2: ctx.builtM2 ?? null,
+  });
+  const near = await villasHas().catch(() => []);
+  return [
+    `Es: ${type.toLowerCase()}${ctx.operation ? ` en ${ctx.operation}` : ""}${ctx.zone ? `, en ${ctx.zone}` : ""}.`,
+    ANGLE[type][ctx.operation ?? "renta"],
+    facts ? `Datos de la ficha (ya se muestran aparte; úsalos dentro de frases solo si suman): ${facts}` : "",
+    near.length
+      ? `Dentro de Villas hay, sin salir del fraccionamiento: ${near.join(", ")}. Puedes mencionar 2 o 3 que vengan al caso; nada que no esté en esta lista.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export async function refineText(text: string, kind: RefineKind, ctx: HomeContext | null = null): Promise<string | null> {
   if (!aiEnabled()) return null;
+  const brief = kind === "casa" && ctx ? await homeBrief(ctx) : "";
+  // Con contexto puede crecer: dos líneas se vuelven una descripción que inspire.
+  const maxLen = brief ? Math.max(Math.round(text.length * 1.2), 700) : Math.round(text.length * 1.2);
   try {
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -35,9 +109,13 @@ export async function refineText(text: string, kind: RefineKind): Promise<string
             role: "system",
             content:
               `${GUIDE[kind]}\n` +
+              (brief ? `${brief}\n` : "") +
               "Reglas: español de México, de tú, natural y humano, sin frases de relleno, sin signos de exclamación de anuncio, sin emojis. " +
-              "Corrige ortografía y ordena las ideas. NO inventes nada que no esté en el texto. " +
-              "Largo parecido al original (máximo 20% más). Devuelve solo el texto final, sin comillas.",
+              "Corrige ortografía y ordena las ideas. NO inventes cualidades que nadie escribió (luminosa, tranquila, remodelada…): si no está en el texto ni en los datos de arriba, no va. " +
+              (brief
+                ? `Puede crecer para que inspire, hasta ${maxLen} caracteres. `
+                : "Largo parecido al original (máximo 20% más). ") +
+              "Devuelve solo el texto final, sin comillas.",
           },
           { role: "user", content: text.slice(0, 2000) },
         ],

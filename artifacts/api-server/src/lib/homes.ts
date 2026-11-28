@@ -160,6 +160,8 @@ export function matchHome(wish: HomeWish, home: Place, audience: Audience = "pro
       // Muchas fichas solo lo dicen en la descripción («tres recámaras»).
       bedrooms: home.bedrooms ?? readWish(home.description).bedrooms,
       parking: home.parking,
+      garden: home.garden,
+      floors: home.floors,
       priceLabel: home.priceLabel,
       text: `${home.name} ${home.category} ${home.description} ${placeFacts(home)}`,
     },

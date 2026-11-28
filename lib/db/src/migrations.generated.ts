@@ -210,5 +210,12 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
       "ALTER TABLE \"catalog_items\" ADD CONSTRAINT \"catalog_items_place_id_places_id_fk\" FOREIGN KEY (\"place_id\") REFERENCES \"public\".\"places\"(\"id\") ON DELETE cascade ON UPDATE no action;",
       "CREATE INDEX \"catalog_items_place_idx\" ON \"catalog_items\" USING btree (\"place_id\",\"position\");"
     ]
+  },
+  {
+    "tag": "0018_casas_datos",
+    "statements": [
+      "ALTER TABLE \"places\" ADD COLUMN \"garden\" boolean;",
+      "ALTER TABLE \"places\" ADD COLUMN \"floors\" integer;"
+    ]
   }
 ];
