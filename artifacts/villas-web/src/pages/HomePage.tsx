@@ -545,6 +545,19 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
               </section>
             )}
 
+            {guest && !noResults && (
+              <Link
+                href="/vivir"
+                className="mt-6 flex items-center gap-3 rounded-2xl border border-casas/50 bg-casas/10 p-3.5 text-left"
+              >
+                <Home size={24} className="shrink-0 text-casas" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-black text-casas">¿Buscas casa en Villas?</span>
+                  <span className="block text-xs text-muted">Casas en renta y venta, y te la ofrecen a ti. Sin cuenta.</span>
+                </span>
+              </Link>
+            )}
+
             {guest && (
               <div className="mt-5 flex justify-center">
                 <Link
@@ -566,9 +579,12 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
               <LocateFixed size={18} /> o explora lo que hay cerca
             </button>
             <div className="mt-1 flex flex-wrap justify-center gap-2">
-              <Link href="/vivir" className="flex items-center gap-2 rounded-full border border-casas/40 bg-panel/90 px-4 py-2.5 text-sm font-bold text-casas">
-                <Home size={16} /> Vivir aquí
-              </Link>
+              {/* Visitantes ya tienen la tarjeta «¿Buscas casa en Villas?» arriba. */}
+              {!guest && (
+                <Link href="/vivir" className="flex items-center gap-2 rounded-full border border-casas/40 bg-panel/90 px-4 py-2.5 text-sm font-bold text-casas">
+                  <Home size={16} /> Vivir aquí
+                </Link>
+              )}
               {!guest && (
                 <button onClick={openSaved} className="flex items-center gap-2 rounded-full border border-white/10 bg-panel/90 px-4 py-2.5 text-sm font-bold">
                   <Bookmark size={16} /> Guardados{saved.ids.length > 0 && <span className="text-casas">{saved.ids.length}</span>}

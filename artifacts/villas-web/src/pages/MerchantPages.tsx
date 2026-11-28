@@ -9,6 +9,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   useMerchantLogin,
   useGetMerchantMe,
+  useGetCreator,
+  getGetCreatorQueryKey,
   getGetMerchantMeQueryKey,
   useMerchantLookupMember,
   getMerchantLookupMemberQueryKey,
@@ -75,6 +77,7 @@ export function MerchantHomePage() {
   const [, navigate] = useLocation();
   const qc = useQueryClient();
   const { data: m, isLoading, isError } = useMerchant();
+  const creator = useGetCreator({ query: { queryKey: getGetCreatorQueryKey(), staleTime: Infinity } });
   const [code, setCode] = useState("");
 
   if (isLoading) return <Shell><p className="text-center text-muted">Cargando…</p></Shell>;
@@ -83,7 +86,7 @@ export function MerchantHomePage() {
   if (m.isProperty) {
     return (
       <Shell>
-        <HomesOfferer placeName={m.placeName} />
+        <HomesOfferer placeName={m.placeName} creator={creator.data ?? null} />
       </Shell>
     );
   }

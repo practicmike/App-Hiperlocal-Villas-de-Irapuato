@@ -24,10 +24,11 @@ import {
   type MyHomeWish,
   type HomeOfferAnswerResult,
 } from "@workspace/api-client-react";
-import { ArrowLeft, Check, Clock, Home, Lock, MessageCircle, Mic, Pause, Play, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, Home, Lock, MessageCircle, Mic, Pause, Play, RotateCcw, Sparkles, X } from "lucide-react";
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlaceTile } from "@/components/PlaceTile";
+import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
 import { errorMessage } from "@/pages/AccessPages";
@@ -48,6 +49,7 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
   const [openOfferId, setOpenOfferId] = useState<string | null>(null);
   const [answer, setAnswer] = useState<(HomeOfferAnswerResult & { placeName: string }) | null>(null);
   const [placeId, setPlaceId] = useState<string | null>(null);
+  const [creatorOpen, setCreatorOpen] = useState(false);
 
   const { data: universe } = useGetUniverse();
   const constellations = useMemo(() => byId(placeConstellations(universe?.constellations ?? [])), [universe]);
@@ -55,11 +57,26 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
     () => (universe?.places ?? []).filter((p) => constellations.get(p.constellation)?.isProperty),
     [universe, constellations],
   );
+  /** Lo que tendría cerca quien se muda: cuántos lugares hay por categoría (datos reales de la guía). */
+  const nearby = useMemo(() => {
+    const n = new Map<string, number>();
+    let welcome = 0;
+    for (const p of universe?.places ?? []) {
+      if (constellations.get(p.constellation)?.isProperty || p.outsideVillas) continue;
+      if (p.welcome) welcome += 1;
+      n.set(p.constellation, (n.get(p.constellation) ?? 0) + 1);
+    }
+    const groups = [...n.entries()]
+      .map(([id, count]) => ({ id, count, name: constellations.get(id)?.name ?? id, color: (constellations.get(id) ?? FALLBACK).color }))
+      .sort((a, b) => b.count - a.count);
+    return { groups, welcome };
+  }, [universe, constellations]);
 
   const openOffer = wish?.offers.find((o) => o.id === openOfferId) ?? null;
-  const layers = (composing ? 1 : 0) + (openOffer ? 1 : 0) + (answer ? 1 : 0) + (placeId ? 1 : 0);
+  const layers = (composing ? 1 : 0) + (openOffer ? 1 : 0) + (answer ? 1 : 0) + (placeId ? 1 : 0) + (creatorOpen ? 1 : 0);
   useBackLayers(layers, () => {
-    if (placeId) setPlaceId(null);
+    if (creatorOpen) setCreatorOpen(false);
+    else if (placeId) setPlaceId(null);
     else if (answer) setAnswer(null);
     else if (openOffer) setOpenOfferId(null);
     else setComposing(false);
@@ -120,28 +137,43 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
         title={title}
         isResident={isResident}
         homes={homes}
+        nearby={nearby}
         colorOf={(c) => (constellations.get(c) ?? FALLBACK).color}
         creator={creator}
         onStart={() => setComposing(true)}
         onOpenHome={setPlaceId}
+        onOpenCreator={() => setCreatorOpen(true)}
       />
     );
   }
 
   return (
-    <div ref={scroller} className="relative h-full overflow-y-auto">
+    <div className="relative h-full overflow-hidden">
       <div className="sky" aria-hidden />
-      <div className="pt-safe pb-safe relative z-10 mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-8">
-        <header className="flex items-center gap-3 pt-3">
+      {/* Solo esto se desplaza; las hojas (casa, Mike) quedan fijas encima. */}
+      <div ref={scroller} className="relative z-10 h-full overflow-y-auto">
+      <div className="pt-safe pb-safe mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-8">
+        {/* Mike siempre a la vista: quien busca casa casi siempre tiene una duda antes de escribir. */}
+        <header className="sticky top-0 z-20 -mx-5 flex items-center gap-3 bg-space/85 px-5 pb-2 pt-3 backdrop-blur">
           <Link href="/" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 bg-panel/90" aria-label="Regresar al inicio">
             <ArrowLeft size={20} />
           </Link>
           <p className="min-w-0 flex-1 truncate text-base font-black">
             OrbiTú <span className="font-normal text-muted">Villas</span>
           </p>
-          <span className="text-[11px] font-black tracking-[0.16em] text-casas">VIVIR AQUÍ</span>
+          <button
+            onClick={() => setCreatorOpen(true)}
+            className="flex min-h-11 items-center gap-2 rounded-full border border-primary/50 bg-panel/90 py-1 pl-1 pr-3 text-sm font-bold"
+            aria-label={`¿Dudas? Habla con ${creator.name}`}
+          >
+            <span className="pointer-events-none scale-[0.75]">
+              <CreatorAvatar creator={creator} onClick={() => {}} />
+            </span>
+            <span className="-ml-2">¿Dudas? {creator.name.split(" ")[0]}</span>
+          </button>
         </header>
         {body}
+      </div>
       </div>
       {placeId && (
         <PlaceSheet
@@ -157,6 +189,7 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
           onClose={() => setPlaceId(null)}
         />
       )}
+      {creatorOpen && <CreatorSheet creator={creator} onClose={() => setCreatorOpen(false)} />}
     </div>
   );
 }
@@ -167,33 +200,40 @@ function Intro({
   title,
   isResident,
   homes,
+  nearby,
   colorOf,
   creator,
   onStart,
   onOpenHome,
+  onOpenCreator,
 }: {
   title: string;
   isResident: boolean;
-  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null }>;
+  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null }>;
+  nearby: { groups: Array<{ id: string; name: string; count: number; color: string }>; welcome: number };
   colorOf: (constellation: string) => string;
   creator: Creator;
   onStart: () => void;
   onOpenHome: (id: string) => void;
+  onOpenCreator: () => void;
 }) {
   const creatorFirst = creator.name.split(" ")[0] ?? creator.name;
+  const [op, setOp] = useState<"todas" | "renta" | "venta">("todas");
+  const shown = homes.filter((h) => op === "todas" || h.operation === op);
+  const counts = { renta: homes.filter((h) => h.operation === "renta").length, venta: homes.filter((h) => h.operation === "venta").length };
+  const nearbyTotal = nearby.groups.reduce((a, b) => a + b.count, 0);
+
   return (
     <main className="flex flex-1 flex-col">
-      <h1 className="mt-8 text-[32px] font-black leading-[1.1]">{title}</h1>
+      <p className="mt-6 text-[11px] font-black tracking-[0.18em] text-casas">{isResident ? "VIVIR AQUÍ" : "VIVE EN VILLAS DE IRAPUATO"}</p>
+      <h1 className="mt-2 text-[32px] font-black leading-[1.1]">{title}</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-muted">
         {isResident
           ? "Cuéntanos cómo te imaginas tu siguiente casa en Villas. Quien tenga una así te la ofrece, y tú decides con quién hablar."
-          : "Cuéntanos cómo te imaginas tu vida aquí. Quien tenga una casa así te la ofrece, y tú decides con quién hablar."}
+          : "Cuéntanos cómo te imaginas tu vida aquí. Quien tenga una casa así te la ofrece, y tú decides con quién hablar. No necesitas cuenta."}
       </p>
 
-      <button
-        onClick={onStart}
-        className="mt-6 flex flex-col gap-4 rounded-3xl border border-casas/70 bg-panel/90 p-5 text-left shadow-xl"
-      >
+      <button onClick={onStart} className="mt-6 flex flex-col gap-4 rounded-3xl border border-casas/70 bg-panel/90 p-5 text-left shadow-xl">
         <span className="text-base leading-relaxed text-muted">“{EXAMPLE}”</span>
         <span className="flex items-center justify-between">
           <span className="text-sm font-bold text-casas">Escribe o dicta lo que buscas</span>
@@ -202,37 +242,105 @@ function Intro({
           </span>
         </span>
       </button>
-
       <p className="mt-4 flex items-center gap-2 text-sm text-confianza">
         <Lock size={15} aria-hidden /> Tu nombre y teléfono no se muestran
       </p>
 
       {homes.length > 0 && (
         <section className="mt-8" aria-label="Casas disponibles hoy">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-black">Casas disponibles hoy</h2>
-            <span className="text-xs text-muted">{homes.length}</span>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            {homes.slice(0, 6).map((h) => (
-              <button key={h.id} onClick={() => onOpenHome(h.id)} className="flex flex-col gap-2 rounded-2xl bg-panel/80 p-3 text-left">
-                <PlaceTile size={56} color={colorOf(h.constellation)} category={h.category} name={h.name} coverUrl={h.coverUrl} />
-                <span className="text-[11px] font-black tracking-wider" style={{ color: CASAS }}>
-                  {h.operation === "renta" ? "EN RENTA" : h.operation === "venta" ? "EN VENTA" : h.category.toUpperCase()}
-                </span>
-                <span className="line-clamp-2 text-sm font-bold leading-snug">{h.name}</span>
+          <h2 className="text-lg font-black">Casas disponibles hoy</h2>
+          <div className="mt-3 flex gap-2" role="group" aria-label="Filtrar casas">
+            {(
+              [
+                ["todas", `Todas · ${homes.length}`],
+                ["renta", `En renta · ${counts.renta}`],
+                ["venta", `En venta · ${counts.venta}`],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => setOp(id)}
+                aria-pressed={op === id}
+                className={`min-h-10 rounded-full px-3.5 text-[13px] font-bold ${op === id ? "bg-casas text-space" : "border border-white/15 text-muted"}`}
+              >
+                {label}
               </button>
             ))}
           </div>
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {shown.map((h) => (
+              <li key={h.id}>
+                <button onClick={() => onOpenHome(h.id)} className="flex w-full items-center gap-3 rounded-2xl bg-panel/85 p-3 text-left">
+                  <PlaceTile size={64} color={colorOf(h.constellation)} category={h.category} name={h.name} coverUrl={h.coverUrl} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-black tracking-wider" style={{ color: CASAS }}>
+                      {h.operation === "renta" ? "EN RENTA" : h.operation === "venta" ? "EN VENTA" : h.category.toUpperCase()}
+                    </span>
+                    <span className="line-clamp-1 block text-[15px] font-bold">{h.name}</span>
+                    <span className="block text-[13px] text-muted">{[h.priceLabel, h.zone].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button onClick={onStart} className="mt-3 min-h-11 w-full rounded-2xl border border-casas/50 text-sm font-bold text-casas">
+            ¿No está la tuya? Cuéntanos qué buscas
+          </button>
         </section>
       )}
+
+      {!isResident && nearbyTotal > 0 && (
+        <section className="mt-8" aria-label="Lo que tendrías cerca">
+          <h2 className="text-lg font-black">Lo que tendrías cerca</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            {nearbyTotal} negocios y oficios de Villas que un vecino conoce en persona. Como vecino los contactas directo por WhatsApp
+            {nearby.welcome > 0 ? ` y ${nearby.welcome} te dan regalo de bienvenida con tu credencial.` : "."}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {nearby.groups.map((c) => (
+              <span key={c.id} className="flex min-h-10 items-center gap-2 rounded-full bg-panel/85 px-3.5 text-sm">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} aria-hidden />
+                {c.name} <b>{c.count}</b>
+              </span>
+            ))}
+          </div>
+          <Link href="/" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary">
+            Ver la guía de Villas <ChevronRight size={16} aria-hidden />
+          </Link>
+        </section>
+      )}
+
+      <section className="mt-8 rounded-3xl border border-primary/40 bg-panel/85 p-4" aria-label={`${creatorFirst} te ayuda`}>
+        <div className="flex items-center gap-3">
+          <CreatorAvatar creator={creator} onClick={onOpenCreator} />
+          <p className="text-sm leading-snug">
+            <b>{creatorFirst} te acompaña.</b>{" "}
+            <span className="text-muted">
+              {isResident
+                ? "Si tienes dudas sobre tu búsqueda o una casa, escríbele."
+                : "Vive en Villas, conoce a quien ofrece cada casa y te presenta cuando haya match."}
+            </span>
+          </p>
+        </div>
+        {creator.whatsapp && (
+          <a
+            href={waLink(creator.whatsapp, `Hola ${creatorFirst}, vi las casas de Villas en OrbiTú y tengo una pregunta.`)}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-black text-space"
+          >
+            <MessageCircle size={16} aria-hidden /> Escribirle a {creatorFirst}
+          </a>
+        )}
+      </section>
 
       {creator.whatsapp && (
         <a
           href={waLink(creator.whatsapp, `Hola ${creatorFirst}, tengo una casa en Villas para rentar o vender. ¿La subes a OrbiTú?`)}
           target="_blank"
           rel="noreferrer"
-          className="mt-auto pt-8 text-center text-sm text-muted"
+          className="pt-6 text-center text-sm text-muted"
         >
           ¿Tienes una casa para rentar o vender en Villas? <span className="font-bold text-casas">Escríbele a {creatorFirst}</span>
         </a>

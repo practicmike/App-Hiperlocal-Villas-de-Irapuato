@@ -6,13 +6,13 @@
  * otra vez. Al agregar algo: sube VERSION y marca la pantalla con `since`.
  */
 import { useRef, useState, type ReactNode } from "react";
-import { Search, Star, MessageCircle, Megaphone } from "lucide-react";
+import { Search, Star, MessageCircle, Megaphone, Home } from "lucide-react";
 import type { Creator } from "@workspace/api-client-react";
 import { store } from "@/lib/storage";
 
 const KEY = "villas_intro";
 const OLD_KEY = "villas_intro_v1";
-const VERSION = 2;
+const VERSION = 3;
 /** Versión de la bienvenida que ya vio este teléfono (0 = nunca). */
 const seenVersion = () => Number(store.get(KEY) ?? (store.get(OLD_KEY) === "1" ? 1 : 0)) || 0;
 export const introSeen = () => seenVersion() >= VERSION;
@@ -45,6 +45,18 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
     },
     {
       art: (
+        <div className="grid h-32 w-32 place-items-center rounded-full bg-[#E6C882]/15">
+          <Home size={56} className="text-[#E6C882]" />
+        </div>
+      ),
+      title: guest ? "Busco ser vecino de Villas" : "¿Te quieres mudar dentro de Villas?",
+      text: guest
+        ? `Ve las casas en renta y venta, o cuéntanos con tus palabras cómo te imaginas tu vida aquí. Quien tenga una casa así te la ofrece, y ${first} te presenta. No necesitas cuenta.`
+        : "En «Vivir aquí» cuentas con tus palabras qué casa buscas. Quien tenga una así te la ofrece y tú decides si compartes tu contacto.",
+      since: 3,
+    },
+    {
+      art: (
         <div className="grid h-32 w-32 place-items-center rounded-full bg-[#6eb5ff]/15">
           <Megaphone size={56} className="text-[#6eb5ff]" />
         </div>
@@ -69,6 +81,9 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
     },
   ];
   // Quien ya vio una versión anterior: solo lo nuevo. Quien llega por primera vez: todo.
+  // Para quien llega de fuera, las casas son lo primero que busca: va justo después de la bienvenida.
+  const houses = all.findIndex((x) => x.since === 3);
+  if (houses > 1) all.splice(1, 0, ...all.splice(houses, 1));
   const before = seenVersion();
   const slides = before > 0 ? all.filter((x) => x.since > before) : all;
   const last = i === slides.length - 1;

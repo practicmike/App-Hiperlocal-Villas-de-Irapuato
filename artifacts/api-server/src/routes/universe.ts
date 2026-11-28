@@ -88,6 +88,7 @@ router.get("/universe", async (_req, res) => {
         outsideVillas: placesTable.outsideVillas,
         zone: placesTable.zone,
         operation: placesTable.operation,
+        priceLabel: placesTable.priceLabel,
         createdAt: placesTable.createdAt,
       })
       .from(placesTable)

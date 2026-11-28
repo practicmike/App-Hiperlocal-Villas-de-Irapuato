@@ -12,13 +12,14 @@ import {
   type DemandWish,
   type OffererHome,
   type OffererOffer,
+  type Creator,
 } from "@workspace/api-client-react";
 import { Check, Home, MessageCircle } from "lucide-react";
 import { errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { money, waLink } from "@/lib/vivir";
 
-export function HomesOfferer({ placeName }: { placeName: string }) {
+export function HomesOfferer({ placeName, creator }: { placeName: string; creator: Creator | null }) {
   const { data, isLoading, isError, error } = useMerchantGetHomes({
     query: { queryKey: getMerchantGetHomesQueryKey(), refetchOnWindowFocus: true, staleTime: 15_000 },
   });
@@ -32,8 +33,21 @@ export function HomesOfferer({ placeName }: { placeName: string }) {
   return (
     <div>
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-casas">Ofreces casa en Villas</p>
-      <h1 className="mb-1 text-3xl font-black leading-tight">Quién quiere vivir aquí</h1>
-      <p className="mb-5 text-sm text-muted">{data.homes.length > 1 ? `Tus ${data.homes.length} casas en OrbiTú` : placeName}</p>
+      <h1 className="mb-1 text-3xl font-black leading-tight">Buscan casa en Villas</h1>
+      <p className="mb-4 text-sm text-muted">{data.homes.length > 1 ? `Tus ${data.homes.length} casas en OrbiTú` : placeName}</p>
+      {creator?.whatsapp && (
+        <a
+          href={waLink(creator.whatsapp, `Hola ${creator.name.split(" ")[0]}, te escribo por mis casas en OrbiTú Villas.`)}
+          target="_blank"
+          rel="noreferrer"
+          className="mb-5 flex min-h-11 items-center gap-2 rounded-2xl border border-primary/40 bg-panel/80 px-4 text-sm"
+        >
+          <MessageCircle size={16} className="text-primary" aria-hidden />
+          <span>
+            ¿Dudas o quieres subir otra casa? <b className="text-primary">Escríbele a {creator.name.split(" ")[0]}</b>
+          </span>
+        </a>
+      )}
 
       <section className="mb-4 rounded-3xl border border-casas/40 bg-casas/10 p-4">
         <p className="text-[11px] font-black tracking-[0.14em] text-casas">PARECIDO A LO QUE OFRECES</p>
@@ -84,7 +98,7 @@ export function HomesOfferer({ placeName }: { placeName: string }) {
       )}
 
       <div className="mt-6">
-        <InstallPrompt reason="Abre a un toque quién quiere vivir en Villas." />
+        <InstallPrompt reason="Abre a un toque quién busca casa en Villas." />
       </div>
     </div>
   );

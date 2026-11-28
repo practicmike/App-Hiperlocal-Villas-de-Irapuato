@@ -449,6 +449,11 @@ export interface PlaceSummary {
      * @nullable
      */
   operation: PlaceSummaryOperation;
+  /**
+     * Solo casas y departamentos ("$14,500 / mes")
+     * @nullable
+     */
+  priceLabel: string | null;
   /** Alta en Villas (para "Nuevos en Villas" en Novedades) */
   createdAt: string;
 }

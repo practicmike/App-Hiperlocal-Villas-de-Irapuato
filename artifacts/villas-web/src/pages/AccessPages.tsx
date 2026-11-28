@@ -93,7 +93,10 @@ export function LandingPage({ creator }: { creator: Creator }) {
         </button>
       </form>
 
-      <Link href="/" className="mt-6 block text-center text-sm font-bold text-primary underline underline-offset-4">
+      <Link href="/vivir" className="mt-6 block rounded-2xl border border-casas/50 p-4 text-center text-sm">
+        ¿Buscas casa para vivir en Villas? <b className="text-casas">Velas sin cuenta</b>
+      </Link>
+      <Link href="/" className="mt-4 block text-center text-sm font-bold text-primary underline underline-offset-4">
         Primero quiero ver la guía
       </Link>
     </Shell>
