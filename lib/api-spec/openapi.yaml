@@ -416,6 +416,121 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NewsItem"
+  /merchant/catalog:
+    get:
+      operationId: merchantGetCatalog
+      tags: [merchant]
+      summary: El catálogo del negocio (solo negocios con servicio a domicilio dentro de Villas)
+      responses:
+        "200":
+          description: Catálogo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantCatalog"
+  /merchant/catalog/items:
+    post:
+      operationId: merchantAddCatalogItems
+      tags: [merchant]
+      summary: Agrega productos (uno a mano o varios leídos de la foto del menú)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogItemsInput"
+      responses:
+        "201":
+          description: Agregados
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantCatalog"
+  /merchant/catalog/items/{id}:
+    put:
+      operationId: merchantUpdateCatalogItem
+      tags: [merchant]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogItemInput"
+      responses:
+        "200":
+          description: Guardado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItem"
+    delete:
+      operationId: merchantDeleteCatalogItem
+      tags: [merchant]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Borrado
+  /merchant/catalog/scan:
+    post:
+      operationId: merchantScanCatalog
+      tags: [merchant]
+      summary: La IA lee la foto del menú y devuelve productos para revisar (no guarda nada)
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Productos leídos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItemsInput"
+  /merchant/photos:
+    get:
+      operationId: merchantGetPhotos
+      tags: [merchant]
+      responses:
+        "200":
+          description: Fotos del negocio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantPhotos"
+    post:
+      operationId: merchantUploadPhoto
+      tags: [merchant]
+      summary: El negocio sube una foto de su lugar (la portada la decide el creador)
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "201":
+          description: Subida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoRef"
+  /merchant/photos/{id}:
+    delete:
+      operationId: merchantDeletePhoto
+      tags: [merchant]
+      summary: Borra una foto que subió el propio negocio
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Borrada
   /admin/news:
     get:
       operationId: adminListNews
@@ -569,6 +684,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /places/{id}/catalog:
+    get:
+      operationId: getPlaceCatalog
+      tags: [universe]
+      summary: Catálogo para armar un pedido por WhatsApp (solo vecinos)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Catálogo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceCatalog"
   /places/{id}/endorsement:
     put:
       operationId: endorsePlace
@@ -2150,6 +2279,9 @@ components:
     PlaceDetail:
       type: object
       properties:
+        hasCatalog:
+          type: boolean
+          description: Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)
         id:
           type: string
         constellation:
@@ -2289,6 +2421,7 @@ components:
         - endorsementCount
         - endorserNames
         - endorsedByMe
+        - hasCatalog
         - locked
     PlacePass:
       type: object
@@ -3487,3 +3620,96 @@ components:
         text:
           type: string
       required: [text]
+    CatalogItemInput:
+      type: object
+      properties:
+        section:
+          type: string
+          maxLength: 60
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 200
+        price:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 100000
+        available:
+          type: boolean
+      required: [name, price]
+    CatalogItemsInput:
+      type: object
+      properties:
+        items:
+          type: array
+          maxItems: 120
+          items:
+            $ref: "#/components/schemas/CatalogItemInput"
+      required: [items]
+    CatalogItem:
+      type: object
+      properties:
+        id:
+          type: string
+        section:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: [integer, "null"]
+        available:
+          type: boolean
+      required: [id, section, name, description, price, available]
+    MerchantCatalog:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Solo negocios con servicio a domicilio dentro de Villas
+        aiEnabled:
+          type: boolean
+        max:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogItem"
+      required: [enabled, aiEnabled, max, items]
+    PlaceCatalog:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogItem"
+      required: [items]
+    MerchantPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+        mine:
+          type: boolean
+          description: La subió el negocio (la puede borrar)
+      required: [id, url, width, height, mine]
+    MerchantPhotos:
+      type: object
+      properties:
+        max:
+          type: integer
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/MerchantPhoto"
+      required: [max, photos]

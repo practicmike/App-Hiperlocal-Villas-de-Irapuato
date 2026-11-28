@@ -36,6 +36,9 @@ import type {
   AdminResident,
   AdminSearch,
   AdminVisit,
+  CatalogItem,
+  CatalogItemInput,
+  CatalogItemsInput,
   ChangePassRequest,
   ClearVisitsRequest,
   ClearVisitsResult,
@@ -63,9 +66,11 @@ import type {
   LeadRequest,
   Me,
   MemberLookup,
+  MerchantCatalog,
   MerchantKey,
   MerchantMe,
   MerchantPass,
+  MerchantPhotos,
   MyHomeWish,
   MyHomeWishState,
   NewsInput,
@@ -76,6 +81,7 @@ import type {
   NoticeReportResult,
   OffererHomes,
   PhotoRef,
+  PlaceCatalog,
   PlaceDetail,
   PlaceInput,
   PushEndpointInput,
@@ -1937,6 +1943,643 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getMerchantNewsPhotoMutationOptions(options));
     }
 
+export const getMerchantGetCatalogUrl = () => {
+
+
+
+
+  return `/api/merchant/catalog`
+}
+
+/**
+ * @summary El catálogo del negocio (solo negocios con servicio a domicilio dentro de Villas)
+ */
+export const merchantGetCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<MerchantCatalog> => {
+
+  return customFetch<MerchantCatalog>(getMerchantGetCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantGetCatalogQueryKey = () => {
+    return [
+    `/api/merchant/catalog`
+    ] as const;
+    }
+
+
+export const getMerchantGetCatalogQueryOptions = <TData = Awaited<ReturnType<typeof merchantGetCatalog>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMerchantGetCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof merchantGetCatalog>>> = ({ signal }) => merchantGetCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof merchantGetCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type MerchantGetCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof merchantGetCatalog>>>
+export type MerchantGetCatalogQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary El catálogo del negocio (solo negocios con servicio a domicilio dentro de Villas)
+ */
+
+export function useMerchantGetCatalog<TData = Awaited<ReturnType<typeof merchantGetCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getMerchantGetCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMerchantAddCatalogItemsUrl = () => {
+
+
+
+
+  return `/api/merchant/catalog/items`
+}
+
+/**
+ * @summary Agrega productos (uno a mano o varios leídos de la foto del menú)
+ */
+export const merchantAddCatalogItems = async (catalogItemsInput: CatalogItemsInput, options?: Parameters<typeof customFetch>[1]): Promise<MerchantCatalog> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MerchantCatalog>(getMerchantAddCatalogItemsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogItemsInput)
+  }
+);}
+
+
+
+
+
+export const getMerchantAddCatalogItemsMutationKey = () => ['merchantAddCatalogItems'] as const;
+
+export const getMerchantAddCatalogItemsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantAddCatalogItems>>, TError,MerchantAddCatalogItemsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantAddCatalogItems>>, TError,MerchantAddCatalogItemsMutationVariables, TContext> => {
+
+const mutationKey = getMerchantAddCatalogItemsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantAddCatalogItems>>, MerchantAddCatalogItemsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  merchantAddCatalogItems(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantAddCatalogItemsMutationResult = NonNullable<Awaited<ReturnType<typeof merchantAddCatalogItems>>>
+    export type MerchantAddCatalogItemsMutationBody = BodyType<CatalogItemsInput>
+    export type MerchantAddCatalogItemsMutationError = ErrorType<unknown>
+    export type MerchantAddCatalogItemsMutationVariables = {data: BodyType<CatalogItemsInput>}
+
+    /**
+ * @summary Agrega productos (uno a mano o varios leídos de la foto del menú)
+ */
+export const useMerchantAddCatalogItems = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantAddCatalogItems>>, TError,MerchantAddCatalogItemsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantAddCatalogItems>>,
+        TError,
+        MerchantAddCatalogItemsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantAddCatalogItemsMutationOptions(options));
+    }
+
+export const getMerchantUpdateCatalogItemUrl = (id: string,) => {
+
+
+
+
+  return `/api/merchant/catalog/items/${id}`
+}
+
+export const merchantUpdateCatalogItem = async (id: string,
+    catalogItemInput: CatalogItemInput, options?: Parameters<typeof customFetch>[1]): Promise<CatalogItem> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogItem>(getMerchantUpdateCatalogItemUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogItemInput)
+  }
+);}
+
+
+
+
+
+export const getMerchantUpdateCatalogItemMutationKey = () => ['merchantUpdateCatalogItem'] as const;
+
+export const getMerchantUpdateCatalogItemMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantUpdateCatalogItem>>, TError,MerchantUpdateCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantUpdateCatalogItem>>, TError,MerchantUpdateCatalogItemMutationVariables, TContext> => {
+
+const mutationKey = getMerchantUpdateCatalogItemMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantUpdateCatalogItem>>, MerchantUpdateCatalogItemMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  merchantUpdateCatalogItem(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantUpdateCatalogItemMutationResult = NonNullable<Awaited<ReturnType<typeof merchantUpdateCatalogItem>>>
+    export type MerchantUpdateCatalogItemMutationBody = BodyType<CatalogItemInput>
+    export type MerchantUpdateCatalogItemMutationError = ErrorType<unknown>
+    export type MerchantUpdateCatalogItemMutationVariables = {id: string;data: BodyType<CatalogItemInput>}
+
+    export const useMerchantUpdateCatalogItem = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantUpdateCatalogItem>>, TError,MerchantUpdateCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantUpdateCatalogItem>>,
+        TError,
+        MerchantUpdateCatalogItemMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantUpdateCatalogItemMutationOptions(options));
+    }
+
+export const getMerchantDeleteCatalogItemUrl = (id: string,) => {
+
+
+
+
+  return `/api/merchant/catalog/items/${id}`
+}
+
+export const merchantDeleteCatalogItem = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getMerchantDeleteCatalogItemUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantDeleteCatalogItemMutationKey = () => ['merchantDeleteCatalogItem'] as const;
+
+export const getMerchantDeleteCatalogItemMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantDeleteCatalogItem>>, TError,MerchantDeleteCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantDeleteCatalogItem>>, TError,MerchantDeleteCatalogItemMutationVariables, TContext> => {
+
+const mutationKey = getMerchantDeleteCatalogItemMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantDeleteCatalogItem>>, MerchantDeleteCatalogItemMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  merchantDeleteCatalogItem(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantDeleteCatalogItemMutationResult = NonNullable<Awaited<ReturnType<typeof merchantDeleteCatalogItem>>>
+
+    export type MerchantDeleteCatalogItemMutationError = ErrorType<unknown>
+    export type MerchantDeleteCatalogItemMutationVariables = {id: string}
+
+    export const useMerchantDeleteCatalogItem = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantDeleteCatalogItem>>, TError,MerchantDeleteCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantDeleteCatalogItem>>,
+        TError,
+        MerchantDeleteCatalogItemMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantDeleteCatalogItemMutationOptions(options));
+    }
+
+export const getMerchantScanCatalogUrl = () => {
+
+
+
+
+  return `/api/merchant/catalog/scan`
+}
+
+/**
+ * @summary La IA lee la foto del menú y devuelve productos para revisar (no guarda nada)
+ */
+export const merchantScanCatalog = async (merchantScanCatalogBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<CatalogItemsInput> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogItemsInput>(getMerchantScanCatalogUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream', ...getHeaders(options?.headers) },
+    body: merchantScanCatalogBody
+  }
+);}
+
+
+
+
+
+export const getMerchantScanCatalogMutationKey = () => ['merchantScanCatalog'] as const;
+
+export const getMerchantScanCatalogMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantScanCatalog>>, TError,MerchantScanCatalogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantScanCatalog>>, TError,MerchantScanCatalogMutationVariables, TContext> => {
+
+const mutationKey = getMerchantScanCatalogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantScanCatalog>>, MerchantScanCatalogMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  merchantScanCatalog(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantScanCatalogMutationResult = NonNullable<Awaited<ReturnType<typeof merchantScanCatalog>>>
+    export type MerchantScanCatalogMutationBody = BodyType<Blob>
+    export type MerchantScanCatalogMutationError = ErrorType<unknown>
+    export type MerchantScanCatalogMutationVariables = {data: BodyType<Blob>}
+
+    /**
+ * @summary La IA lee la foto del menú y devuelve productos para revisar (no guarda nada)
+ */
+export const useMerchantScanCatalog = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantScanCatalog>>, TError,MerchantScanCatalogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantScanCatalog>>,
+        TError,
+        MerchantScanCatalogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantScanCatalogMutationOptions(options));
+    }
+
+export const getMerchantGetPhotosUrl = () => {
+
+
+
+
+  return `/api/merchant/photos`
+}
+
+export const merchantGetPhotos = async ( options?: Parameters<typeof customFetch>[1]): Promise<MerchantPhotos> => {
+
+  return customFetch<MerchantPhotos>(getMerchantGetPhotosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantGetPhotosQueryKey = () => {
+    return [
+    `/api/merchant/photos`
+    ] as const;
+    }
+
+
+export const getMerchantGetPhotosQueryOptions = <TData = Awaited<ReturnType<typeof merchantGetPhotos>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMerchantGetPhotosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof merchantGetPhotos>>> = ({ signal }) => merchantGetPhotos({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof merchantGetPhotos>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type MerchantGetPhotosQueryResult = NonNullable<Awaited<ReturnType<typeof merchantGetPhotos>>>
+export type MerchantGetPhotosQueryError = ErrorType<unknown>
+
+
+
+export function useMerchantGetPhotos<TData = Awaited<ReturnType<typeof merchantGetPhotos>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetPhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getMerchantGetPhotosQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMerchantUploadPhotoUrl = () => {
+
+
+
+
+  return `/api/merchant/photos`
+}
+
+/**
+ * @summary El negocio sube una foto de su lugar (la portada la decide el creador)
+ */
+export const merchantUploadPhoto = async (merchantUploadPhotoBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<PhotoRef> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PhotoRef>(getMerchantUploadPhotoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream', ...getHeaders(options?.headers) },
+    body: merchantUploadPhotoBody
+  }
+);}
+
+
+
+
+
+export const getMerchantUploadPhotoMutationKey = () => ['merchantUploadPhoto'] as const;
+
+export const getMerchantUploadPhotoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantUploadPhoto>>, TError,MerchantUploadPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantUploadPhoto>>, TError,MerchantUploadPhotoMutationVariables, TContext> => {
+
+const mutationKey = getMerchantUploadPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantUploadPhoto>>, MerchantUploadPhotoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  merchantUploadPhoto(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantUploadPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof merchantUploadPhoto>>>
+    export type MerchantUploadPhotoMutationBody = BodyType<Blob>
+    export type MerchantUploadPhotoMutationError = ErrorType<unknown>
+    export type MerchantUploadPhotoMutationVariables = {data: BodyType<Blob>}
+
+    /**
+ * @summary El negocio sube una foto de su lugar (la portada la decide el creador)
+ */
+export const useMerchantUploadPhoto = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantUploadPhoto>>, TError,MerchantUploadPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantUploadPhoto>>,
+        TError,
+        MerchantUploadPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantUploadPhotoMutationOptions(options));
+    }
+
+export const getMerchantDeletePhotoUrl = (id: string,) => {
+
+
+
+
+  return `/api/merchant/photos/${id}`
+}
+
+/**
+ * @summary Borra una foto que subió el propio negocio
+ */
+export const merchantDeletePhoto = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getMerchantDeletePhotoUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantDeletePhotoMutationKey = () => ['merchantDeletePhoto'] as const;
+
+export const getMerchantDeletePhotoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantDeletePhoto>>, TError,MerchantDeletePhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantDeletePhoto>>, TError,MerchantDeletePhotoMutationVariables, TContext> => {
+
+const mutationKey = getMerchantDeletePhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantDeletePhoto>>, MerchantDeletePhotoMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  merchantDeletePhoto(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantDeletePhotoMutationResult = NonNullable<Awaited<ReturnType<typeof merchantDeletePhoto>>>
+
+    export type MerchantDeletePhotoMutationError = ErrorType<unknown>
+    export type MerchantDeletePhotoMutationVariables = {id: string}
+
+    /**
+ * @summary Borra una foto que subió el propio negocio
+ */
+export const useMerchantDeletePhoto = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantDeletePhoto>>, TError,MerchantDeletePhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantDeletePhoto>>,
+        TError,
+        MerchantDeletePhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantDeletePhotoMutationOptions(options));
+    }
+
 export const getAdminListNewsUrl = () => {
 
 
@@ -2674,6 +3317,83 @@ export function useGetPlace<TData = Awaited<ReturnType<typeof getPlace>>, TError
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetPlaceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPlaceCatalogUrl = (id: string,) => {
+
+
+
+
+  return `/api/places/${id}/catalog`
+}
+
+/**
+ * @summary Catálogo para armar un pedido por WhatsApp (solo vecinos)
+ */
+export const getPlaceCatalog = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<PlaceCatalog> => {
+
+  return customFetch<PlaceCatalog>(getGetPlaceCatalogUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlaceCatalogQueryKey = (id: string,) => {
+    return [
+    `/api/places/${id}/catalog`
+    ] as const;
+    }
+
+
+export const getGetPlaceCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getPlaceCatalog>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlaceCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlaceCatalogQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlaceCatalog>>> = ({ signal }) => getPlaceCatalog(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlaceCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlaceCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getPlaceCatalog>>>
+export type GetPlaceCatalogQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Catálogo para armar un pedido por WhatsApp (solo vecinos)
+ */
+
+export function useGetPlaceCatalog<TData = Awaited<ReturnType<typeof getPlaceCatalog>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlaceCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlaceCatalogQueryOptions(id,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

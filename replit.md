@@ -86,6 +86,9 @@ pnpm workspaces · Node 24 · TypeScript 5.9 · Express 5 · Postgres + Drizzle 
 
 - «Refinar con IA» en cada campo de descripción (búsqueda de casa, casa, lugar): `POST /api/ai/refine`, misma voz, sin inventar; se puede deshacer. Sin `OPENAI_API_KEY` el botón no aparece.
 
+- **Catálogo** (`routes/catalog.ts`, `lib/catalog.ts`, reglas puras con pruebas en `lib/catalog-core.ts`). Solo negocios `comercio` con «A domicilio» dentro de Villas, y solo lo ven vecinos con cuenta. Lo carga el propio negocio desde su link de modo comercio: «Foto de tu menú» (la IA lo lee con visión, no guarda nada hasta que el negocio revisa y publica) o «Agregar a mano». Después lo mantiene él: «Hoy no hay», precios, secciones. Máximo 120 productos. El vecino toca «Ver catálogo y pedir», marca cantidades, escribe a dónde (se recuerda en el teléfono) y se abre WhatsApp con el pedido escrito y el total aproximado. No hay carrito ni pagos en la app.
+- **Fotos del negocio**: el negocio sube o borra las suyas desde su link (`place_photos.uploaded_by = comercio`); siempre quedan al final y la portada la decide el creador. Cada foto nueva le llega como push «foto». Las fotos de casas solo las sube el creador.
+
 ## Cómo se escribe en OrbiTú
 
 - Español de México, de tú con todos (vecinos, visitantes, comercios, quien ofrece casa).

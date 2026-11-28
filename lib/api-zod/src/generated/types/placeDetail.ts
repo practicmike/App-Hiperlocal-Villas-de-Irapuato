@@ -14,6 +14,8 @@ import type { PlacePass } from './placePass';
 import type { WeekHours } from './weekHours';
 
 export interface PlaceDetail {
+  /** Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven) */
+  hasCatalog: boolean;
   id: string;
   constellation: Constellation;
   name: string;

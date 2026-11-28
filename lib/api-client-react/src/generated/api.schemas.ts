@@ -492,6 +492,8 @@ export interface PlacePass {
 }
 
 export interface PlaceDetail {
+  /** Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven) */
+  hasCatalog: boolean;
   id: string;
   constellation: Constellation;
   name: string;
@@ -1542,5 +1544,65 @@ export interface RefineInput {
 
 export interface RefineResult {
   text: string;
+}
+
+export interface CatalogItemInput {
+  /** @maxLength 60 */
+  section?: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+  /** @maxLength 200 */
+  description?: string;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     * @nullable
+     */
+  price: number | null;
+  available?: boolean;
+}
+
+export interface CatalogItemsInput {
+  /** @maxItems 120 */
+  items: CatalogItemInput[];
+}
+
+export interface CatalogItem {
+  id: string;
+  section: string;
+  name: string;
+  description: string;
+  /** @nullable */
+  price: number | null;
+  available: boolean;
+}
+
+export interface MerchantCatalog {
+  /** Solo negocios con servicio a domicilio dentro de Villas */
+  enabled: boolean;
+  aiEnabled: boolean;
+  max: number;
+  items: CatalogItem[];
+}
+
+export interface PlaceCatalog {
+  items: CatalogItem[];
+}
+
+export interface MerchantPhoto {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  /** La subió el negocio (la puede borrar) */
+  mine: boolean;
+}
+
+export interface MerchantPhotos {
+  max: number;
+  photos: MerchantPhoto[];
 }
 

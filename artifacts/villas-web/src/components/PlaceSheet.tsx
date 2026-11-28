@@ -12,12 +12,13 @@ import {
   type PlaceDetail,
 } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { BadgeCheck, Bath, BedDouble, Bookmark, Car, Clock, Gift, Heart, Home, KeyRound, MapPinned, MessageCircle, Navigation, Pencil, Ruler, ShieldAlert, Sparkles, Star, Truck, Users, X } from "lucide-react";
+import { BadgeCheck, BookOpen, Bath, BedDouble, Bookmark, Car, Clock, Gift, Heart, Home, KeyRound, MapPinned, MessageCircle, Navigation, Pencil, Ruler, ShieldAlert, Sparkles, Star, Truck, Users, X } from "lucide-react";
 import { openState, weekSummary } from "@/lib/hours";
 import { Share2 } from "lucide-react";
 import { useRecordLead } from "@workspace/api-client-react";
 import { FALLBACK, whatsappLink, type Constellation } from "@/lib/constellations";
 import { useSaved } from "@/lib/saved";
+import { CatalogOrder } from "@/components/CatalogOrder";
 
 interface Match {
   score: number;
@@ -105,7 +106,9 @@ export function Card({
   const [showName, setShowName] = useState(
     place.endorsedByMe && place.endorserNames.includes(meName.trim().split(/\s+/)[0] ?? ""),
   );
+  const [ordering, setOrdering] = useState(false);
   const firstName = creatorName.split(" ")[0];
+  if (ordering) return <CatalogOrder place={place} searchId={searchId} onBack={() => setOrdering(false)} />;
 
   const isHome = info.isProperty;
   const recommendedBy = (() => {
@@ -226,6 +229,15 @@ export function Card({
         <GuestContact place={place} message={message} creatorName={creatorName} creatorWhatsapp={creatorWhatsapp} />
       ) : (
         <>
+      {place.hasCatalog && (
+        <button
+          type="button"
+          onClick={() => setOrdering(true)}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E6C882] py-3.5 text-base font-black text-space active:scale-[0.98]"
+        >
+          <BookOpen size={20} /> Ver catálogo y pedir
+        </button>
+      )}
       <a
         href={whatsappLink(place.whatsapp, message)}
         target="_blank"
