@@ -272,6 +272,8 @@ export interface MerchantMe {
   sentThisMonth: number;
   /** Vecinos que le mandaron otros comercios, este mes */
   receivedThisMonth: number;
+  /** El link es de una casa (venta o renta), no de un comercio */
+  isProperty: boolean;
 }
 
 export interface MemberLookup {
@@ -1206,5 +1208,296 @@ export interface AdminComplaint {
   message: string;
   resolved: boolean;
   createdAt: string;
+}
+
+export type HomeOperation = typeof HomeOperation[keyof typeof HomeOperation];
+
+
+export const HomeOperation = {
+  renta: 'renta',
+  venta: 'venta',
+} as const;
+
+export type HomeWishStatus = typeof HomeWishStatus[keyof typeof HomeWishStatus];
+
+
+export const HomeWishStatus = {
+  active: 'active',
+  paused: 'paused',
+  closed: 'closed',
+  hidden: 'hidden',
+  expired: 'expired',
+} as const;
+
+export type HomeOfferStatus = typeof HomeOfferStatus[keyof typeof HomeOfferStatus];
+
+
+export const HomeOfferStatus = {
+  sent: 'sent',
+  accepted: 'accepted',
+  declined: 'declined',
+  expired: 'expired',
+} as const;
+
+export type HomeOfferVia = typeof HomeOfferVia[keyof typeof HomeOfferVia];
+
+
+export const HomeOfferVia = {
+  directo: 'directo',
+  creador: 'creador',
+} as const;
+
+export interface HomeWishFacts {
+  operation: HomeOperation | null;
+  /** @nullable */
+  bedrooms: number | null;
+  /** @nullable */
+  budgetMax: number | null;
+  /** @nullable */
+  moveWhen: string | null;
+  tags: string[];
+}
+
+export interface HomeMatch {
+  placeId: string;
+  /** 0 a 100 */
+  score: number;
+  ok: string[];
+  partial: string[];
+}
+
+export type MyHomeOfferSentBy = typeof MyHomeOfferSentBy[keyof typeof MyHomeOfferSentBy];
+
+
+export const MyHomeOfferSentBy = {
+  anunciante: 'anunciante',
+  creador: 'creador',
+} as const;
+
+export interface MyHomeOffer {
+  id: string;
+  placeId: string;
+  placeName: string;
+  /** @nullable */
+  slug: string | null;
+  /** @nullable */
+  priceLabel: string | null;
+  /** @nullable */
+  operation: string | null;
+  /** @nullable */
+  zone: string | null;
+  /** @nullable */
+  imageUrl: string | null;
+  /** @nullable */
+  contactName: string | null;
+  /** @nullable */
+  message: string | null;
+  sentBy: MyHomeOfferSentBy;
+  match: HomeMatch;
+  status: HomeOfferStatus;
+  via: HomeOfferVia | null;
+  /**
+     * Solo si aceptó y el contacto es directo
+     * @nullable
+     */
+  whatsapp: string | null;
+  isNew: boolean;
+  createdAt: string;
+}
+
+export type MyHomeWish = HomeWishFacts & {
+  id: string;
+  text: string;
+  publicText: string;
+  status: HomeWishStatus;
+  expiresAt: string;
+  createdAt: string;
+  /** 0 a 100, qué tan bien se describió */
+  detail: number;
+  liveOffers: number;
+  maxLiveOffers: number;
+  offers: MyHomeOffer[];
+};
+
+export interface MyHomeWishState {
+  wish: MyHomeWish | null;
+  /** Vecino con sesión (se quiere mudar dentro de Villas) */
+  isResident: boolean;
+}
+
+export interface HomeWishInput {
+  /**
+     * @minLength 20
+     * @maxLength 1500
+     */
+  text: string;
+  /**
+     * Solo visitantes. Privado, lo ve el creador
+     * @maxLength 80
+     * @nullable
+     */
+  name?: string | null;
+  /**
+     * Solo visitantes. Privado, lo ve el creador
+     * @maxLength 20
+     * @nullable
+     */
+  phone?: string | null;
+}
+
+export type HomeWishUpdateStatus = typeof HomeWishUpdateStatus[keyof typeof HomeWishUpdateStatus];
+
+
+export const HomeWishUpdateStatus = {
+  active: 'active',
+  paused: 'paused',
+  closed: 'closed',
+} as const;
+
+export interface HomeWishUpdate {
+  status?: HomeWishUpdateStatus;
+  renew?: boolean;
+  operation?: HomeOperation | null;
+  /**
+     * @minimum 1
+     * @maximum 10
+     * @nullable
+     */
+  bedrooms?: number | null;
+  /**
+     * @maxItems 12
+     * @items.maxLength 40
+     */
+  tags?: string[];
+}
+
+export interface HomeOfferAnswer {
+  accept: boolean;
+}
+
+export interface HomeOfferAnswerResult {
+  via: HomeOfferVia | null;
+  /** @nullable */
+  whatsapp: string | null;
+}
+
+export interface HomeOfferInput {
+  wishId: string;
+  placeId: string;
+  /**
+     * @maxLength 300
+     * @nullable
+     */
+  message?: string | null;
+}
+
+export interface OffererHome {
+  placeId: string;
+  name: string;
+  /** @nullable */
+  operation: string | null;
+  /** @nullable */
+  priceLabel: string | null;
+  /** @nullable */
+  bedrooms: number | null;
+}
+
+export type DemandWish = HomeWishFacts & {
+  id: string;
+  publicText: string;
+  isResident: boolean;
+  createdAt: string;
+  /** Sus casas que le quedan, de mejor a peor */
+  matches: HomeMatch[];
+  offeredPlaceIds: string[];
+  /** Ya tiene el máximo de ofertas vivas */
+  full: boolean;
+};
+
+export interface OffererOffer {
+  id: string;
+  placeName: string;
+  wishPublicText: string;
+  status: HomeOfferStatus;
+  via: HomeOfferVia | null;
+  /** @nullable */
+  contactName: string | null;
+  /** @nullable */
+  contactWhatsapp: string | null;
+  createdAt: string;
+}
+
+export type OffererHomesCounts = {
+  renta: number;
+  venta: number;
+  /** Búsquedas a las que alguna de sus casas les queda en 60% o más */
+  similar: number;
+};
+
+export interface OffererHomes {
+  homes: OffererHome[];
+  counts: OffererHomesCounts;
+  topTags: string[];
+  wishes: DemandWish[];
+  offers: OffererOffer[];
+}
+
+export type AdminHomeOfferSentBy = typeof AdminHomeOfferSentBy[keyof typeof AdminHomeOfferSentBy];
+
+
+export const AdminHomeOfferSentBy = {
+  anunciante: 'anunciante',
+  creador: 'creador',
+} as const;
+
+export interface AdminHomeOffer {
+  id: string;
+  placeName: string;
+  sentBy: AdminHomeOfferSentBy;
+  status: HomeOfferStatus;
+  via: HomeOfferVia | null;
+  score: number;
+  createdAt: string;
+}
+
+export type AdminHomeWish = HomeWishFacts & ({
+  id: string;
+  text: string;
+  publicText: string;
+  status: HomeWishStatus;
+  isResident: boolean;
+  name: string;
+  /** @nullable */
+  phone: string | null;
+  /** @nullable */
+  zone: string | null;
+  expiresAt: string;
+  createdAt: string;
+  offers: AdminHomeOffer[];
+  /** Las 5 casas que mejor le quedan */
+  matches: HomeMatch[];
+});
+
+export interface AdminHomes {
+  wishes: AdminHomeWish[];
+  homes: OffererHome[];
+}
+
+export type AdminHomeWishUpdateStatus = typeof AdminHomeWishUpdateStatus[keyof typeof AdminHomeWishUpdateStatus];
+
+
+export const AdminHomeWishUpdateStatus = {
+  active: 'active',
+  hidden: 'hidden',
+  closed: 'closed',
+} as const;
+
+export interface AdminHomeWishUpdate {
+  /**
+     * @minLength 10
+     * @maxLength 1500
+     */
+  publicText?: string;
+  status?: AdminHomeWishUpdateStatus;
 }
 

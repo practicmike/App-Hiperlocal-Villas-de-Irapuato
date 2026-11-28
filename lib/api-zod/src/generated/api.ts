@@ -220,7 +220,8 @@ export const MerchantLoginResponse = zod.object({
 }),zod.null()]),
   "slug": zod.string().nullable(),
   "sentThisMonth": zod.number().int().describe('Vecinos que mandó y que ya llegaron, este mes'),
-  "receivedThisMonth": zod.number().int().describe('Vecinos que le mandaron otros comercios, este mes')
+  "receivedThisMonth": zod.number().int().describe('Vecinos que le mandaron otros comercios, este mes'),
+  "isProperty": zod.boolean().describe('El link es de una casa (venta o renta), no de un comercio')
 })
 
 
@@ -253,7 +254,8 @@ export const GetMerchantMeResponse = zod.object({
 }),zod.null()]),
   "slug": zod.string().nullable(),
   "sentThisMonth": zod.number().int().describe('Vecinos que mandó y que ya llegaron, este mes'),
-  "receivedThisMonth": zod.number().int().describe('Vecinos que le mandaron otros comercios, este mes')
+  "receivedThisMonth": zod.number().int().describe('Vecinos que le mandaron otros comercios, este mes'),
+  "isProperty": zod.boolean().describe('El link es de una casa (venta o renta), no de un comercio')
 })
 
 
@@ -2184,5 +2186,343 @@ export const AdminResolveComplaintParams = zod.object({
 })
 
 export const AdminResolveComplaintResponse = zod.void()
+
+
+/**
+ * @summary La búsqueda de casa de quien pregunta (vecino con sesión o visitante con su cookie)
+ */
+export const GetMyHomeWishResponse = zod.object({
+  "wish": zod.union([zod.object({
+  "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "bedrooms": zod.number().int().nullable(),
+  "budgetMax": zod.number().int().nullable(),
+  "moveWhen": zod.string().nullable(),
+  "tags": zod.array(zod.string())
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "text": zod.string(),
+  "publicText": zod.string(),
+  "status": zod.enum(['active', 'paused', 'closed', 'hidden', 'expired']),
+  "expiresAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date(),
+  "detail": zod.number().int().describe('0 a 100, qué tan bien se describió'),
+  "liveOffers": zod.number().int(),
+  "maxLiveOffers": zod.number().int(),
+  "offers": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "placeId": zod.string().uuid(),
+  "placeName": zod.string(),
+  "slug": zod.string().nullable(),
+  "priceLabel": zod.string().nullable(),
+  "operation": zod.string().nullable(),
+  "zone": zod.string().nullable(),
+  "imageUrl": zod.string().nullable(),
+  "contactName": zod.string().nullable(),
+  "message": zod.string().nullable(),
+  "sentBy": zod.enum(['anunciante', 'creador']),
+  "match": zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string())
+}),
+  "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
+  "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
+  "whatsapp": zod.string().nullable().describe('Solo si aceptó y el contacto es directo'),
+  "isNew": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})),zod.null()]),
+  "isResident": zod.boolean().describe('Vecino con sesión (se quiere mudar dentro de Villas)')
+})
+
+
+/**
+ * @summary Publicar (o reescribir) lo que busca. La IA lo lee y quita datos personales
+ */
+export const saveMyHomeWishBodyTextMin = 20;
+export const saveMyHomeWishBodyTextMax = 1500;
+
+export const saveMyHomeWishBodyNameMax = 80;
+
+export const saveMyHomeWishBodyPhoneMax = 20;
+
+
+
+export const SaveMyHomeWishBody = zod.object({
+  "text": zod.string().min(saveMyHomeWishBodyTextMin).max(saveMyHomeWishBodyTextMax),
+  "name": zod.string().max(saveMyHomeWishBodyNameMax).nullish().describe('Solo visitantes. Privado, lo ve el creador'),
+  "phone": zod.string().max(saveMyHomeWishBodyPhoneMax).nullish().describe('Solo visitantes. Privado, lo ve el creador')
+})
+
+export const SaveMyHomeWishResponse = zod.object({
+  "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "bedrooms": zod.number().int().nullable(),
+  "budgetMax": zod.number().int().nullable(),
+  "moveWhen": zod.string().nullable(),
+  "tags": zod.array(zod.string())
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "text": zod.string(),
+  "publicText": zod.string(),
+  "status": zod.enum(['active', 'paused', 'closed', 'hidden', 'expired']),
+  "expiresAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date(),
+  "detail": zod.number().int().describe('0 a 100, qué tan bien se describió'),
+  "liveOffers": zod.number().int(),
+  "maxLiveOffers": zod.number().int(),
+  "offers": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "placeId": zod.string().uuid(),
+  "placeName": zod.string(),
+  "slug": zod.string().nullable(),
+  "priceLabel": zod.string().nullable(),
+  "operation": zod.string().nullable(),
+  "zone": zod.string().nullable(),
+  "imageUrl": zod.string().nullable(),
+  "contactName": zod.string().nullable(),
+  "message": zod.string().nullable(),
+  "sentBy": zod.enum(['anunciante', 'creador']),
+  "match": zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string())
+}),
+  "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
+  "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
+  "whatsapp": zod.string().nullable().describe('Solo si aceptó y el contacto es directo'),
+  "isNew": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+/**
+ * @summary Corregir lo que entendimos, pausar, cerrar o renovar 30 días
+ */
+export const updateMyHomeWishBodyBedroomsMax = 10;
+
+export const updateMyHomeWishBodyTagsItemMax = 40;
+
+export const updateMyHomeWishBodyTagsMax = 12;
+
+
+
+export const UpdateMyHomeWishBody = zod.object({
+  "status": zod.enum(['active', 'paused', 'closed']).optional(),
+  "renew": zod.boolean().optional(),
+  "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]).optional(),
+  "bedrooms": zod.number().int().min(1).max(updateMyHomeWishBodyBedroomsMax).nullish(),
+  "tags": zod.array(zod.string().max(updateMyHomeWishBodyTagsItemMax)).max(updateMyHomeWishBodyTagsMax).optional()
+})
+
+export const UpdateMyHomeWishResponse = zod.object({
+  "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "bedrooms": zod.number().int().nullable(),
+  "budgetMax": zod.number().int().nullable(),
+  "moveWhen": zod.string().nullable(),
+  "tags": zod.array(zod.string())
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "text": zod.string(),
+  "publicText": zod.string(),
+  "status": zod.enum(['active', 'paused', 'closed', 'hidden', 'expired']),
+  "expiresAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date(),
+  "detail": zod.number().int().describe('0 a 100, qué tan bien se describió'),
+  "liveOffers": zod.number().int(),
+  "maxLiveOffers": zod.number().int(),
+  "offers": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "placeId": zod.string().uuid(),
+  "placeName": zod.string(),
+  "slug": zod.string().nullable(),
+  "priceLabel": zod.string().nullable(),
+  "operation": zod.string().nullable(),
+  "zone": zod.string().nullable(),
+  "imageUrl": zod.string().nullable(),
+  "contactName": zod.string().nullable(),
+  "message": zod.string().nullable(),
+  "sentBy": zod.enum(['anunciante', 'creador']),
+  "match": zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string())
+}),
+  "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
+  "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
+  "whatsapp": zod.string().nullable().describe('Solo si aceptó y el contacto es directo'),
+  "isNew": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+/**
+ * @summary Aceptar (compartir contacto) o rechazar una casa ofrecida
+ */
+export const RespondHomeOfferParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const RespondHomeOfferBody = zod.object({
+  "accept": zod.boolean()
+})
+
+export const RespondHomeOfferResponse = zod.object({
+  "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
+  "whatsapp": zod.string().nullable()
+})
+
+
+/**
+ * @summary Quien ofrece casa ve quién quiere vivir en Villas (sin nombres) y sus ofertas
+ */
+export const MerchantGetHomesResponse = zod.object({
+  "homes": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "name": zod.string(),
+  "operation": zod.string().nullable(),
+  "priceLabel": zod.string().nullable(),
+  "bedrooms": zod.number().int().nullable()
+})),
+  "counts": zod.object({
+  "renta": zod.number().int(),
+  "venta": zod.number().int(),
+  "similar": zod.number().int().describe('Búsquedas a las que alguna de sus casas les queda en 60% o más')
+}),
+  "topTags": zod.array(zod.string()),
+  "wishes": zod.array(zod.object({
+  "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "bedrooms": zod.number().int().nullable(),
+  "budgetMax": zod.number().int().nullable(),
+  "moveWhen": zod.string().nullable(),
+  "tags": zod.array(zod.string())
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "publicText": zod.string(),
+  "isResident": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matches": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string())
+})).describe('Sus casas que le quedan, de mejor a peor'),
+  "offeredPlaceIds": zod.array(zod.string().uuid()),
+  "full": zod.boolean().describe('Ya tiene el máximo de ofertas vivas')
+}))),
+  "offers": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "placeName": zod.string(),
+  "wishPublicText": zod.string(),
+  "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
+  "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
+  "contactName": zod.string().nullable(),
+  "contactWhatsapp": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Ofrecer una de sus casas a una búsqueda
+ */
+export const merchantOfferHomeBodyMessageMax = 300;
+
+
+
+export const MerchantOfferHomeBody = zod.object({
+  "wishId": zod.string().uuid(),
+  "placeId": zod.string().uuid(),
+  "message": zod.string().max(merchantOfferHomeBodyMessageMax).nullish()
+})
+
+export const MerchantOfferHomeResponse = zod.void()
+
+
+/**
+ * @summary Todas las búsquedas con sus datos privados, ofertas y casas que les quedan
+ */
+export const AdminListHomesResponse = zod.object({
+  "wishes": zod.array(zod.object({
+  "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "bedrooms": zod.number().int().nullable(),
+  "budgetMax": zod.number().int().nullable(),
+  "moveWhen": zod.string().nullable(),
+  "tags": zod.array(zod.string())
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "text": zod.string(),
+  "publicText": zod.string(),
+  "status": zod.enum(['active', 'paused', 'closed', 'hidden', 'expired']),
+  "isResident": zod.boolean(),
+  "name": zod.string(),
+  "phone": zod.string().nullable(),
+  "zone": zod.string().nullable(),
+  "expiresAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date(),
+  "offers": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "placeName": zod.string(),
+  "sentBy": zod.enum(['anunciante', 'creador']),
+  "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
+  "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
+  "score": zod.number().int(),
+  "createdAt": zod.coerce.date()
+})),
+  "matches": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string())
+})).describe('Las 5 casas que mejor le quedan')
+}))),
+  "homes": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "name": zod.string(),
+  "operation": zod.string().nullable(),
+  "priceLabel": zod.string().nullable(),
+  "bedrooms": zod.number().int().nullable()
+}))
+})
+
+
+/**
+ * @summary Editar el texto público (quitar datos personales) o despublicar
+ */
+export const AdminUpdateHomeWishParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const adminUpdateHomeWishBodyPublicTextMin = 10;
+export const adminUpdateHomeWishBodyPublicTextMax = 1500;
+
+
+
+export const AdminUpdateHomeWishBody = zod.object({
+  "publicText": zod.string().min(adminUpdateHomeWishBodyPublicTextMin).max(adminUpdateHomeWishBodyPublicTextMax).optional(),
+  "status": zod.enum(['active', 'hidden', 'closed']).optional()
+})
+
+export const AdminUpdateHomeWishResponse = zod.void()
+
+
+/**
+ * @summary El creador ofrece una casa a una búsqueda
+ */
+export const adminOfferHomeBodyMessageMax = 300;
+
+
+
+export const AdminOfferHomeBody = zod.object({
+  "wishId": zod.string().uuid(),
+  "placeId": zod.string().uuid(),
+  "message": zod.string().max(adminOfferHomeBodyMessageMax).nullish()
+})
+
+export const AdminOfferHomeResponse = zod.void()
 
 

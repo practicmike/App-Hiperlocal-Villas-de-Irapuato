@@ -68,10 +68,11 @@ import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
 import { NewsComposer } from "@/components/NewsComposer";
 import { KpiPanel } from "@/components/KpiPanel";
 import { AdminNotices } from "@/components/AdminNotices";
+import { AdminHomes } from "@/components/AdminHomes";
 import { PushSettings } from "@/components/PushSettings";
 import { ShareButton } from "@/components/PlaceSheet";
 
-type Tab = "resumen" | "kpis" | "avisos" | "vecinos" | "lugares" | "visitas" | "interesados" | "constelaciones" | "busquedas" | "quejas";
+type Tab = "resumen" | "kpis" | "avisos" | "vecinos" | "lugares" | "visitas" | "vivir" | "interesados" | "constelaciones" | "busquedas" | "quejas";
 const TABS: Array<[Tab, string]> = [
   ["resumen", "Resumen"],
   ["kpis", "KPIs"],
@@ -79,6 +80,7 @@ const TABS: Array<[Tab, string]> = [
   ["vecinos", "Vecinos"],
   ["lugares", "Lugares"],
   ["visitas", "Visitas"],
+  ["vivir", "Vivir aquí"],
   ["interesados", "Interesados"],
   ["constelaciones", "Categorías"],
   ["busquedas", "Búsquedas"],
@@ -127,6 +129,7 @@ export function AdminPage({ creator }: { creator: Creator }) {
         {tab === "vecinos" && <Residents me={me} />}
         {tab === "lugares" && <Places editId={editId} />}
         {tab === "visitas" && <Visits />}
+        {tab === "vivir" && <AdminHomes />}
         {tab === "interesados" && <Leads />}
         {tab === "constelaciones" && <Constellations />}
         {tab === "busquedas" && <Searches />}

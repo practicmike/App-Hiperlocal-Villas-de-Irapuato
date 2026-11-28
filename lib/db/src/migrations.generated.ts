@@ -188,5 +188,18 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
       "ALTER TABLE \"push_prefs\" ADD CONSTRAINT \"push_prefs_resident_id_residents_id_fk\" FOREIGN KEY (\"resident_id\") REFERENCES \"public\".\"residents\"(\"id\") ON DELETE cascade ON UPDATE no action;",
       "ALTER TABLE \"push_subscriptions\" ADD CONSTRAINT \"push_subscriptions_resident_id_residents_id_fk\" FOREIGN KEY (\"resident_id\") REFERENCES \"public\".\"residents\"(\"id\") ON DELETE cascade ON UPDATE no action;"
     ]
+  },
+  {
+    "tag": "0016_vivir_aqui",
+    "statements": [
+      "CREATE TABLE \"home_offers\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"wish_id\" uuid NOT NULL,\n\t\"place_id\" uuid NOT NULL,\n\t\"message\" text,\n\t\"sent_by\" text NOT NULL,\n\t\"status\" text DEFAULT 'sent' NOT NULL,\n\t\"via\" text,\n\t\"seen_at\" timestamp with time zone,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"responded_at\" timestamp with time zone,\n\tCONSTRAINT \"home_offers_once\" UNIQUE(\"wish_id\",\"place_id\")\n);",
+      "CREATE TABLE \"home_wishes\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"resident_id\" uuid,\n\t\"guest_name\" text,\n\t\"guest_phone\" text,\n\t\"owner_token_hash\" text,\n\t\"text\" text NOT NULL,\n\t\"public_text\" text NOT NULL,\n\t\"operation\" text,\n\t\"bedrooms\" integer,\n\t\"budget_max\" integer,\n\t\"move_when\" text,\n\t\"tags\" jsonb DEFAULT '[]'::jsonb NOT NULL,\n\t\"embedding\" jsonb,\n\t\"status\" text DEFAULT 'active' NOT NULL,\n\t\"expires_at\" timestamp with time zone NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"updated_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\tCONSTRAINT \"home_wishes_owner_token_hash_unique\" UNIQUE(\"owner_token_hash\")\n);",
+      "ALTER TABLE \"home_offers\" ADD CONSTRAINT \"home_offers_wish_id_home_wishes_id_fk\" FOREIGN KEY (\"wish_id\") REFERENCES \"public\".\"home_wishes\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+      "ALTER TABLE \"home_offers\" ADD CONSTRAINT \"home_offers_place_id_places_id_fk\" FOREIGN KEY (\"place_id\") REFERENCES \"public\".\"places\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+      "ALTER TABLE \"home_wishes\" ADD CONSTRAINT \"home_wishes_resident_id_residents_id_fk\" FOREIGN KEY (\"resident_id\") REFERENCES \"public\".\"residents\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+      "CREATE INDEX \"home_offers_place_idx\" ON \"home_offers\" USING btree (\"place_id\");",
+      "CREATE INDEX \"home_wishes_resident_idx\" ON \"home_wishes\" USING btree (\"resident_id\");",
+      "CREATE INDEX \"home_wishes_status_idx\" ON \"home_wishes\" USING btree (\"status\");"
+    ]
   }
 ];

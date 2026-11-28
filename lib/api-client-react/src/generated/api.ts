@@ -23,6 +23,8 @@ import type {
   AccessKey,
   AdminComplaint,
   AdminConstellation,
+  AdminHomeWishUpdate,
+  AdminHomes,
   AdminKpis,
   AdminLead,
   AdminNoticeInput,
@@ -47,6 +49,11 @@ import type {
   ErrorResponse,
   FrequentSearches,
   HealthStatus,
+  HomeOfferAnswer,
+  HomeOfferAnswerResult,
+  HomeOfferInput,
+  HomeWishInput,
+  HomeWishUpdate,
   IdsRequest,
   Invite,
   JoinRequest,
@@ -58,12 +65,15 @@ import type {
   MerchantKey,
   MerchantMe,
   MerchantPass,
+  MyHomeWish,
+  MyHomeWishState,
   NewsInput,
   NewsItem,
   Notice,
   NoticeEventRequest,
   NoticeReportRequest,
   NoticeReportResult,
+  OffererHomes,
   PhotoRef,
   PlaceDetail,
   PlaceInput,
@@ -7228,5 +7238,766 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getAdminResolveComplaintMutationOptions(options));
+    }
+
+export const getGetMyHomeWishUrl = () => {
+
+
+
+
+  return `/api/homes/wish`
+}
+
+/**
+ * @summary La búsqueda de casa de quien pregunta (vecino con sesión o visitante con su cookie)
+ */
+export const getMyHomeWish = async ( options?: Parameters<typeof customFetch>[1]): Promise<MyHomeWishState> => {
+
+  return customFetch<MyHomeWishState>(getGetMyHomeWishUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyHomeWishQueryKey = () => {
+    return [
+    `/api/homes/wish`
+    ] as const;
+    }
+
+
+export const getGetMyHomeWishQueryOptions = <TData = Awaited<ReturnType<typeof getMyHomeWish>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyHomeWish>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyHomeWishQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyHomeWish>>> = ({ signal }) => getMyHomeWish({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyHomeWish>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyHomeWishQueryResult = NonNullable<Awaited<ReturnType<typeof getMyHomeWish>>>
+export type GetMyHomeWishQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary La búsqueda de casa de quien pregunta (vecino con sesión o visitante con su cookie)
+ */
+
+export function useGetMyHomeWish<TData = Awaited<ReturnType<typeof getMyHomeWish>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyHomeWish>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyHomeWishQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveMyHomeWishUrl = () => {
+
+
+
+
+  return `/api/homes/wish`
+}
+
+/**
+ * @summary Publicar (o reescribir) lo que busca. La IA lo lee y quita datos personales
+ */
+export const saveMyHomeWish = async (homeWishInput: HomeWishInput, options?: Parameters<typeof customFetch>[1]): Promise<MyHomeWish> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MyHomeWish>(getSaveMyHomeWishUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(homeWishInput)
+  }
+);}
+
+
+
+
+
+export const getSaveMyHomeWishMutationKey = () => ['saveMyHomeWish'] as const;
+
+export const getSaveMyHomeWishMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMyHomeWish>>, TError,SaveMyHomeWishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveMyHomeWish>>, TError,SaveMyHomeWishMutationVariables, TContext> => {
+
+const mutationKey = getSaveMyHomeWishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveMyHomeWish>>, SaveMyHomeWishMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveMyHomeWish(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveMyHomeWishMutationResult = NonNullable<Awaited<ReturnType<typeof saveMyHomeWish>>>
+    export type SaveMyHomeWishMutationBody = BodyType<HomeWishInput>
+    export type SaveMyHomeWishMutationError = ErrorType<unknown>
+    export type SaveMyHomeWishMutationVariables = {data: BodyType<HomeWishInput>}
+
+    /**
+ * @summary Publicar (o reescribir) lo que busca. La IA lo lee y quita datos personales
+ */
+export const useSaveMyHomeWish = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMyHomeWish>>, TError,SaveMyHomeWishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveMyHomeWish>>,
+        TError,
+        SaveMyHomeWishMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveMyHomeWishMutationOptions(options));
+    }
+
+export const getUpdateMyHomeWishUrl = () => {
+
+
+
+
+  return `/api/homes/wish`
+}
+
+/**
+ * @summary Corregir lo que entendimos, pausar, cerrar o renovar 30 días
+ */
+export const updateMyHomeWish = async (homeWishUpdate: HomeWishUpdate, options?: Parameters<typeof customFetch>[1]): Promise<MyHomeWish> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MyHomeWish>(getUpdateMyHomeWishUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(homeWishUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateMyHomeWishMutationKey = () => ['updateMyHomeWish'] as const;
+
+export const getUpdateMyHomeWishMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyHomeWish>>, TError,UpdateMyHomeWishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyHomeWish>>, TError,UpdateMyHomeWishMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMyHomeWishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyHomeWish>>, UpdateMyHomeWishMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMyHomeWish(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyHomeWishMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyHomeWish>>>
+    export type UpdateMyHomeWishMutationBody = BodyType<HomeWishUpdate>
+    export type UpdateMyHomeWishMutationError = ErrorType<unknown>
+    export type UpdateMyHomeWishMutationVariables = {data: BodyType<HomeWishUpdate>}
+
+    /**
+ * @summary Corregir lo que entendimos, pausar, cerrar o renovar 30 días
+ */
+export const useUpdateMyHomeWish = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyHomeWish>>, TError,UpdateMyHomeWishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyHomeWish>>,
+        TError,
+        UpdateMyHomeWishMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMyHomeWishMutationOptions(options));
+    }
+
+export const getRespondHomeOfferUrl = (id: string,) => {
+
+
+
+
+  return `/api/homes/offers/${id}/response`
+}
+
+/**
+ * @summary Aceptar (compartir contacto) o rechazar una casa ofrecida
+ */
+export const respondHomeOffer = async (id: string,
+    homeOfferAnswer: HomeOfferAnswer, options?: Parameters<typeof customFetch>[1]): Promise<HomeOfferAnswerResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<HomeOfferAnswerResult>(getRespondHomeOfferUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(homeOfferAnswer)
+  }
+);}
+
+
+
+
+
+export const getRespondHomeOfferMutationKey = () => ['respondHomeOffer'] as const;
+
+export const getRespondHomeOfferMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondHomeOffer>>, TError,RespondHomeOfferMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof respondHomeOffer>>, TError,RespondHomeOfferMutationVariables, TContext> => {
+
+const mutationKey = getRespondHomeOfferMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof respondHomeOffer>>, RespondHomeOfferMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  respondHomeOffer(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RespondHomeOfferMutationResult = NonNullable<Awaited<ReturnType<typeof respondHomeOffer>>>
+    export type RespondHomeOfferMutationBody = BodyType<HomeOfferAnswer>
+    export type RespondHomeOfferMutationError = ErrorType<unknown>
+    export type RespondHomeOfferMutationVariables = {id: string;data: BodyType<HomeOfferAnswer>}
+
+    /**
+ * @summary Aceptar (compartir contacto) o rechazar una casa ofrecida
+ */
+export const useRespondHomeOffer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondHomeOffer>>, TError,RespondHomeOfferMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof respondHomeOffer>>,
+        TError,
+        RespondHomeOfferMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRespondHomeOfferMutationOptions(options));
+    }
+
+export const getMerchantGetHomesUrl = () => {
+
+
+
+
+  return `/api/merchant/homes`
+}
+
+/**
+ * @summary Quien ofrece casa ve quién quiere vivir en Villas (sin nombres) y sus ofertas
+ */
+export const merchantGetHomes = async ( options?: Parameters<typeof customFetch>[1]): Promise<OffererHomes> => {
+
+  return customFetch<OffererHomes>(getMerchantGetHomesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantGetHomesQueryKey = () => {
+    return [
+    `/api/merchant/homes`
+    ] as const;
+    }
+
+
+export const getMerchantGetHomesQueryOptions = <TData = Awaited<ReturnType<typeof merchantGetHomes>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetHomes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMerchantGetHomesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof merchantGetHomes>>> = ({ signal }) => merchantGetHomes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof merchantGetHomes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type MerchantGetHomesQueryResult = NonNullable<Awaited<ReturnType<typeof merchantGetHomes>>>
+export type MerchantGetHomesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Quien ofrece casa ve quién quiere vivir en Villas (sin nombres) y sus ofertas
+ */
+
+export function useMerchantGetHomes<TData = Awaited<ReturnType<typeof merchantGetHomes>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetHomes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getMerchantGetHomesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMerchantOfferHomeUrl = () => {
+
+
+
+
+  return `/api/merchant/homes/offers`
+}
+
+/**
+ * @summary Ofrecer una de sus casas a una búsqueda
+ */
+export const merchantOfferHome = async (homeOfferInput: HomeOfferInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getMerchantOfferHomeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(homeOfferInput)
+  }
+);}
+
+
+
+
+
+export const getMerchantOfferHomeMutationKey = () => ['merchantOfferHome'] as const;
+
+export const getMerchantOfferHomeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantOfferHome>>, TError,MerchantOfferHomeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantOfferHome>>, TError,MerchantOfferHomeMutationVariables, TContext> => {
+
+const mutationKey = getMerchantOfferHomeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantOfferHome>>, MerchantOfferHomeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  merchantOfferHome(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantOfferHomeMutationResult = NonNullable<Awaited<ReturnType<typeof merchantOfferHome>>>
+    export type MerchantOfferHomeMutationBody = BodyType<HomeOfferInput>
+    export type MerchantOfferHomeMutationError = ErrorType<unknown>
+    export type MerchantOfferHomeMutationVariables = {data: BodyType<HomeOfferInput>}
+
+    /**
+ * @summary Ofrecer una de sus casas a una búsqueda
+ */
+export const useMerchantOfferHome = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantOfferHome>>, TError,MerchantOfferHomeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantOfferHome>>,
+        TError,
+        MerchantOfferHomeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantOfferHomeMutationOptions(options));
+    }
+
+export const getAdminListHomesUrl = () => {
+
+
+
+
+  return `/api/admin/homes`
+}
+
+/**
+ * @summary Todas las búsquedas con sus datos privados, ofertas y casas que les quedan
+ */
+export const adminListHomes = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminHomes> => {
+
+  return customFetch<AdminHomes>(getAdminListHomesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminListHomesQueryKey = () => {
+    return [
+    `/api/admin/homes`
+    ] as const;
+    }
+
+
+export const getAdminListHomesQueryOptions = <TData = Awaited<ReturnType<typeof adminListHomes>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListHomes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminListHomesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminListHomes>>> = ({ signal }) => adminListHomes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminListHomes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminListHomesQueryResult = NonNullable<Awaited<ReturnType<typeof adminListHomes>>>
+export type AdminListHomesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Todas las búsquedas con sus datos privados, ofertas y casas que les quedan
+ */
+
+export function useAdminListHomes<TData = Awaited<ReturnType<typeof adminListHomes>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListHomes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminListHomesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAdminUpdateHomeWishUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/homes/wishes/${id}`
+}
+
+/**
+ * @summary Editar el texto público (quitar datos personales) o despublicar
+ */
+export const adminUpdateHomeWish = async (id: string,
+    adminHomeWishUpdate: AdminHomeWishUpdate, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getAdminUpdateHomeWishUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminHomeWishUpdate)
+  }
+);}
+
+
+
+
+
+export const getAdminUpdateHomeWishMutationKey = () => ['adminUpdateHomeWish'] as const;
+
+export const getAdminUpdateHomeWishMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateHomeWish>>, TError,AdminUpdateHomeWishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateHomeWish>>, TError,AdminUpdateHomeWishMutationVariables, TContext> => {
+
+const mutationKey = getAdminUpdateHomeWishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateHomeWish>>, AdminUpdateHomeWishMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  adminUpdateHomeWish(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminUpdateHomeWishMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateHomeWish>>>
+    export type AdminUpdateHomeWishMutationBody = BodyType<AdminHomeWishUpdate>
+    export type AdminUpdateHomeWishMutationError = ErrorType<unknown>
+    export type AdminUpdateHomeWishMutationVariables = {id: string;data: BodyType<AdminHomeWishUpdate>}
+
+    /**
+ * @summary Editar el texto público (quitar datos personales) o despublicar
+ */
+export const useAdminUpdateHomeWish = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateHomeWish>>, TError,AdminUpdateHomeWishMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminUpdateHomeWish>>,
+        TError,
+        AdminUpdateHomeWishMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminUpdateHomeWishMutationOptions(options));
+    }
+
+export const getAdminOfferHomeUrl = () => {
+
+
+
+
+  return `/api/admin/homes/offers`
+}
+
+/**
+ * @summary El creador ofrece una casa a una búsqueda
+ */
+export const adminOfferHome = async (homeOfferInput: HomeOfferInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getAdminOfferHomeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(homeOfferInput)
+  }
+);}
+
+
+
+
+
+export const getAdminOfferHomeMutationKey = () => ['adminOfferHome'] as const;
+
+export const getAdminOfferHomeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminOfferHome>>, TError,AdminOfferHomeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminOfferHome>>, TError,AdminOfferHomeMutationVariables, TContext> => {
+
+const mutationKey = getAdminOfferHomeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminOfferHome>>, AdminOfferHomeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminOfferHome(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminOfferHomeMutationResult = NonNullable<Awaited<ReturnType<typeof adminOfferHome>>>
+    export type AdminOfferHomeMutationBody = BodyType<HomeOfferInput>
+    export type AdminOfferHomeMutationError = ErrorType<unknown>
+    export type AdminOfferHomeMutationVariables = {data: BodyType<HomeOfferInput>}
+
+    /**
+ * @summary El creador ofrece una casa a una búsqueda
+ */
+export const useAdminOfferHome = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminOfferHome>>, TError,AdminOfferHomeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminOfferHome>>,
+        TError,
+        AdminOfferHomeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminOfferHomeMutationOptions(options));
     }
 

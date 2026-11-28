@@ -26,6 +26,7 @@ import { ShareButton } from "@/components/PlaceSheet";
 import { ArrowRightLeft, Camera, Check, Gift, Handshake, Store, Star } from "lucide-react";
 import { Shell, errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { HomesOfferer } from "@/components/HomesOfferer";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("es-MX", { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -78,6 +79,14 @@ export function MerchantHomePage() {
 
   if (isLoading) return <Shell><p className="text-center text-muted">Cargando…</p></Shell>;
   if (isError || !m) return <NoMerchant />;
+  // Link de una casa: no hay caja ni visitas, hay gente que quiere vivir en Villas.
+  if (m.isProperty) {
+    return (
+      <Shell>
+        <HomesOfferer placeName={m.placeName} />
+      </Shell>
+    );
+  }
 
   return (
     <Shell>

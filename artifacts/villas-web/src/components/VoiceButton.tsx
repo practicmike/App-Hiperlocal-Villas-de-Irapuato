@@ -50,10 +50,16 @@ export function VoiceButton({
   onError,
   onListening,
   size = "sm",
+  maxMs = MAX_MS,
+  silenceMs = SILENCE_MS,
 }: {
   serverAi: boolean;
   /** "lg": el botón grande del inicio, para quien prefiere hablar a escribir. */
   size?: "sm" | "lg";
+  /** Tope de grabación. Describir una casa toma más que buscar un plomero. */
+  maxMs?: number;
+  /** Silencio que la detiene sola. */
+  silenceMs?: number;
   onListening?: (listening: boolean) => void;
   onText: (text: string) => void;
   onPartial?: (text: string) => void;
@@ -104,7 +110,7 @@ export function VoiceButton({
         spoke = true;
         quietSince = now;
       }
-      if ((spoke && now - quietSince > SILENCE_MS) || now - t0 > MAX_MS || (!spoke && now - t0 > 6000)) {
+      if ((spoke && now - quietSince > silenceMs) || now - t0 > maxMs || (!spoke && now - t0 > 6000)) {
         stop();
         return;
       }

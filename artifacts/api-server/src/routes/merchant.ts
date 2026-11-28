@@ -15,6 +15,7 @@ import { activeNews, newsById, publishNews, removeNews, setNewsPhoto } from "../
 import { ensureSlug } from "../lib/slug";
 import { hashToken, requireResident } from "../lib/auth";
 import { rateLimit } from "../lib/rate-limit";
+import { isHome } from "../lib/homes";
 import {
   endMerchantSession,
   ensureMemberCode,
@@ -108,7 +109,9 @@ async function merchantSummary(place: Place, slug: string | null) {
     monthScore(placeId),
   ]);
   const [news] = await activeNews([placeId]);
+  const isProperty = await isHome(place);
   return {
+    isProperty,
     placeId,
     placeName: place.name,
     welcomeOffer: place.welcomeOffer,

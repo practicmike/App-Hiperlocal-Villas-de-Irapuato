@@ -26,4 +26,6 @@ export interface MerchantMe {
   sentThisMonth: number;
   /** Vecinos que le mandaron otros comercios, este mes */
   receivedThisMonth: number;
+  /** El link es de una casa (venta o renta), no de un comercio */
+  isProperty: boolean;
 }
