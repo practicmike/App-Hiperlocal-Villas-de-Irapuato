@@ -108,7 +108,10 @@ export function Card({
   );
   const [ordering, setOrdering] = useState(false);
   const firstName = creatorName.split(" ")[0];
-  if (ordering) return <CatalogOrder place={place} searchId={searchId} onBack={() => setOrdering(false)} />;
+  // Comercio cerrado: no se puede pedir ni escribirle hasta que abra (solo si capturó horario).
+  const now = place.kind === "comercio" && !info.isProperty ? openState(place.hours) : null;
+  const closed = now && !now.open ? now.text : null;
+  if (ordering) return <CatalogOrder place={place} searchId={searchId} closed={closed} onBack={() => setOrdering(false)} />;
 
   const isHome = info.isProperty;
   const recommendedBy = (() => {
@@ -235,9 +238,17 @@ export function Card({
           onClick={() => setOrdering(true)}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E6C882] py-3.5 text-base font-black text-space active:scale-[0.98]"
         >
-          <BookOpen size={20} /> Ver catálogo y pedir
+          <BookOpen size={20} /> {closed ? "Ver catálogo" : "Ver catálogo y pedir"}
         </button>
       )}
+      {closed ? (
+        <div className="flex w-full flex-col items-center justify-center rounded-2xl border border-white/15 py-3 text-muted">
+          <span className="flex items-center gap-2 text-base font-black">
+            <MessageCircle size={20} /> Escribir por WhatsApp
+          </span>
+          <span className="text-xs">{closed}</span>
+        </div>
+      ) : (
       <a
         href={whatsappLink(place.whatsapp, message)}
         target="_blank"
@@ -247,6 +258,7 @@ export function Card({
       >
         <MessageCircle size={20} /> Escribir por WhatsApp
       </a>
+      )}
       <button
         type="button"
         onClick={() => saved.toggle(place.id)}

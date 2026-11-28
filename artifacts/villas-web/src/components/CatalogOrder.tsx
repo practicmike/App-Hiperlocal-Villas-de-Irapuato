@@ -31,7 +31,18 @@ export function orderMessage(
     .join("\n");
 }
 
-export function CatalogOrder({ place, searchId, onBack }: { place: PlaceDetail; searchId: string | null; onBack: () => void }) {
+export function CatalogOrder({
+  place,
+  searchId,
+  closed,
+  onBack,
+}: {
+  place: PlaceDetail;
+  searchId: string | null;
+  /** "Cerrado · abre hoy 19:00": se ve el catálogo pero no se puede pedir. */
+  closed: string | null;
+  onBack: () => void;
+}) {
   const { data, isLoading } = useGetPlaceCatalog(place.id);
   const contact = useRecordContact();
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -58,6 +69,7 @@ export function CatalogOrder({ place, searchId, onBack }: { place: PlaceDetail; 
           <h2 className="truncate text-xl font-black">{place.name}</h2>
         </div>
       </div>
+      {closed && <p className="rounded-2xl bg-alert/10 p-3 text-sm font-bold text-alert">{closed}. Ahorita no recibe pedidos.</p>}
 
       {isLoading ? (
         <div className="h-40 animate-pulse" />
@@ -75,7 +87,7 @@ export function CatalogOrder({ place, searchId, onBack }: { place: PlaceDetail; 
                       {i.description && <p className="text-xs text-muted">{i.description}</p>}
                       <p className="text-sm text-ink/80">{i.available ? (i.price != null ? money(i.price) : "Pregunta el precio") : "Hoy no hay"}</p>
                     </div>
-                    {i.available && (
+                    {i.available && !closed && (
                       <div className="flex shrink-0 items-center gap-1">
                         {n > 0 && (
                           <>
