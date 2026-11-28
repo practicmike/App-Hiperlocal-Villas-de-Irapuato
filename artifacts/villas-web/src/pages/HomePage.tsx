@@ -14,6 +14,8 @@ import {
   type Me,
   type PlaceSummary,
   type SearchResult,
+  useGetMyHomeWish,
+  getGetMyHomeWishQueryKey,
 } from "@workspace/api-client-react";
 import { ArrowLeft, Bell, Bookmark, Gift, Check, Heart, Sparkles, ChevronDown, ChevronUp, History, KeyRound, LocateFixed, Lightbulb, QrCode, RotateCcw, Search, Settings2, X, Home, MapPinned } from "lucide-react";
 import { PlaceSheet } from "@/components/PlaceSheet";
@@ -28,6 +30,8 @@ import { NovedadesSheet, hasUnseen, markSeen } from "@/components/NovedadesSheet
 import { NeonStars, NeonWordmark, useNeon } from "@/components/NeonWordmark";
 import { NoticesBar, NoticesSheet, useNotices } from "@/components/Notices";
 import { useSaved } from "@/lib/saved";
+import { store } from "@/lib/storage";
+import { MOVING_QUERY, VIVIR_SEEN_KEY } from "@/lib/vivir";
 import { PlaceTile } from "@/components/PlaceTile";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
@@ -326,6 +330,19 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   const firstName = creator.name.split(" ")[0] ?? creator.name;
   const meFirst = me ? (me.name.trim().split(/\s+/)[0] ?? me.name) : "Tú";
   const noResults = result && result.matches.length === 0 && screen === "ask";
+  // Vivir aquí para vecinos: no es un botón fijo (casi nadie se está mudando).
+  // Aparece cuando hay algo para él: una oferta, su búsqueda activa o una casa nueva.
+  const myWish = useGetMyHomeWish({ query: { queryKey: getGetMyHomeWishQueryKey(), enabled: !guest, staleTime: 60_000 } }).data?.wish;
+  const vivirChip = (() => {
+    if (guest) return null;
+    const offers = myWish?.offers.filter((o) => o.status === "sent").length ?? 0;
+    if (offers > 0) return offers === 1 ? "Te ofrecieron una casa" : `Te ofrecieron ${offers} casas`;
+    if (myWish?.status === "active") return "Tu próxima casa";
+    const since = Math.max(Number(store.get(VIVIR_SEEN_KEY) ?? 0), Date.now() - 7 * 86_400_000);
+    const fresh = places.filter((p) => isHome(p) && Date.parse(p.createdAt) > since).length;
+    if (fresh > 0) return fresh === 1 ? "Casa nueva en Villas" : `${fresh} casas nuevas en Villas`;
+    return null;
+  })();
   const tooManyGuestSearches = search.isError && (search.error as { status?: number } | null)?.status === 429;
 
   const status = (
@@ -581,9 +598,9 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
             </button>
             <div className="mt-1 flex flex-wrap justify-center gap-2">
               {/* Visitantes ya tienen la tarjeta «¿Buscas casa en Villas?» arriba. */}
-              {!guest && (
+              {vivirChip && (
                 <Link href="/vivir" className="flex items-center gap-2 rounded-full border border-casas/40 bg-panel/90 px-4 py-2.5 text-sm font-bold text-casas">
-                  <Home size={16} /> Vivir aquí
+                  <Home size={16} /> {vivirChip}
                 </Link>
               )}
               {!guest && (
@@ -814,6 +831,22 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                       />
                     );
                   })}
+                  {MOVING_QUERY.test(query) && (
+                    <li className="pt-3">
+                      <Link
+                        href="/vivir"
+                        className="flex items-center gap-3 rounded-2xl border border-casas/50 bg-casas/10 p-3 text-left"
+                      >
+                        <Home size={22} className="shrink-0 text-casas" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-black text-casas">
+                            {guest ? "¿Buscas casa en Villas?" : "¿Te quieres mudar dentro de Villas?"}
+                          </span>
+                          <span className="block text-xs text-muted">Cuéntanos cómo la quieres y te la ofrecen.</span>
+                        </span>
+                      </Link>
+                    </li>
+                  )}
                   {!isLoading && ranked.length === 0 && !intro && (
                     <li className="py-6 text-center text-sm text-muted">
                       No encontré nada así. Prueba con otras palabras.

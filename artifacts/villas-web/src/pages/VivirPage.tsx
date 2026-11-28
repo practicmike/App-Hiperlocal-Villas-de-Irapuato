@@ -10,6 +10,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
+import { store } from "@/lib/storage";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetMyHomeWish,
@@ -33,7 +34,7 @@ import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
 import { errorMessage } from "@/pages/AccessPages";
-import { DETAIL_HINTS, detailLabel, liveDetail, money, waLink } from "@/lib/vivir";
+import { DETAIL_HINTS, VIVIR_SEEN_KEY, detailLabel, liveDetail, money, waLink } from "@/lib/vivir";
 
 const CASAS = "#E6C882";
 
@@ -89,6 +90,10 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
   useEffect(() => {
     scroller.current?.scrollTo?.({ top: 0 });
   }, [screenKey]);
+  // Lo publicado hasta hoy ya no cuenta como «casa nueva» en el inicio.
+  useEffect(() => {
+    store.set(VIVIR_SEEN_KEY, String(Date.now()));
+  }, []);
 
   const refresh = (w?: MyHomeWish) => {
     if (w) qc.setQueryData(getGetMyHomeWishQueryKey(), { wish: w, isResident });
