@@ -182,6 +182,11 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
           meName={me?.name ?? ""}
           isAdmin={me?.role === "admin"}
           onClose={() => setPlaceId(null)}
+          onDescribe={() => {
+            setPlaceId(null);
+            setOpenOfferId(null);
+            setComposing(true);
+          }}
         />
       )}
       {creatorOpen && <CreatorSheet creator={creator} onClose={() => setCreatorOpen(false)} />}

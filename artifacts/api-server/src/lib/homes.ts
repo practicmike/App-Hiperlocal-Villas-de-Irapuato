@@ -18,7 +18,7 @@ import { embed } from "./ai";
 import { logger } from "./logger";
 import { cosineSimilarity, placeFacts } from "./search-core";
 import { photosByPlace } from "./photos";
-import { KNOWN_TAGS, detailLevel, readWish, scrubPersonal, wishMatch, type Audience, type MatchExplained, type WishFacts } from "./homes-core";
+import { KNOWN_TAGS, detailLevel, kindFits, readWish, scrubPersonal, wishMatch, type Audience, type MatchExplained, type WishFacts } from "./homes-core";
 
 /** Reglas del flujo. */
 export const WISH_DAYS = 30;
@@ -151,6 +151,8 @@ export async function homesOfOfferer(place: Place): Promise<Place[]> {
 }
 
 export function matchHome(wish: HomeWish, home: Place, audience: Audience = "prospecto"): (MatchExplained & { placeId: string }) | null {
+  // Quien busca casa no quiere que le ofrezcan un local o un terreno (y al revés).
+  if (!kindFits(wish.publicText, home.category)) return null;
   const similarity = wish.embedding && home.embedding ? cosineSimilarity(wish.embedding, home.embedding) : null;
   const m = wishMatch(
     // El texto público: lo que se muestra en común nunca trae datos personales.

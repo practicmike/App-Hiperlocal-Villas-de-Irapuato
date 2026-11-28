@@ -158,9 +158,16 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
         expiresAt: newExpiry(),
       })
       .returning()) as [HomeWish];
+    // Quien ofrece casas no recibe avisos: te dice cuál le queda para que le avises tú por WhatsApp.
+    const best = (await activeHomes())
+      .map((h) => ({ h, m: matchHome(wish!, h, "creador") }))
+      .filter((x) => x.m && x.m.score >= 0.5)
+      .sort((a, b) => b.m!.score - a.m!.score)[0];
     notifyCreator("vivir", {
       title: resident ? "🏡 Un vecino busca casa en Villas" : "🏡 Alguien busca casa en Villas",
-      body: read.publicText.slice(0, 120),
+      body: best
+        ? `Le queda «${best.h.name}» (${Math.round(best.m!.score * 100)}%). Avísale a quien la ofrece.`
+        : read.publicText.slice(0, 120),
       url: "/panel?tab=vivir",
       tag: `vivir-${wish.id}`,
     });
@@ -441,6 +448,8 @@ router.get("/admin/homes", requireAdmin, async (_req, res) => {
       };
     }),
     homes: homes.map((h) => ({ placeId: h.id, name: h.name, operation: h.operation, priceLabel: h.priceLabel, bedrooms: h.bedrooms, description: h.description })),
+    // Para avisarle por WhatsApp a quien ofrece cada casa (solo lo ve el creador).
+    offerers: homes.map((h) => ({ placeId: h.id, contactName: h.contactName, whatsapp: h.whatsapp })),
   });
 });
 

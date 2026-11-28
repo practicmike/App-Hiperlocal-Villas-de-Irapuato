@@ -39,9 +39,11 @@ interface Props {
   onClose: () => void;
   /** Cierra la tarjeta y lleva el radar a este lugar. */
   onShowOnMap?: (id: string) => void;
+  /** Casas en Villas: abre «cuéntanos cómo la quieres» (el camino del match). */
+  onDescribe?: () => void;
 }
 
-export function PlaceSheet({ placeId, searchId, match, constellations, creatorName, creatorWhatsapp = "", meName, isAdmin, onClose, onShowOnMap }: Props) {
+export function PlaceSheet({ placeId, searchId, match, constellations, creatorName, creatorWhatsapp = "", meName, isAdmin, onClose, onShowOnMap, onDescribe }: Props) {
   const { data: place, isLoading } = useGetPlace(placeId);
 
   return (
@@ -62,7 +64,7 @@ export function PlaceSheet({ placeId, searchId, match, constellations, creatorNa
       {isLoading || !place ? (
         <div className="h-40 animate-pulse" />
       ) : (
-        <Card place={place} searchId={searchId} match={match} info={constellations.get(place.constellation) ?? FALLBACK} creatorName={creatorName} creatorWhatsapp={creatorWhatsapp} meName={meName} isAdmin={isAdmin} onShowOnMap={onShowOnMap} />
+        <Card place={place} searchId={searchId} match={match} info={constellations.get(place.constellation) ?? FALLBACK} creatorName={creatorName} creatorWhatsapp={creatorWhatsapp} meName={meName} isAdmin={isAdmin} onShowOnMap={onShowOnMap} onDescribe={onDescribe} />
       )}
     </div>
   );
@@ -78,6 +80,7 @@ export function Card({
   meName,
   isAdmin,
   onShowOnMap,
+  onDescribe,
 }: {
   place: PlaceDetail;
   searchId: string | null;
@@ -88,6 +91,7 @@ export function Card({
   meName: string;
   isAdmin: boolean;
   onShowOnMap?: (id: string) => void;
+  onDescribe?: () => void;
 }) {
   const qc = useQueryClient();
   const contact = useRecordContact();
@@ -306,6 +310,14 @@ export function Card({
         </>
       )}
         </>
+      )}
+
+      {isHome && onDescribe && (
+        // El otro camino: si esta casa casi le convence, que describa la suya y le lleguen ofertas.
+        <button type="button" onClick={onDescribe} className="w-full rounded-2xl border border-dashed border-casas/50 px-4 py-3 text-left">
+          <span className="block text-[15px] font-bold text-casas">¿Casi, pero no?</span>
+          <span className="block text-xs text-muted">Cuéntanos cómo la quieres y te avisamos cuando alguien te ofrezca una.</span>
+        </button>
       )}
 
       {place.slug && <ShareButton slug={place.slug} name={place.name} />}

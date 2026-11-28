@@ -5,10 +5,12 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { AdminHomeOfferer } from './adminHomeOfferer';
 import type { AdminHomeWish } from './adminHomeWish';
 import type { OffererHome } from './offererHome';
 
 export interface AdminHomes {
   wishes: AdminHomeWish[];
   homes: OffererHome[];
+  offerers: AdminHomeOfferer[];
 }

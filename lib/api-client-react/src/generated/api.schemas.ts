@@ -1525,9 +1525,17 @@ export type AdminHomeWish = HomeWishFacts & ({
   matches: HomeMatch[];
 });
 
+export interface AdminHomeOfferer {
+  placeId: string;
+  /** @nullable */
+  contactName: string | null;
+  whatsapp: string;
+}
+
 export interface AdminHomes {
   wishes: AdminHomeWish[];
   homes: OffererHome[];
+  offerers: AdminHomeOfferer[];
 }
 
 export type AdminHomeWishUpdateStatus = typeof AdminHomeWishUpdateStatus[keyof typeof AdminHomeWishUpdateStatus];

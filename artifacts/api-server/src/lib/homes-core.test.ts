@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { commonWords, parsePrice, readWish, scrubPersonal, wishMatch, type HomeFacts } from "./homes-core";
-import { factsLine, factsSentence, type PropertyData } from "./homes-core";
+import { factsLine, factsSentence, kindFits, type PropertyData } from "./homes-core";
 
 test("precios como los escribe el creador", () => {
   assert.equal(parsePrice("$14,500 / mes"), 14500);
@@ -143,4 +143,15 @@ test("el jardín de la ficha cuenta como patio en el match", () => {
     null,
   );
   assert.ok(m?.ok.includes("Tiene patio o jardín"));
+});
+
+test("a quien busca casa no se le ofrecen locales ni terrenos", () => {
+  const casa = "Queremos comprar casa de tres recámaras";
+  assert.equal(kindFits(casa, "Casa en venta"), true);
+  assert.equal(kindFits(casa, "Terreno en venta"), false);
+  assert.equal(kindFits(casa, "Local en renta"), false);
+  assert.equal(kindFits("Busco un local para mi estética", "Local en renta"), true);
+  assert.equal(kindFits("Busco un local para mi estética", "Casa en renta"), false);
+  assert.equal(kindFits("Busco terreno para construir", "Terreno en venta"), true);
+  assert.equal(kindFits("Algo con patio cerca de la primaria", "Casa en renta"), true);
 });

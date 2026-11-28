@@ -361,3 +361,18 @@ export function factsLine(p: PropertyData): string | null {
   if (p.garden) parts.push("jardín");
   return parts.length ? cap(joinY(parts.slice(0, 3))) : null;
 }
+
+/**
+ * ¿El tipo de inmueble va con lo que busca? Locales y terrenos solo para quien los menciona;
+ * quien busca un local o terreno (y no casa) no recibe casas.
+ */
+export function kindFits(wishText: string, category: string): boolean {
+  const t = wishText.toLowerCase();
+  const wantsLocal = /\blocal(es)?\b/.test(t);
+  const wantsLand = /\bterrenos?\b/.test(t);
+  const wantsHome = /\b(casas?|depa|departamentos?|recamaras?|recámaras?|vivir)\b/.test(t);
+  const type = propertyType(category);
+  if (type === "Local") return wantsLocal;
+  if (type === "Terreno") return wantsLand;
+  return wantsHome || (!wantsLocal && !wantsLand);
+}
