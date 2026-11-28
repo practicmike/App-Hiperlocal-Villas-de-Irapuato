@@ -4,7 +4,7 @@ import express, { Router, type IRouter } from "express";
 import { alias } from "drizzle-orm/pg-core";
 import { and, desc, eq, gte, isNull, like, ne, or, sql } from "drizzle-orm";
 import { waitUntil } from "@vercel/functions";
-import {
+import { catalogItemsTable,
   db,
   constellationsTable,
   MAX_CONSTELLATIONS,
@@ -66,7 +66,7 @@ import { photosByPlace, photoUrl, sniffImage, type PhotoRef } from "../lib/photo
 import { cleanHours } from "../lib/hours";
 import { ensureSlug } from "../lib/slug";
 import { activeNews, publishNews, removeNews, setNewsPhoto } from "../lib/news";
-import { DEMO_PLACES, DEMO_WHATSAPP_PREFIX } from "../lib/demo-places";
+import { DEMO_CATALOGS, DEMO_PLACES, DEMO_WHATSAPP_PREFIX } from "../lib/demo-places";
 import { embedMany, suggestConstellation } from "../lib/ai";
 import { placeEmbeddingText } from "../lib/search-core";
 import { logger } from "../lib/logger";
@@ -864,12 +864,22 @@ router.post("/admin/demo-places", async (_req, res) => {
     demos.filter((p) => existing.has(p.whatsapp)).map((p) =>
       db
         .update(placesTable)
-        .set({ constellation: p.constellation, name: p.name, category: p.category, description: p.description, contactName: p.contactName, zone: p.zone, lat: p.lat ?? null, lng: p.lng ?? null, operation: p.operation, priceLabel: p.priceLabel, welcomeOffer: p.welcomeOffer ?? null, kind: p.kind, delivers: p.delivers, pickup: p.pickup ?? false, hours: p.hours ?? null, landM2: p.landM2 ?? null, builtM2: p.builtM2 ?? null, bedrooms: p.bedrooms ?? null, bathrooms: p.bathrooms ?? null, parking: p.parking ?? null, embedding: null, updatedAt: new Date() })
+        .set({ constellation: p.constellation, name: p.name, category: p.category, description: p.description, contactName: p.contactName, zone: p.zone, lat: p.lat ?? null, lng: p.lng ?? null, operation: p.operation, priceLabel: p.priceLabel, welcomeOffer: p.welcomeOffer ?? null, kind: p.kind, delivers: p.delivers, pickup: p.pickup ?? false, hours: p.hours ?? null, landM2: p.landM2 ?? null, builtM2: p.builtM2 ?? null, bedrooms: p.bedrooms ?? null, bathrooms: p.bathrooms ?? null, parking: p.parking ?? null, garden: p.garden ?? null, floors: p.floors ?? null, createdAt: p.createdAt, embedding: null, updatedAt: new Date() })
         .where(eq(placesTable.whatsapp, p.whatsapp))
         .returning(),
     ),
   );
   const inserted = [...fresh, ...refreshed.flat()];
+
+  // Catálogos de ejemplo: se reponen completos cada vez (lo que se haya probado se limpia).
+  for (const p of inserted) {
+    const items = DEMO_CATALOGS[p.name];
+    if (!items) continue;
+    await db.delete(catalogItemsTable).where(eq(catalogItemsTable.placeId, p.id));
+    await db.insert(catalogItemsTable).values(
+      items.map(([section, name, price, description], position) => ({ placeId: p.id, section, name, price, description: description ?? "", position })),
+    );
+  }
 
   // Embeddings en una sola llamada, sin hacer esperar al panel.
   if (inserted.length) {

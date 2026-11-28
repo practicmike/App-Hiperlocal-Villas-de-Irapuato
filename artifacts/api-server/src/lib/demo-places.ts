@@ -37,16 +37,16 @@ const SEEDS: Seed[] = [
   { constellation: "antojos", name: "Comida Casera Doña Mary", category: "Comida a domicilio", contactName: "Mary", description: "Comida corrida casera de lunes a viernes: sopa o arroz, guisado del día (mole, pollo en salsa verde, chiles rellenos), tortillas y agua fresca. Entrega a domicilio en Villas al mediodía. Menú semanal por WhatsApp y paquetes para oficina." },
 
   // --------------------------------------------------------------------- Casas
-  { constellation: "hogar", name: "Casa en Privada Encino", category: "Casa en venta", contactName: "Sr. Gómez", operation: "venta", priceLabel: "$3.2 M", zone: "Privada Encino", description: "Casa de dos plantas en privada con vigilancia: tres recámaras, la principal con vestidor y baño, dos baños y medio, sala-comedor, cocina integral, jardín trasero y cochera para dos autos. A dos calles del colegio y del parque. Acepta crédito Infonavit y bancario." },
-  { constellation: "hogar", name: "Casa en Privada Fresno", category: "Casa en renta", contactName: "Sra. Paredes", operation: "renta", priceLabel: "$14,500 / mes", zone: "Privada Fresno", description: "Casa en renta de dos recámaras y un baño y medio, cochera para dos autos, patio de servicio y cocina equipada. Cerca de la caseta de entrada. Se pide un mes de depósito y aval o póliza jurídica. Disponible de inmediato; no amueblada." },
-  { constellation: "hogar", name: "Casa con roof garden", category: "Casa en venta", contactName: "Arq. Villalobos", operation: "venta", priceLabel: "$4.1 M", zone: "Sección Norte", description: "Casa de tres niveles: cuatro recámaras, estudio, tres baños completos, roof garden con asador y vista al cerro, cocina abierta con isla. Acabados nuevos y lista para habitar. Sección Norte, cerca de la salida a la carretera." },
-  { constellation: "hogar", name: "Casa esquina Privada Cedro", category: "Casa en venta", contactName: "Sr. Díaz", operation: "venta", priceLabel: "$3.6 M", zone: "Privada Cedro", description: "Casa en esquina con terreno amplio de 200 m², tres recámaras, cuarto de servicio con baño, jardín lateral y espacio para ampliar. Mucha luz natural. Escrituras en regla, se acepta crédito." },
-  { constellation: "hogar", name: "Casa amueblada Privada Olmo", category: "Casa en renta", contactName: "Sra. Ortiz", operation: "renta", priceLabel: "$18,000 / mes", zone: "Privada Olmo", description: "Casa en renta totalmente amueblada y equipada: tres recámaras con camas, cocina con electrodomésticos, lavadora, internet y minisplit en recámara principal. Ideal para ejecutivos o estancias de 6 a 12 meses. Incluye mantenimiento de jardín." },
-  { constellation: "hogar", name: "Casa de un piso Privada Roble", category: "Casa en venta", contactName: "Sr. Mendoza", operation: "venta", priceLabel: "$2.9 M", zone: "Privada Roble", description: "Casa de una sola planta, sin escaleras: dos recámaras, un baño completo con regadera accesible, sala-comedor y patio. Ideal para adultos mayores o personas con movilidad reducida. Privada tranquila con vigilancia." },
-  { constellation: "hogar", name: "Casa frente a área verde", category: "Casa en renta", contactName: "Sra. Luna", operation: "renta", priceLabel: "$15,500 / mes", zone: "Privada Sauce", description: "Casa en renta de tres recámaras frente al parque principal, perfecta para familias con niños: jardín propio, cochera techada, dos baños y medio. Se aceptan mascotas pequeñas. Contrato mínimo de un año." },
-  { constellation: "hogar", name: "Casa con alberca Sección Sur", category: "Casa en venta", contactName: "Lic. Navarro", operation: "venta", priceLabel: "$5.4 M", zone: "Sección Sur", description: "Residencia de cuatro recámaras con alberca climatizada, jardín amplio, terraza techada, cuarto de juegos y cochera techada para tres autos. Paneles solares y cisterna de 10 mil litros. Sección Sur, la más tranquila de Villas." },
-  { constellation: "hogar", name: "Casa remodelada Privada Pino", category: "Casa en venta", contactName: "Sr. Herrera", operation: "venta", priceLabel: "$3.3 M", zone: "Privada Pino", description: "Casa remodelada en 2025: tres recámaras, cocina nueva con cuarzo, pisos de porcelanato, baños renovados y paneles solares que bajan el recibo de luz casi a cero. Lista para escriturar." },
-  { constellation: "hogar", name: "Departamento en planta alta", category: "Departamento en renta", contactName: "Sra. Campos", operation: "renta", priceLabel: "$11,000 / mes", zone: "Sección Norte", description: "Departamento en renta en planta alta: dos recámaras, un baño, balcón, cocina integral y un cajón de estacionamiento. Se permiten mascotas pequeñas. Agua incluida en la renta." },
+  { constellation: "hogar", name: "Casa en Privada Encino", category: "Casa en venta", contactName: "Sr. Gómez", operation: "venta", priceLabel: "$3.2 M", zone: "Privada Encino", description: "En la mañana entra el sol a la cocina y desde ahí ves a los niños en el jardín de atrás. La recámara principal tiene vestidor y baño propio, así que cada quien tiene su espacio. Llegas caminando al colegio y al parque en dos calles, sin cruzar avenida. La privada tiene vigilancia y casi no pasan carros. Acepta crédito Infonavit y bancario." },
+  { constellation: "hogar", name: "Casa en Privada Fresno", category: "Casa en renta", contactName: "Sra. Paredes", operation: "renta", priceLabel: "$14,500 / mes", zone: "Privada Fresno", description: "Para empezar en Villas sin complicarte: es práctica, fácil de mantener y queda junto a la caseta, así que entras y sales rápido. La cocina ya está equipada y el patio de servicio te resuelve la ropa. Se pide un mes de depósito y aval o póliza jurídica. Está disponible ya." },
+  { constellation: "hogar", name: "Casa con roof garden", category: "Casa en venta", contactName: "Arq. Villalobos", operation: "venta", priceLabel: "$4.1 M", zone: "Sección Norte", description: "Lo mejor está arriba: un roof garden con asador donde las tardes se van viendo el cerro. Abajo, la cocina abierta con isla junta a todos mientras se cocina, y el estudio te deja trabajar desde casa sin ruido. Todo está recién terminado; llegas y vives. Sección Norte, a un paso de la salida a la carretera." },
+  { constellation: "hogar", name: "Casa esquina Privada Cedro", category: "Casa en venta", contactName: "Sr. Díaz", operation: "venta", priceLabel: "$3.6 M", zone: "Privada Cedro", description: "Al estar en esquina le entra luz por dos lados casi todo el día. El jardín lateral da para hortalizas, columpio o para crecer la casa cuando lo necesites. Tiene cuarto de servicio con baño. Escrituras en regla y acepta crédito." },
+  { constellation: "hogar", name: "Casa amueblada Privada Olmo", category: "Casa en renta", contactName: "Sra. Ortiz", operation: "renta", priceLabel: "$18,000 / mes", zone: "Privada Olmo", description: "Llegas con tu maleta y ya: camas, cocina con todo, lavadora, internet y minisplit en la recámara principal. Ideal si vienes a Irapuato por trabajo de 6 a 12 meses. El mantenimiento del jardín va incluido." },
+  { constellation: "hogar", name: "Casa de un piso Privada Roble", category: "Casa en venta", contactName: "Sr. Mendoza", operation: "venta", priceLabel: "$2.9 M", zone: "Privada Roble", description: "Todo en una planta, sin un solo escalón: pensada para tus papás o para quien no quiere subir y bajar. La regadera es accesible y el patio da para sentarse a tomar el café. La privada es tranquila y tiene vigilancia." },
+  { constellation: "hogar", name: "Casa frente a área verde", category: "Casa en renta", contactName: "Sra. Luna", operation: "renta", priceLabel: "$15,500 / mes", zone: "Privada Sauce", description: "Abres la puerta y enfrente está el parque principal: los niños salen a jugar y tú los ves desde la sala. Tiene jardín propio y cochera techada. Se aceptan mascotas pequeñas. Contrato mínimo de un año." },
+  { constellation: "hogar", name: "Casa con alberca Sección Sur", category: "Casa en venta", contactName: "Lic. Navarro", operation: "venta", priceLabel: "$5.4 M", zone: "Sección Sur", description: "Fines de semana sin salir de casa: alberca climatizada, terraza techada para la carne asada y cuarto de juegos para los niños. Los paneles solares y la cisterna de 10 mil litros te quitan dos preocupaciones. Sección Sur, la más tranquila de Villas." },
+  { constellation: "hogar", name: "Casa remodelada Privada Pino", category: "Casa en venta", contactName: "Sr. Herrera", operation: "venta", priceLabel: "$3.3 M", zone: "Privada Pino", description: "Remodelada en 2025: cocina nueva con cuarzo, porcelanato y baños renovados. Los paneles solares dejan el recibo de luz casi en cero. Lista para escriturar y mudarte sin hacerle nada." },
+  { constellation: "hogar", name: "Departamento en planta alta", category: "Departamento en renta", contactName: "Sra. Campos", operation: "renta", priceLabel: "$11,000 / mes", zone: "Sección Norte", description: "Poco que mantener y todo cerca. El balcón te da aire y luz de la tarde, y como es planta alta casi no llega el ruido de la calle. Se permiten mascotas pequeñas y el agua va incluida en la renta." },
 
   // ------------------------------------------------------------- Aprender (más)
   { constellation: "aprender", name: "Inglés para niños Kids Club", welcomeOffer: "Primera semana gratis", category: "Clases de inglés", contactName: "Teacher Ana", description: "Clases de inglés para niños de 4 a 12 años en grupos de máximo 6, por las tardes de lunes a jueves. Método con juegos y canciones, preparación para exámenes Cambridge. Primera clase de prueba gratis; también clases particulares a domicilio en Villas." },
@@ -66,6 +66,9 @@ const SEEDS: Seed[] = [
   { constellation: "antojos", name: "Lattea Café de especialidad", category: "Cafetería", description: "Café de especialidad: espresso, capuchino, latte y métodos de filtrado como V60 y prensa francesa, además de bebidas frías y algo para acompañar. También café en grano para llevar a casa." },
   { constellation: "antojos", name: "Quesos Los Faroles", category: "Quesería", description: "Quesería con quesos frescos y madurados, crema y otros lácteos, además de botanas para acompañar. Pregunta por WhatsApp qué hay disponible y aparta tu pedido para pasar por él." },
   { constellation: "antojos", name: "Barbaqueros", category: "Tacos de cochinita y barbacoa", description: "Tacos de cochinita pibil y de barbacoa, consomé y más. Pedidos por kilo para fiestas y reuniones. Pregunta por WhatsApp el menú del día." },
+  // ------------------------------------- Más bienes raíces (local y terreno)
+  { constellation: "hogar", name: "Local junto a la caseta", category: "Local en renta", contactName: "Sr. Aguilar", operation: "renta", priceLabel: "$9,500 / mes", zone: "Acceso principal", description: "Todos los que entran y salen de Villas pasan frente a este local. Sirve para café, papelería, estética o consultorio. Tiene cortina metálica, medio baño y lugar para que tus clientes se estacionen un momento." },
+  { constellation: "hogar", name: "Terreno en Sección Norte", category: "Terreno en venta", contactName: "Lic. Navarro", operation: "venta", priceLabel: "$1.6 M", zone: "Sección Norte", description: "Terreno plano y listo para construir la casa que traes en la cabeza. Está en calle cerrada, con los servicios en la banqueta, y el parque de la Sección Norte queda a una cuadra. Escrituras en regla." },
 ];
 
 // ----------------------------------------------- datos de ficha completa
@@ -105,17 +108,19 @@ const EXTRA: Record<string, Partial<NewPlace>> = {
   "Colegio Montessori Villas": { priceLabel: "Colegiatura desde $4,800", hours: week(h("08:00", "17:00"), null) },
   "Inglés para niños Kids Club": { priceLabel: "$1,400 al mes", hours: week(h("15:00", "19:00"), null) },
   "Guardería Pequeños Pasos": { priceLabel: "$3,900 al mes", hours: week(h("07:00", "18:00"), null) },
-  // Casas: datos para que el match sea preciso.
-  "Casa en Privada Encino": { bedrooms: 3, bathrooms: 2.5, parking: 2, landM2: 160, builtM2: 180 },
-  "Casa en Privada Fresno": { bedrooms: 2, bathrooms: 1.5, parking: 2, landM2: 120, builtM2: 110 },
-  "Casa con roof garden": { bedrooms: 4, bathrooms: 3, parking: 2, landM2: 180, builtM2: 260 },
-  "Casa esquina Privada Cedro": { bedrooms: 3, bathrooms: 2, parking: 2, landM2: 200, builtM2: 170 },
-  "Casa amueblada Privada Olmo": { bedrooms: 3, bathrooms: 2, parking: 2, landM2: 140, builtM2: 160 },
-  "Casa de un piso Privada Roble": { bedrooms: 2, bathrooms: 1, parking: 1, landM2: 150, builtM2: 95 },
-  "Casa frente a área verde": { bedrooms: 3, bathrooms: 2.5, parking: 2, landM2: 150, builtM2: 170 },
-  "Casa con alberca Sección Sur": { bedrooms: 4, bathrooms: 4, parking: 3, landM2: 400, builtM2: 380 },
-  "Casa remodelada Privada Pino": { bedrooms: 3, bathrooms: 2, parking: 2, landM2: 160, builtM2: 175 },
+  // Casas: «Lo básico» (se muestra en frases y afina el match).
+  "Casa en Privada Encino": { bedrooms: 3, bathrooms: 2.5, parking: 2, garden: true, floors: 2, landM2: 160, builtM2: 180 },
+  "Casa en Privada Fresno": { bedrooms: 2, bathrooms: 1.5, parking: 2, floors: 2, landM2: 120, builtM2: 110 },
+  "Casa con roof garden": { bedrooms: 4, bathrooms: 3, parking: 2, floors: 3, landM2: 180, builtM2: 260 },
+  "Casa esquina Privada Cedro": { bedrooms: 3, bathrooms: 2, parking: 2, garden: true, floors: 2, landM2: 200, builtM2: 170 },
+  "Casa amueblada Privada Olmo": { bedrooms: 3, bathrooms: 2, parking: 2, garden: true, floors: 2, landM2: 140, builtM2: 160 },
+  "Casa de un piso Privada Roble": { bedrooms: 2, bathrooms: 1, parking: 1, floors: 1, landM2: 150, builtM2: 95 },
+  "Casa frente a área verde": { bedrooms: 3, bathrooms: 2.5, parking: 2, garden: true, floors: 2, landM2: 150, builtM2: 170 },
+  "Casa con alberca Sección Sur": { bedrooms: 4, bathrooms: 4, parking: 3, garden: true, floors: 2, landM2: 400, builtM2: 380 },
+  "Casa remodelada Privada Pino": { bedrooms: 3, bathrooms: 2, parking: 2, floors: 2, landM2: 160, builtM2: 175 },
   "Departamento en planta alta": { bedrooms: 2, bathrooms: 1, parking: 1, builtM2: 75 },
+  "Local junto a la caseta": { bathrooms: 0.5, parking: 2, builtM2: 45 },
+  "Terreno en Sección Norte": { landM2: 220 },
 };
 
 /**
@@ -134,6 +139,13 @@ function demoCoords(i: number) {
   };
 }
 
+/**
+ * Antigüedad de los ejemplos: casi todos «de hace un mes» para que las novedades
+ * no se llenen; estos salen como nuevos (en Casas en Villas, con «NUEVA»).
+ */
+export const DEMO_NEW = new Set(["Local junto a la caseta", "Terreno en Sección Norte", "Casa frente a área verde"]);
+export const demoCreatedAt = (name: string) => new Date(Date.now() - (DEMO_NEW.has(name) ? 1 : 30) * 86_400_000);
+
 export const DEMO_PLACES: NewPlace[] = SEEDS.map((s, i) => {
   const place = {
     kind: "comercio" as const,
@@ -145,5 +157,52 @@ export const DEMO_PLACES: NewPlace[] = SEEDS.map((s, i) => {
   };
   // Los oficios van a tu casa: sin local, sin punto en el radar.
   const coords = place.kind === "oficio" ? { lat: null, lng: null } : demoCoords(i);
-  return { ...place, ...coords, whatsapp: wa(i + 1), verified: true, active: true };
+  return { ...place, ...coords, whatsapp: wa(i + 1), verified: true, active: true, createdAt: demoCreatedAt(s.name) };
 });
+
+type Item = [section: string, name: string, price: number | null, description?: string];
+/** Catálogos de ejemplo: negocios con servicio a domicilio dentro de Villas. */
+export const DEMO_CATALOGS: Record<string, Item[]> = {
+  "Taquería La Privada": [
+    ["Tacos", "Taco de pastor", 22, "Con piña, cebolla y cilantro"],
+    ["Tacos", "Taco de bistec", 24],
+    ["Tacos", "Taco de suadero", 24],
+    ["Tacos", "Campechano", 26, "Bistec con longaniza"],
+    ["Tacos", "Gringa de pastor", 65, "Tortilla de harina con queso"],
+    ["Para acompañar", "Orden de cebollitas", 30],
+    ["Para acompañar", "Nopal asado", 25],
+    ["Bebidas", "Agua de horchata (1 L)", 35],
+    ["Bebidas", "Agua de jamaica (1 L)", 35],
+    ["Bebidas", "Refresco", 25, "Lata"],
+  ],
+  "Pizzas del Parque": [
+    ["Pizzas grandes", "Pepperoni", 189],
+    ["Pizzas grandes", "Hawaiana", 199],
+    ["Pizzas grandes", "Mexicana", 219, "Chorizo, jalapeño y cebolla"],
+    ["Pizzas grandes", "Vegetariana", 209, "Champiñón, pimiento, aceituna y espinaca"],
+    ["Para compartir", "Pan de ajo", 69],
+    ["Para compartir", "Alitas (10 piezas)", 149, "BBQ o búfalo"],
+    ["Bebidas", "Refresco 2 L", 45],
+  ],
+  "Pastelería Doña Lupe": [
+    ["Pasteles", "Tres leches (20 personas)", 450, "Pide con 3 días"],
+    ["Pasteles", "Chocolate (20 personas)", 480],
+    ["Pasteles", "Zanahoria (12 personas)", 380],
+    ["Para fiestas", "Cupcakes (docena)", 260],
+    ["Para fiestas", "Gelatinas individuales (10)", 150],
+  ],
+  "Comida Casera Doña Mary": [
+    ["Comida del día", "Comida corrida", 110, "Sopa o arroz, guisado, tortillas y agua"],
+    ["Comida del día", "Solo guisado", 85],
+    ["Guisados", "Mole con pollo", 95],
+    ["Guisados", "Pollo en salsa verde", 90],
+    ["Guisados", "Chiles rellenos", 95],
+    ["Extras", "Agua del día (1 L)", 30],
+  ],
+  "Lavandería Burbujas": [
+    ["Lavado", "Lavado, secado y doblado", 28, "Por kilo, mínimo 3"],
+    ["Lavado", "Edredón matrimonial", 140],
+    ["Lavado", "Edredón king size", 170],
+    ["Planchado", "Planchado por pieza", 15],
+  ],
+};

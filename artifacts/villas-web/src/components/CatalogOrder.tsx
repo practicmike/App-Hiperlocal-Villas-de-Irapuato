@@ -127,7 +127,7 @@ export function CatalogOrder({
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Nota (opcional): sin cebolla, pago con $500"
+            placeholder="Nota (opcional): pago con $500, toca el timbre"
             maxLength={140}
             className="w-full rounded-xl border border-white/15 bg-space-2 px-3 py-2.5 text-sm outline-none focus:border-confianza"
           />
