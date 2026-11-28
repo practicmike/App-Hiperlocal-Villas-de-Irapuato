@@ -14,7 +14,7 @@ import { logger } from "./logger";
 
 export const PUSH_KINDS = [
   { id: "interesado", label: "Interesado en una casa", hint: "Es tu comisión: llega aunque sea horario silencioso", ignoresQuiet: true },
-  { id: "vivir", label: "Alguien quiere vivir en Villas", hint: "Una búsqueda nueva de casa: revisa que no traiga datos personales y ofrécele algo", ignoresQuiet: false },
+  { id: "vivir", label: "Alguien busca casa en Villas", hint: "Revisa que no traiga datos personales", ignoresQuiet: false },
   { id: "aviso_auto", label: "Aviso publicado solo", hint: "3 vecinos reportaron lo mismo y ya está público sin confirmar", ignoresQuiet: false },
   { id: "reporte", label: "Primer reporte de un vecino", hint: "Agua, luz, calle cerrada… para que no esperen a 3", ignoresQuiet: false },
   { id: "queja", label: "Queja de un vecino", hint: "Privada, sobre un negocio", ignoresQuiet: false },

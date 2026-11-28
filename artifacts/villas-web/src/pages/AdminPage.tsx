@@ -56,19 +56,23 @@ import {
   getAdminListComplaintsQueryKey,
   getAdminOverviewQueryKey,
   getGetUniverseQueryKey,
+  getAdminListHomesQueryKey,
   type AccessKey,
   type AdminResident,
   type AdminPlace,
   type PlaceInput,
   type Creator,
 } from "@workspace/api-client-react";
-import { ArrowLeft, Copy, MessageCircle, UserPlus } from "lucide-react";
+import { ArrowLeft, Copy, Eye, MessageCircle, UserPlus } from "lucide-react";
+import { startPreview } from "@/lib/preview";
 import { FALLBACK, PALETTE, whatsappLink } from "@/lib/constellations";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
 import { NewsComposer } from "@/components/NewsComposer";
 import { KpiPanel } from "@/components/KpiPanel";
 import { AdminNotices } from "@/components/AdminNotices";
 import { AdminHomes } from "@/components/AdminHomes";
+import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
+import { RefineButton } from "@/components/RefineButton";
 import { PushSettings } from "@/components/PushSettings";
 import { ShareButton } from "@/components/PlaceSheet";
 
@@ -99,6 +103,16 @@ export function AdminPage({ creator }: { creator: Creator }) {
   const asked = params.get("tab") as Tab | null;
   const [tab, setTab] = useState<Tab>(editId ? "lugares" : asked && TABS.some(([id]) => id === asked) ? asked : "resumen");
   const me = creator.name.split(" ")[0] ?? creator.name;
+  // «Editar» desde la ficha de una casa: las casas se editan en Vivir aquí, no en Lugares.
+  const { data: allPlaces } = useAdminListPlaces();
+  const { data: allCons } = useAdminListConstellations();
+  const routedEdit = useRef(false);
+  useEffect(() => {
+    if (!editId || routedEdit.current || !allPlaces || !allCons) return;
+    routedEdit.current = true;
+    const p = allPlaces.find((x) => x.id === editId);
+    if (p && allCons.find((c) => c.id === p.constellation)?.isProperty) setTab("vivir");
+  }, [editId, allPlaces, allCons]);
   return (
     <div className="h-full overflow-y-auto bg-space">
       <header className="pt-safe sticky top-0 z-10 border-b border-white/10 bg-space/95 px-4 pb-2 backdrop-blur">
@@ -106,7 +120,14 @@ export function AdminPage({ creator }: { creator: Creator }) {
           <Link href="/" className="rounded-full p-2 hover:bg-white/10" aria-label="Volver al inicio">
             <ArrowLeft size={20} />
           </Link>
-          <h1 className="text-lg font-black">Panel del creador</h1>
+          <h1 className="min-w-0 flex-1 text-lg font-black">Panel del creador</h1>
+          <button
+            onClick={startPreview}
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-ai/60 px-3 text-sm font-bold text-ai"
+            title="Navega OrbiTú como alguien sin cuenta. Tu sesión sigue abierta."
+          >
+            <Eye size={15} /> Ver como visitante
+          </button>
         </div>
         <nav className="mx-auto mt-2 flex max-w-3xl gap-1 overflow-x-auto">
           {TABS.map(([id, label]) => (
@@ -127,9 +148,9 @@ export function AdminPage({ creator }: { creator: Creator }) {
         {tab === "kpis" && <KpiPanel />}
         {tab === "avisos" && <AdminNotices />}
         {tab === "vecinos" && <Residents me={me} />}
-        {tab === "lugares" && <Places editId={editId} />}
+        {tab === "lugares" && <Places editId={editId} aiEnabled={creator.aiEnabled} />}
         {tab === "visitas" && <Visits />}
-        {tab === "vivir" && <AdminHomes />}
+        {tab === "vivir" && <VivirAdmin editId={editId} creator={creator} />}
         {tab === "interesados" && <Leads />}
         {tab === "constelaciones" && <Constellations />}
         {tab === "busquedas" && <Searches />}
@@ -444,7 +465,7 @@ const EMPTY: PlaceInput = {
   active: true,
 };
 
-function Places({ editId }: { editId: string | null }) {
+function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boolean }) {
   const qc = useQueryClient();
   const { data: places } = useAdminListPlaces();
   const { data: cons } = useAdminListConstellations();
@@ -454,11 +475,11 @@ function Places({ editId }: { editId: string | null }) {
   useEffect(() => {
     if (!editId || openedFromCard.current || !places) return;
     const p = places.find((x) => x.id === editId);
-    if (p) {
+    if (p && !consMap.get(p.constellation)?.isProperty) {
       openedFromCard.current = true;
       setEditing({ id: p.id, form: toInput(p) });
     }
-  }, [editId, places]);
+  }, [editId, places]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filter, setFilter] = useState("");
   const done = () => {
     setEditing(null);
@@ -518,14 +539,15 @@ function Places({ editId }: { editId: string | null }) {
             {f.description.length < 120 ? `Corta para un buen match (${f.description.length}/120 mínimo sugerido)` : `${f.description.length}/1500`}
           </span>
         </label>
+        <RefineButton text={f.description} kind="lugar" aiEnabled={aiEnabled} onChange={(t) => set("description", t)} />
         <ConstellationPicker
-          list={cons ?? []}
+          list={(cons ?? []).filter((c) => !c.isProperty || c.id === f.constellation)}
           value={f.constellation}
           onChange={(c) => set("constellation", c)}
         />
         <SuggestBox
           place={{ name: f.name, category: f.category, description: f.description }}
-          list={cons ?? []}
+          list={(cons ?? []).filter((c) => !c.isProperty)}
           onApply={(c, cat) =>
             setEditing({ ...editing, form: { ...f, constellation: c, category: cat ?? f.category } })
           }
@@ -682,8 +704,9 @@ function Places({ editId }: { editId: string | null }) {
     );
   }
 
-  const shown = (places ?? []).filter((p) =>
-    `${p.name} ${p.category}`.toLowerCase().includes(filter.toLowerCase()),
+  // Las casas viven en «Vivir aquí»: aquí solo comercios y oficios.
+  const shown = (places ?? []).filter(
+    (p) => !consMap.get(p.constellation)?.isProperty && `${p.name} ${p.category}`.toLowerCase().includes(filter.toLowerCase()),
   );
   return (
     <div className="space-y-3">
@@ -694,7 +717,7 @@ function Places({ editId }: { editId: string | null }) {
           placeholder="Filtrar"
           className="min-w-0 flex-1 rounded-xl border border-white/15 bg-space-2 px-3 py-2 text-sm outline-none"
         />
-        <button onClick={() => setEditing({ id: null, form: { ...EMPTY, constellation: cons?.[0]?.id ?? "" } })} className="rounded-xl bg-primary px-4 text-sm font-bold text-space">
+        <button onClick={() => setEditing({ id: null, form: { ...EMPTY, constellation: cons?.find((c) => !c.isProperty)?.id ?? "" } })} className="rounded-xl bg-primary px-4 text-sm font-bold text-space">
           + Nuevo
         </button>
       </div>
@@ -1265,7 +1288,7 @@ function Constellations() {
 }
 
 /** Link del modo comercio: se manda por WhatsApp al negocio, una vez. */
-function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey }: { placeId: string; placeName: string; whatsapp: string; hasKey: boolean }) {
+function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey, house = false }: { placeId: string; placeName: string; whatsapp: string; hasKey: boolean; house?: boolean }) {
   const qc = useQueryClient();
   const [link, setLink] = useState<string | null>(null);
   const issue = useAdminIssueMerchantKey({
@@ -1277,14 +1300,20 @@ function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey }: { placeId: str
     },
   });
   const msg = (l: string) =>
-    `Hola, ya estás en OrbiTú Villas como «${placeName}». Abre este link en el celular de tu negocio: ${l}\n\nCuando un vecino te enseñe su credencial, apunta la cámara de tu celular a su código QR y confirma la visita. Así queda registrada su visita y le aplicas tu regalo de bienvenida.`;
+    house
+      ? `Hola, ya subí «${placeName}» a OrbiTú Villas. En este link ves quién busca casa en Villas y qué tanto le queda la tuya: ${l}\n\nAhí puedes contar cómo es vivir en tu casa. Si alguien te late, se la ofreces.`
+      : `Hola, ya estás en OrbiTú Villas como «${placeName}». Abre este link en el celular de tu negocio: ${l}\n\nCuando un vecino te enseñe su credencial, apunta la cámara de tu celular a su código QR y confirma la visita. Así queda registrada su visita y le aplicas tu regalo de bienvenida.`;
   return (
     <div className="rounded-2xl border border-confianza/30 bg-confianza/5 p-3 text-sm">
-      <p className="font-bold text-confianza">Modo comercio</p>
+      <p className="font-bold text-confianza">{house ? "Link para quien ofrece la casa" : "Modo comercio"}</p>
       <p className="mb-2 text-xs text-muted">
-        {hasKey
-          ? "Este comercio ya tiene su link. Generar uno nuevo apaga el anterior en todos sus teléfonos."
-          : "Genera su link y mándaselo por WhatsApp. Con él escanea las credenciales de los vecinos, sin instalar nada."}
+        {house
+          ? hasKey
+            ? "Ya tiene su link. Si generas otro, el anterior deja de servir."
+            : "Con este link ve quién busca casa, describe la suya y la ofrece."
+          : hasKey
+            ? "Este comercio ya tiene su link. Generar uno nuevo apaga el anterior en todos sus teléfonos."
+            : "Genera su link y mándaselo por WhatsApp. Con él escanea las credenciales de los vecinos, sin instalar nada."}
       </p>
       {!link ? (
         <button
@@ -1293,7 +1322,7 @@ function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey }: { placeId: str
           onClick={() => (!hasKey || confirm("¿Generar un link nuevo? El anterior dejará de funcionar.")) && issue.mutate({ id: placeId })}
           className="rounded-full bg-confianza px-4 py-1.5 text-xs font-bold text-space"
         >
-          {hasKey ? "Generar link nuevo" : "Generar link de comercio"}
+          {hasKey ? "Generar link nuevo" : house ? "Generar su link" : "Generar link de comercio"}
         </button>
       ) : (
         <div className="space-y-2">
@@ -1712,3 +1741,282 @@ function Leads() {
 
 const Loading = () => <p className="text-sm text-muted">Cargando…</p>;
 const Empty = ({ text }: { text: string }) => <p className="text-sm text-muted">{text}</p>;
+
+// ------------------------------------------------------------------ vivir aquí: casas
+
+/** Panel → Vivir aquí: las casas (separadas de Lugares) y las búsquedas de quien quiere vivir en Villas. */
+function VivirAdmin({ editId, creator }: { editId: string | null; creator: Creator }) {
+  const [sub, setSub] = useState<"casas" | "busquedas">("casas");
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2">
+        {(
+          [
+            ["casas", "Casas"],
+            ["busquedas", "Quién busca"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setSub(id)}
+            className={`rounded-full px-4 py-1.5 text-sm font-bold ${sub === id ? "bg-casas text-space" : "border border-white/15 text-muted"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {sub === "casas" ? <Houses editId={editId} creator={creator} /> : <AdminHomes />}
+    </div>
+  );
+}
+
+const HOUSE_TYPES = ["Casa", "Departamento", "Terreno", "Local"] as const;
+
+function Houses({ editId, creator }: { editId: string | null; creator: Creator }) {
+  const qc = useQueryClient();
+  const { data: places } = useAdminListPlaces();
+  const { data: cons } = useAdminListConstellations();
+  const houseCons = (cons ?? []).filter((c) => c.isProperty);
+  const isHouse = (p: AdminPlace) => houseCons.some((c) => c.id === p.constellation);
+  const houses = (places ?? []).filter(isHouse);
+  const [editing, setEditing] = useState<{ id: string | null; form: PlaceInput } | null>(null);
+  const [justCreated, setJustCreated] = useState(false);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!editId || opened.current || !places || !cons) return;
+    const p = places.find((x) => x.id === editId);
+    if (p && isHouse(p)) {
+      opened.current = true;
+      setEditing({ id: p.id, form: toInput(p) });
+    }
+  }, [editId, places, cons]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: getAdminListPlacesQueryKey() });
+    void qc.invalidateQueries({ queryKey: getGetUniverseQueryKey() });
+    void qc.invalidateQueries({ queryKey: getAdminListHomesQueryKey() });
+  };
+  const done = () => {
+    setEditing(null);
+    setJustCreated(false);
+    refresh();
+  };
+  const create = useAdminCreatePlace({
+    mutation: {
+      onSuccess: (p) => {
+        setEditing({ id: p.id, form: toInput(p) });
+        setJustCreated(true);
+        refresh();
+      },
+    },
+  });
+  const update = useAdminUpdatePlace({ mutation: { onSuccess: done } });
+  const remove = useAdminDeletePlace({ mutation: { onSuccess: done } });
+  const error = create.error ?? update.error ?? remove.error;
+
+  if (!places || !cons) return <Loading />;
+  if (houseCons.length === 0) {
+    return <Empty text="Primero crea en Categorías una categoría de casas (marca «Inmuebles»). Ahí vivirán las casas." />;
+  }
+
+  if (editing) {
+    const f = editing.form;
+    const set = <K extends keyof PlaceInput>(k: K, v: PlaceInput[K]) => setEditing({ ...editing, form: { ...f, [k]: v } });
+    const type = HOUSE_TYPES.find((t) => f.category.startsWith(t)) ?? "Casa";
+    const setKind = (t: string, op: PlaceInput["operation"]) =>
+      setEditing({ ...editing, form: { ...f, operation: op, category: `${t}${op ? ` en ${op}` : ""}` } });
+    const current = places.find((x) => x.id === editing.id);
+    const descLen = f.description.trim().length;
+    return (
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!f.operation) return alert("Elige si se renta o se vende.");
+          const data = { ...f, category: `${type} en ${f.operation}`, kind: "comercio" as const, lat: null, lng: null };
+          if (editing.id) update.mutate({ id: editing.id, data });
+          else create.mutate({ data });
+        }}
+      >
+        <h2 className="text-lg font-black">{editing.id ? "Editar casa" : "Nueva casa"}</h2>
+
+        <div className="grid grid-cols-2 gap-2">
+          {(["renta", "venta"] as const).map((op) => (
+            <button
+              type="button"
+              key={op}
+              onClick={() => setKind(type, op)}
+              className={`min-h-11 rounded-xl border text-sm font-bold ${f.operation === op ? "border-casas bg-casas/15 text-casas" : "border-white/15 text-muted"}`}
+            >
+              {op === "renta" ? "Se renta" : "Se vende"}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {HOUSE_TYPES.map((t) => (
+            <button
+              type="button"
+              key={t}
+              onClick={() => setKind(t, f.operation)}
+              className={`min-h-9 rounded-full px-3 text-xs font-bold ${type === t ? "bg-space-2 text-ink ring-1 ring-casas" : "text-muted"}`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <AdminField
+          label="¿Cómo la llamarías platicando?"
+          placeholder="Casa con patio frente al parque"
+          required
+          minLength={2}
+          maxLength={80}
+          value={f.name}
+          onChange={(e) => set("name", e.target.value)}
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <AdminField label="Precio" placeholder="$14,500 al mes · $3.2 millones" maxLength={60} value={f.priceLabel ?? ""} onChange={(e) => set("priceLabel", e.target.value || null)} />
+          <AdminField label="Privada o sección" maxLength={80} value={f.zone ?? ""} onChange={(e) => set("zone", e.target.value || null)} />
+        </div>
+
+        <div className="rounded-2xl border border-casas/40 bg-casas/5 p-3">
+          <span className="block text-sm font-black text-casas">Cuéntanos cómo es vivir aquí</span>
+          <span className="mt-1 block text-xs leading-relaxed text-muted">
+            Cuéntala como a un amigo: la luz, el ruido, qué hay cerca, para quién es ideal. De aquí sale el match.
+          </span>
+          <textarea
+            rows={8}
+            maxLength={2000}
+            value={f.description}
+            onChange={(e) => set("description", e.target.value)}
+            className="mt-2 w-full rounded-xl border border-white/15 bg-space-2 px-3 py-2 text-sm leading-relaxed outline-none focus:border-casas"
+          />
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <span className={`text-[11px] ${descLen < 200 ? "text-casas" : "text-muted"}`}>
+              {descLen < 200 ? "Cuenta un poco más" : `${f.description.length}/2000`}
+            </span>
+            {voiceAvailable(creator.aiEnabled) && (
+              <VoiceButton
+                serverAi={creator.aiEnabled}
+                maxMs={60_000}
+                silenceMs={3_000}
+                onError={() => {}}
+                onText={(t) => set("description", f.description.trim() ? `${f.description.trim()} ${t}` : t)}
+              />
+            )}
+          </div>
+          <div className="mt-2">
+            <RefineButton text={f.description} kind="casa" aiEnabled={creator.aiEnabled} onChange={(t) => set("description", t)} />
+          </div>
+        </div>
+
+        <details className="rounded-2xl bg-space-2/60 p-3 text-sm">
+          <summary className="cursor-pointer font-bold">Recámaras, baños, m² (opcional)</summary>
+          <p className="mt-1 text-xs text-muted">Solo afinan el match.</p>
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+            <NumField label="Recámaras" value={f.bedrooms} onChange={(v) => set("bedrooms", v)} />
+            <NumField label="Baños" step={0.5} value={f.bathrooms} onChange={(v) => set("bathrooms", v)} />
+            <NumField label="Carros" value={f.parking} onChange={(v) => set("parking", v)} />
+            <NumField label="m² terreno" value={f.landM2} onChange={(v) => set("landM2", v)} />
+            <NumField label="m² construidos" value={f.builtM2} onChange={(v) => set("builtM2", v)} />
+          </div>
+        </details>
+
+        <div className="space-y-3 rounded-2xl bg-space-2/60 p-3">
+          <p className="text-sm font-black">Quién la ofrece</p>
+          <div className="grid grid-cols-2 gap-3">
+            <AdminField label="Nombre" placeholder="Sra. Paredes · Lic. Ramos" maxLength={80} value={f.contactName ?? ""} onChange={(e) => set("contactName", e.target.value || null)} />
+            <AdminField label="WhatsApp (10 dígitos)" required inputMode="tel" value={f.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} />
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5 accent-[#E6C882]" checked={f.directContact} onChange={(e) => set("directContact", e.target.checked)} />
+            <span>
+              Gente de fuera de Villas le puede escribir directo
+              <span className="block text-xs text-muted">Si no, te escriben a ti y tú los presentas. Los vecinos siempre le escriben directo.</span>
+            </span>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="accent-[#7d80d9]" checked={f.verified} onChange={(e) => set("verified", e.target.checked)} />
+            La conozco en persona
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="accent-[#7d80d9]" checked={f.active} onChange={(e) => set("active", e.target.checked)} />
+            Visible en la app
+          </label>
+        </div>
+
+        {editing.id ? (
+          <>
+            <p className="text-xs text-casas">Sube al menos una foto.</p>
+            <PhotoManager placeId={editing.id} highlight={justCreated} />
+          </>
+        ) : (
+          <p className="rounded-xl bg-space-2/60 p-3 text-xs text-muted">Las fotos se agregan después de guardar la casa.</p>
+        )}
+        {editing.id && current?.slug && (
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 p-3 text-xs">
+            <span className="font-bold text-muted">Link para compartir:</span>
+            <span className="break-all font-mono">/e/{current.slug}</span>
+            <ShareButton slug={current.slug} name={f.name} />
+          </div>
+        )}
+        {editing.id && <MerchantKeyBox house placeId={editing.id} placeName={f.name} whatsapp={f.whatsapp} hasKey={!!current?.hasMerchantKey} />}
+        {error && <p className="text-sm text-alert">Revisa los datos: {(error as Error).message}</p>}
+        <div className="flex gap-2 pt-2">
+          <button disabled={create.isPending || update.isPending} className="rounded-xl bg-casas px-5 py-2.5 font-bold text-space">
+            Guardar
+          </button>
+          <button type="button" onClick={() => (setEditing(null), setJustCreated(false))} className="px-4 text-muted">
+            {justCreated ? "Listo" : "Cancelar"}
+          </button>
+          {editing.id && (
+            <button
+              type="button"
+              disabled={remove.isPending}
+              onClick={() => confirm(`¿Eliminar «${f.name}» para siempre? Si solo quieres ocultarla, desmarca "Visible en la app".`) && remove.mutate({ id: editing.id! })}
+              className="ml-auto rounded-xl px-4 text-sm font-bold text-alert"
+            >
+              Eliminar
+            </button>
+          )}
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted">
+          {houses.length} {houses.length === 1 ? "casa" : "casas"} · {houses.filter((h) => !h.active).length} ocultas
+        </p>
+        <button
+          onClick={() =>
+            setEditing({ id: null, form: { ...EMPTY, constellation: houseCons[0]!.id, category: "Casa en renta", operation: "renta" } })
+          }
+          className="rounded-xl bg-casas px-4 py-2 text-sm font-bold text-space"
+        >
+          + Nueva casa
+        </button>
+      </div>
+      <ul className="space-y-2">
+        {houses.map((h) => (
+          <li key={h.id}>
+            <button onClick={() => setEditing({ id: h.id, form: toInput(h) })} className={`w-full rounded-2xl bg-panel p-3 text-left ${h.active ? "" : "opacity-50"}`}>
+              <span className="text-[11px] font-black tracking-wider text-casas">{h.operation === "renta" ? "SE RENTA" : h.operation === "venta" ? "SE VENDE" : h.category.toUpperCase()}</span>
+              <span className="block font-bold">{h.name}</span>
+              <span className="block text-xs text-muted">
+                {[h.priceLabel, h.contactName, h.description.trim().length < 200 ? "descripción corta" : null, h.hasMerchantKey ? "con link" : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

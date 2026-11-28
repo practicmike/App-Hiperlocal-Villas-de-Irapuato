@@ -15,6 +15,7 @@ import { activeNews, newsById, publishNews, removeNews, setNewsPhoto } from "../
 import { ensureSlug } from "../lib/slug";
 import { hashToken, requireResident } from "../lib/auth";
 import { rateLimit } from "../lib/rate-limit";
+import { config } from "../lib/config";
 import { isHome } from "../lib/homes";
 import {
   endMerchantSession,
@@ -65,7 +66,7 @@ router.post("/merchant/login", rateLimit("merchant-login", 20, 15 * 60_000), asy
     .where(eq(placesTable.merchantKeyHash, hashToken(token)))
     .limit(1);
   if (!place) {
-    res.status(401).json({ message: "Este link del comercio ya no es válido. Pide uno nuevo al creador." });
+    res.status(401).json({ message: `Este link ya no sirve. Pídele uno nuevo a ${config.creator.name}.` });
     return;
   }
   await startMerchantSession(res, place.id);

@@ -72,7 +72,7 @@ router.post("/auth/join", rateLimit("join", 10, 60 * 60_000), async (req, res) =
       .from(residentsTable)
       .where(eq(residentsTable.phone, phone))
       .limit(1);
-    if (existing) return { error: "Ese WhatsApp ya está registrado. Escríbele al creador." } as const;
+    if (existing) return { error: `Ese WhatsApp ya está registrado. Escríbele a ${config.creator.name}.` } as const;
 
     const [resident] = await tx
       .insert(residentsTable)
@@ -154,7 +154,7 @@ router.post("/auth/key", rateLimit("key", 20, 15 * 60_000), async (req, res) => 
     .limit(1);
 
   if (!row || row.resident.status !== "approved") {
-    res.status(401).json({ message: "Este acceso ya no es válido. Pide uno nuevo al creador." });
+    res.status(401).json({ message: `Este acceso ya no sirve. Pídele uno nuevo a ${config.creator.name}.` });
     return;
   }
 
@@ -177,7 +177,7 @@ router.post("/auth/key", rateLimit("key", 20, 15 * 60_000), async (req, res) => 
       .set({ rejectedAttempts: sql`${accessKeysTable.rejectedAttempts} + 1` })
       .where(eq(accessKeysTable.id, row.key.id));
     res.status(401).json({
-      message: "Este acceso ya se usó en otro teléfono. Por seguridad solo funciona una vez. Pide uno nuevo al creador.",
+      message: `Este acceso ya se usó en otro teléfono y solo sirve una vez. Pídele uno nuevo a ${config.creator.name}.`,
       used: true,
     });
     return;

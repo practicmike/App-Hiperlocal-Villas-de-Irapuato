@@ -71,7 +71,7 @@ export async function requireMerchant(req: Request, res: Response, next: NextFun
       return;
     }
   }
-  res.status(401).json({ message: "Este teléfono no tiene el modo comercio. Pide tu link al creador." });
+  res.status(401).json({ message: `Este teléfono no tiene tu link. Pídeselo a ${config.creator.name}.` });
 }
 
 /** Sin 0/O ni 1/I: el comercio puede dictarlo o teclearlo sin confusiones. */

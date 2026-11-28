@@ -107,9 +107,12 @@ export function Card({
   );
   const firstName = creatorName.split(" ")[0];
 
+  const isHome = info.isProperty;
   const recommendedBy = (() => {
     const n = place.endorsementCount;
     if (n === 0) return null;
+    // Una casa no se «recomienda»: se imagina uno viviendo ahí.
+    if (isHome) return n === 1 ? "A un vecino le encanta esta casa" : `A ${n} vecinos les encanta esta casa`;
     const names = place.endorserNames;
     const others = n - names.length;
     if (names.length === 0) return `${n} ${n === 1 ? "vecino lo recomienda" : "vecinos lo recomiendan"}`;
@@ -142,10 +145,10 @@ export function Card({
             </span>
           </p>
         )}
-        {place.contactName && <p className="text-sm text-muted">Te atiende {place.contactName}</p>}
+        {place.contactName && <p className="text-sm text-muted">{isHome ? `La ofrece ${place.contactName}` : `Te atiende ${place.contactName}`}</p>}
       </div>
 
-      <Facts place={place} color={info.color} />
+      {isHome ? <HomeFacts place={place} color={info.color} /> : <Facts place={place} color={info.color} />}
 
       {!info.isProperty && (
         <Where
@@ -180,12 +183,12 @@ export function Card({
         </p>
       )}
 
-      {place.description && <p className="text-[15px] leading-relaxed text-ink/90">{place.description}</p>}
+      {place.description && !isHome && <p className="text-[15px] leading-relaxed text-ink/90">{place.description}</p>}
 
       <div className="space-y-1 text-sm">
         {place.verified && (
           <p className="flex items-center gap-1.5 text-me">
-            <BadgeCheck size={16} /> {firstName} lo conoce en persona
+            <BadgeCheck size={16} /> {firstName} {isHome ? "la" : "lo"} conoce en persona
           </p>
         )}
         {place.neighborsServed > 0 && (
@@ -213,7 +216,7 @@ export function Card({
             <KeyRound size={20} /> Pide entrar para ver el contacto
           </Link>
           <p className="pb-2 text-center text-xs text-muted">
-            Los vecinos de Villas ven el WhatsApp, quién atiende y quién lo recomienda.
+            Solo los vecinos ven el contacto.
           </p>
         </div>
       ) : (
@@ -241,7 +244,7 @@ export function Card({
         }`}
       >
         <Bookmark size={18} fill={isSaved ? "currentColor" : "none"} />
-        {isSaved ? "Guardado · está en tus Guardados" : "Guardar para después"}
+        {isSaved ? "Guardado" : "Guardar para después"}
       </button>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -250,15 +253,16 @@ export function Card({
           onClick={() =>
             place.endorsedByMe
               ? unendorse.mutate({ id: place.id })
-              : endorse.mutate({ id: place.id, data: { showName } })
+              : endorse.mutate({ id: place.id, data: { showName: isHome ? false : showName } })
           }
           className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${
             place.endorsedByMe ? "border-alert bg-alert/15 text-alert" : "border-white/20 text-ink"
           }`}
         >
           <Heart size={16} fill={place.endorsedByMe ? "currentColor" : "none"} />
-          {place.endorsedByMe ? "Lo recomiendas" : "Lo recomiendo"}
+          {isHome ? (place.endorsedByMe ? "Te ves viviendo aquí" : "Me veo viviendo aquí") : place.endorsedByMe ? "Lo recomiendas" : "Lo recomiendo"}
         </button>
+        {!isHome && (
         <label className="flex items-center gap-2 text-xs text-muted">
           <input
             type="checkbox"
@@ -271,6 +275,7 @@ export function Card({
           />
           Que vean mi nombre
         </label>
+        )}
       </div>
 
       <Complaint placeId={place.id} creatorName={firstName ?? creatorName} />
@@ -283,7 +288,7 @@ export function Card({
 
       {isAdmin && (
         <Link href={`/panel?editar=${place.id}`} className="flex items-center gap-1.5 pb-2 text-xs text-primary">
-          <Pencil size={13} /> Editar este lugar (solo tú lo ves)
+          <Pencil size={13} /> {isHome ? "Editar esta casa" : "Editar este lugar"} (solo tú lo ves)
         </Link>
       )}
     </div>
@@ -384,6 +389,49 @@ function Where({
   );
 }
 
+const NUM = ["cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho"];
+const num = (n: number) => (Number.isInteger(n) && n < NUM.length ? NUM[n]! : String(n));
+
+/**
+ * Casas: primero lo que cuenta quien la ofrece y, después, los datos dichos como
+ * se dicen platicando («Tres recámaras y dos baños; cabe un carro»), nunca en etiquetas.
+ */
+export function homeSentence(p: { bedrooms: number | null; bathrooms: number | null; parking: number | null; builtM2: number | null; landM2: number | null }): string | null {
+  const parts: string[] = [];
+  if (p.bedrooms != null) parts.push(`${num(p.bedrooms)} recámara${p.bedrooms === 1 ? "" : "s"}`);
+  if (p.bathrooms != null) {
+    const whole = Math.floor(p.bathrooms);
+    const half = p.bathrooms - whole >= 0.5;
+    parts.push(`${num(whole)} baño${whole === 1 ? "" : "s"}${half ? " y medio" : ""}`);
+  }
+  let s = parts.length ? parts.join(" y ") : "";
+  if (p.parking != null && p.parking > 0) s += `${s ? "; " : ""}${p.parking === 1 ? "cabe un carro" : `caben ${num(p.parking)} carros`}`;
+  if (p.builtM2 != null || p.landM2 != null) {
+    const size = p.builtM2 != null ? `${p.builtM2} m² de construcción` : `${p.landM2} m² de terreno`;
+    s += `${s ? ", en " : "En "}${size}`;
+  }
+  if (!s) return null;
+  return s.charAt(0).toUpperCase() + s.slice(1) + ".";
+}
+
+function HomeFacts({ place, color }: { place: PlaceDetail; color: string }) {
+  const facts = homeSentence(place);
+  return (
+    <div className="space-y-3">
+      {(place.priceLabel || place.operation) && (
+        <p className="text-lg font-black" style={{ color }}>
+          {place.operation === "renta" ? "Se renta" : place.operation === "venta" ? "Se vende" : ""}
+          {place.operation && place.priceLabel && " · "}
+          {place.priceLabel}
+          {place.zone && <span className="block text-sm font-normal text-muted">{place.zone}</span>}
+        </p>
+      )}
+      {place.description && <p className="text-[15px] leading-relaxed text-ink/90">{place.description}</p>}
+      {facts && <p className="text-sm leading-relaxed text-muted">{facts}</p>}
+    </div>
+  );
+}
+
 function Facts({ place, color }: { place: PlaceDetail; color: string }) {
   const [showHours, setShowHours] = useState(false);
   const open = openState(place.hours);
@@ -391,7 +439,7 @@ function Facts({ place, color }: { place: PlaceDetail; color: string }) {
   const house = [
     place.bedrooms != null && { icon: <BedDouble size={15} />, text: `${place.bedrooms} rec.` },
     place.bathrooms != null && { icon: <Bath size={15} />, text: `${place.bathrooms} baños` },
-    place.parking != null && { icon: <Car size={15} />, text: `${place.parking} autos` },
+    place.parking != null && { icon: <Car size={15} />, text: `${place.parking} ${place.parking === 1 ? "auto" : "autos"}` },
     place.landM2 != null && { icon: <Ruler size={15} />, text: `${place.landM2} m² terreno` },
     place.builtM2 != null && { icon: <Home size={15} />, text: `${place.builtM2} m² const.` },
   ].filter(Boolean) as Array<{ icon: React.ReactNode; text: string }>;
@@ -494,14 +542,14 @@ function GuestContact({
   if (sent && place.viaCreator) {
     return (
       <p className="rounded-2xl border border-[#25D366]/40 bg-[#25D366]/5 p-3 text-sm">
-        Listo. {creatorFirst} te responde por WhatsApp y te presenta con el vendedor.
+        Listo. {creatorFirst} te contesta por WhatsApp.
       </p>
     );
   }
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className={btn}>
-        <MessageCircle size={20} /> {place.viaCreator ? "Me interesa · pedir informes" : "Me interesa · escribir por WhatsApp"}
+        <MessageCircle size={20} /> Me interesa
       </button>
     );
   }
@@ -511,14 +559,14 @@ function GuestContact({
   // Sin contacto directo: el mensaje va al creador, que lo presenta con el vendedor.
   const to = place.viaCreator ? creatorWhatsapp : place.whatsapp;
   const text = place.viaCreator
-    ? `Hola ${creatorFirst}, soy ${name.trim()}. Me interesa «${place.name}»${detail ? ` (${detail})` : ""} que vi en la guía de Villas. ¿Me pasas informes o me presentas con el vendedor?${link}`
+    ? `Hola ${creatorFirst}, soy ${name.trim()}. Me interesa «${place.name}»${detail ? ` (${detail})` : ""} que vi en la guía de Villas. ¿Me pasas informes?${link}`
     : `Hola${place.contactName ? ` ${place.contactName}` : ""}, soy ${name.trim()}. Vi «${place.name}» en la guía de Villas y me interesa. ¿Sigue disponible?`;
   return (
     <div className="space-y-2 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/5 p-3">
       <p className="text-sm font-black">¿Cómo te llamas?</p>
       {place.viaCreator && (
         <p className="text-xs text-ink/80">
-          Le escribes a {creatorFirst}: él conoce al vendedor en persona y te presenta. Así el vendedor no recibe mensajes de desconocidos.
+          Le escribes a {creatorFirst} y él te presenta.
         </p>
       )}
       <input
@@ -573,7 +621,7 @@ export function ShareButton({ slug, name }: { slug: string; name: string }) {
       }}
       className="flex items-center gap-1.5 pb-2 text-xs font-bold text-muted"
     >
-      <Share2 size={14} /> {copied ? "Link copiado" : "Compartir este lugar"}
+      <Share2 size={14} /> {copied ? "Link copiado" : "Compartir"}
     </button>
   );
 }

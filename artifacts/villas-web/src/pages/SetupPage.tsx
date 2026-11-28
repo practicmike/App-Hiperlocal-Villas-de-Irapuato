@@ -14,7 +14,7 @@ const apiMessage = (err: unknown, fallback: string) =>
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative h-full overflow-y-auto">
+    <div className="relative h-full overflow-x-hidden overflow-y-auto">
       <div className="sky" aria-hidden />
       <main className="relative mx-auto max-w-md px-6 py-10">{children}</main>
     </div>

@@ -6,15 +6,16 @@
  * otra vez. Al agregar algo: sube VERSION y marca la pantalla con `since`.
  */
 import { useRef, useState, type ReactNode } from "react";
-import { Search, Star, MessageCircle, Megaphone } from "lucide-react";
+import { Search, Star, MessageCircle, Megaphone, Home } from "lucide-react";
 import type { Creator } from "@workspace/api-client-react";
 import { store } from "@/lib/storage";
+import { PREVIEW_INTRO_KEY, previewOn } from "@/lib/preview";
 
-const KEY = "villas_intro";
+const KEY = previewOn() ? PREVIEW_INTRO_KEY : "villas_intro";
 const OLD_KEY = "villas_intro_v1";
-const VERSION = 2;
+const VERSION = 3;
 /** Versión de la bienvenida que ya vio este teléfono (0 = nunca). */
-const seenVersion = () => Number(store.get(KEY) ?? (store.get(OLD_KEY) === "1" ? 1 : 0)) || 0;
+const seenVersion = () => Number(store.get(KEY) ?? (!previewOn() && store.get(OLD_KEY) === "1" ? 1 : 0)) || 0;
 export const introSeen = () => seenVersion() >= VERSION;
 
 export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boolean; onDone: () => void }) {
@@ -29,8 +30,8 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
   const all: Array<{ art: ReactNode; title: string; text: string; since: number }> = [
     {
       art: <img src={`${import.meta.env.BASE_URL}icon-512.png`} alt="" className="h-32 w-32 rounded-[28px] shadow-[0_0_60px_#6eb5ff55]" />,
-      title: "Bienvenido a OrbiTú Villas",
-      text: "Comercios, oficios y casas de Villas que un vecino conoce en persona. Lo hicimos para la comunidad, para que nos encontremos más fácil.",
+      title: "Bienvenido a OrbiTú",
+      text: "Comercios, oficios y casas de Villas que un vecino conoce en persona.",
       since: 1,
     },
     {
@@ -40,8 +41,20 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
         </div>
       ),
       title: "Dime qué necesitas",
-      text: "Escríbelo o dilo con tu voz (\"plomero que venga hoy\"). El radar te muestra qué te queda más cerca, en metros. Contactas directo por WhatsApp.",
+      text: "Escríbelo o dilo («plomero que venga hoy»). Te enseño lo más cerca y le escribes directo por WhatsApp.",
       since: 1,
+    },
+    {
+      art: (
+        <div className="grid h-32 w-32 place-items-center rounded-full bg-[#E6C882]/15">
+          <Home size={56} className="text-[#E6C882]" />
+        </div>
+      ),
+      title: guest ? "Busco ser vecino de Villas" : "¿Te quieres mudar dentro de Villas?",
+      text: guest
+        ? `Mira las casas en renta y venta, o cuéntanos cómo te imaginas tu vida aquí y te llegan las que van contigo. ${first} te presenta. No necesitas cuenta.`
+        : "En «Vivir aquí» cuentas qué casa buscas y te llegan las que van contigo.",
+      since: 3,
     },
     {
       art: (
@@ -51,8 +64,8 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
       ),
       title: "Avisos de tu colonia",
       text: guest
-        ? "Los vecinos ven arriba del inicio los cortes de agua, apagones y calles cerradas que les tocan, con su fuente. Y pueden reportar lo que ven."
-        : "¿Sin agua o sin luz? Arriba del inicio verás los avisos que le tocan a tu privada, con su fuente. Si ves algo, repórtalo.",
+        ? "Los vecinos ven aquí los cortes de agua, apagones y calles cerradas de su privada."
+        : "Arriba del inicio ves los cortes de agua, apagones y calles cerradas de tu privada. Si ves algo, repórtalo.",
       since: 2,
     },
     {
@@ -63,12 +76,15 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
       ),
       title: "Tu credencial tiene premio",
       text: guest
-        ? `Los vecinos tienen credencial: en su primera visita a cada lugar hay regalo, y los negocios se pasan clientes con regalo entre ellos. Para entrar necesitas la invitación de un vecino o de ${first}.`
-        : "Enséñala al pagar: en tu primera visita a cada lugar hay regalo. Y con «Te lo paso», un negocio te regala algo en otro negocio de Villas.",
+        ? `Los vecinos reciben regalo en su primera visita a cada negocio. Para entrar te invita un vecino o ${first}.`
+        : "Enséñala al pagar: tu primera visita a cada negocio trae regalo, y a veces uno te regala algo en otro.",
       since: 2,
     },
   ];
   // Quien ya vio una versión anterior: solo lo nuevo. Quien llega por primera vez: todo.
+  // Para quien llega de fuera, las casas son lo primero que busca: va justo después de la bienvenida.
+  const houses = all.findIndex((x) => x.since === 3);
+  if (houses > 1) all.splice(1, 0, ...all.splice(houses, 1));
   const before = seenVersion();
   const slides = before > 0 ? all.filter((x) => x.since > before) : all;
   const last = i === slides.length - 1;
@@ -103,7 +119,7 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
         <p className="text-base leading-relaxed text-ink/85 md:text-lg">{s.text}</p>
         {last && (
           <p className="mt-6 flex items-center gap-2 text-sm text-me">
-            <MessageCircle size={16} /> Lo hizo {creator.name}, tu vecino. Si algo falta, escríbele.
+            <MessageCircle size={16} /> Lo hizo {creator.name}, tu vecino.
           </p>
         )}
       </div>

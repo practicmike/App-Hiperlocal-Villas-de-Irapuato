@@ -9,20 +9,24 @@ import {
   useMerchantGetHomes,
   getMerchantGetHomesQueryKey,
   useMerchantOfferHome,
+  useMerchantDescribeHome,
   type DemandWish,
   type OffererHome,
   type OffererOffer,
+  type Creator,
 } from "@workspace/api-client-react";
-import { Check, Home, MessageCircle } from "lucide-react";
+import { Check, Home, MessageCircle, Pencil } from "lucide-react";
+import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
+import { RefineButton } from "@/components/RefineButton";
 import { errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { money, waLink } from "@/lib/vivir";
 
-export function HomesOfferer({ placeName }: { placeName: string }) {
+export function HomesOfferer({ placeName, creator }: { placeName: string; creator: Creator | null }) {
   const { data, isLoading, isError, error } = useMerchantGetHomes({
     query: { queryKey: getMerchantGetHomesQueryKey(), refetchOnWindowFocus: true, staleTime: 15_000 },
   });
-  const [tab, setTab] = useState<"busquedas" | "ofertas">("busquedas");
+  const [tab, setTab] = useState<"busquedas" | "casas" | "ofertas">("busquedas");
   const [openId, setOpenId] = useState<string | null>(null);
 
   if (isLoading) return <p className="text-center text-muted">Cargando…</p>;
@@ -31,34 +35,42 @@ export function HomesOfferer({ placeName }: { placeName: string }) {
   const accepted = data.offers.filter((o) => o.status === "accepted").length;
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-casas">Ofreces casa en Villas</p>
-      <h1 className="mb-1 text-3xl font-black leading-tight">Quién quiere vivir aquí</h1>
-      <p className="mb-5 text-sm text-muted">{data.homes.length > 1 ? `Tus ${data.homes.length} casas en OrbiTú` : placeName}</p>
+      <h1 className="mb-4 text-3xl font-black leading-tight">Buscan casa en Villas</h1>
+      {creator?.whatsapp && (
+        <a
+          href={waLink(creator.whatsapp, `Hola ${creator.name.split(" ")[0]}, te escribo por mis casas en OrbiTú Villas.`)}
+          target="_blank"
+          rel="noreferrer"
+          className="mb-5 flex min-h-11 items-center gap-2 rounded-2xl border border-primary/40 bg-panel/80 px-4 text-sm"
+        >
+          <MessageCircle size={16} className="text-primary" aria-hidden />
+          <span>
+            ¿Dudas? <b className="text-primary">Escríbele a {creator.name.split(" ")[0]}</b>
+          </span>
+        </a>
+      )}
 
       <section className="mb-4 rounded-3xl border border-casas/40 bg-casas/10 p-4">
-        <p className="text-[11px] font-black tracking-[0.14em] text-casas">PARECIDO A LO QUE OFRECES</p>
-        <p className="mt-1 text-3xl font-black">
+        <p className="text-3xl font-black">
           {data.counts.similar}{" "}
-          <span className="text-base font-bold">{data.counts.similar === 1 ? "búsqueda le queda" : "búsquedas les quedan"} a tus casas</span>
+          <span className="text-base font-bold">{data.counts.similar === 1 ? "persona busca algo como tu casa" : "personas buscan algo como tu casa"}</span>
         </p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          En total quieren rentar {data.counts.renta} y comprar {data.counts.venta}.
-          {data.topTags.length > 0 && <> Lo más pedido: {data.topTags.join(", ").toLowerCase()}.</>} Nadie ve nombres.
-        </p>
+        {data.topTags.length > 0 && <p className="mt-1 text-sm text-muted">Lo que más piden: {data.topTags.join(", ").toLowerCase()}.</p>}
       </section>
 
-      <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl bg-space-2/80 p-1">
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-space-2/80 p-1">
         {(
           [
-            ["busquedas", `Búsquedas (${data.wishes.length})`],
-            ["ofertas", `Mis ofertas${accepted ? ` · ${accepted} match` : ""}`],
+            ["busquedas", "Buscan"],
+            ["casas", "Tus casas"],
+            ["ofertas", accepted ? `Ofertas (${accepted})` : "Ofertas"],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
-            className={`min-h-11 rounded-xl text-sm font-bold ${tab === id ? "bg-panel text-casas" : "text-muted"}`}
+            className={`min-h-11 rounded-xl px-1 text-[13px] font-bold ${tab === id ? "bg-panel text-casas" : "text-muted"}`}
           >
             {label}
           </button>
@@ -68,7 +80,7 @@ export function HomesOfferer({ placeName }: { placeName: string }) {
       {tab === "busquedas" ? (
         data.wishes.length === 0 ? (
           <p className="rounded-2xl bg-panel/70 p-4 text-sm leading-relaxed text-muted">
-            Por ahora nadie busca algo que tus casas tengan. Cuando aparezca alguien, lo verás aquí.
+            Por ahora nadie busca algo como tu casa. Mientras, cuéntala mejor en «Tus casas».
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -79,12 +91,14 @@ export function HomesOfferer({ placeName }: { placeName: string }) {
             ))}
           </ul>
         )
+      ) : tab === "casas" ? (
+        <YourHomes homes={data.homes} aiEnabled={creator?.aiEnabled ?? false} />
       ) : (
         <MyOffers offers={data.offers} />
       )}
 
       <div className="mt-6">
-        <InstallPrompt reason="Abre a un toque quién quiere vivir en Villas." />
+        <InstallPrompt reason="Ábrelo a un toque." />
       </div>
     </div>
   );
@@ -100,16 +114,15 @@ function ago(iso: string) {
   return d === 1 ? "ayer" : `hace ${d} días`;
 }
 
+/** Lo que busca, dicho en una frase: «Quiere rentar, de 3 recámaras o más, hasta $15,000 al mes, para enero». */
 function summary(w: DemandWish) {
-  return [
-    w.operation === "renta" ? "Renta" : w.operation === "venta" ? "Compra" : null,
-    w.bedrooms ? `${w.bedrooms}+ rec.` : null,
-    w.budgetMax ? `hasta ${money(w.budgetMax)}` : null,
-    w.moveWhen,
-    ...w.tags.slice(0, 3).map((t) => t.toLowerCase()),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const parts = [
+    w.operation === "renta" ? "Quiere rentar" : w.operation === "venta" ? "Quiere comprar" : "Busca casa",
+    w.bedrooms ? `de ${w.bedrooms} recámaras o más` : null,
+    w.budgetMax ? `hasta ${money(w.budgetMax)}${w.operation === "renta" ? " al mes" : ""}` : null,
+    w.moveWhen ? (w.moveWhen === "Ya" ? "para ya" : `para ${w.moveWhen.replace(/^En /, "").toLowerCase()}`) : null,
+  ].filter(Boolean);
+  return `${parts.join(", ")}.`;
 }
 
 function WishCard({ wish, homes, open, onToggle }: { wish: DemandWish; homes: OffererHome[]; open: boolean; onToggle: () => void }) {
@@ -119,14 +132,19 @@ function WishCard({ wish, homes, open, onToggle }: { wish: DemandWish; homes: Of
   return (
     <div className={`rounded-2xl bg-panel p-4 ${open ? "border border-casas/60" : ""}`}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[15px] font-bold leading-snug">{summary(wish)}</p>
-        <span className="shrink-0 text-xs text-muted">{ago(wish.createdAt)}</span>
+        <p className={`text-[15px] leading-relaxed ${open ? "" : "line-clamp-4"}`}>“{wish.publicText}”</p>
+        <span className="shrink-0 pt-0.5 text-xs text-muted">{ago(wish.createdAt)}</span>
       </div>
-      <p className={`mt-2 text-sm leading-relaxed text-ink/85 ${open ? "" : "line-clamp-3"}`}>“{wish.publicText}”</p>
+      <p className="mt-2 text-[13px] text-muted">{summary(wish)}</p>
+      {best && best.common.length > 0 && (
+        <p className="mt-1.5 text-[13px] text-ink/85">
+          Menciona lo mismo que tu casa: <b className="text-casas">{best.common.join(", ")}</b>
+        </p>
+      )}
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-xs">
-          <span className={wish.isResident ? "text-me" : "text-ai"}>{wish.isResident ? "Vecino de Villas" : "De fuera · pasa por Mike"}</span>
-          {best && <span className="text-muted"> · tu mejor match {best.score}%</span>}
+          <span className={wish.isResident ? "text-me" : "text-ai"}>{wish.isResident ? "Vive en Villas" : "Viene de fuera"}</span>
+          {best && <span className="text-muted"> · {best.score}% con tu casa</span>}
         </span>
         {!open &&
           (wish.full ? (
@@ -162,7 +180,7 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
   const nameOf = (id: string) => homes.find((h) => h.placeId === id)?.name ?? "Tu casa";
   return (
     <div className="mt-4 border-t border-white/10 pt-4">
-      <p className="text-xs font-black tracking-[0.14em] text-muted">¿CUÁL DE TUS CASAS?</p>
+      <p className="text-sm font-bold">¿Cuál le ofreces?</p>
       <div className="mt-2 flex flex-col gap-2">
         {options.map((m) => (
           <label
@@ -175,25 +193,34 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
                 <span className="text-sm font-bold">{nameOf(m.placeId)}</span>
                 <span className={`text-sm font-black ${m.score >= 75 ? "text-confianza" : m.score >= 50 ? "text-casas" : "text-alert"}`}>{m.score}%</span>
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-muted">
-                {[...m.ok.map((x) => `✓ ${x}`), ...m.partial.map((x) => `~ ${x}`)].join(" · ")}
+              <span className="mt-1 block space-y-0.5 text-xs leading-snug">
+                {m.ok.map((x) => (
+                  <span key={x} className="block text-confianza">
+                    ✓ <span className="text-ink/85">{x}</span>
+                  </span>
+                ))}
+                {m.partial.map((x) => (
+                  <span key={x} className="block text-muted">
+                    ? {x}
+                  </span>
+                ))}
               </span>
             </span>
           </label>
         ))}
       </div>
-      <label className="mt-3 block text-xs font-black tracking-[0.14em] text-muted">
-        MENSAJE CORTO
+      <label className="mt-3 block text-sm font-bold">
+        Mensaje (opcional)
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
           maxLength={300}
-          placeholder="Lo que le gustaría saber: el patio es amplio, aceptamos mascotas…"
+          placeholder="Ej. el patio es grande y aceptamos mascotas"
           className="mt-1.5 w-full resize-none rounded-xl border border-white/15 bg-space-2 p-3 text-sm font-normal tracking-normal text-ink outline-none focus:border-casas"
         />
       </label>
-      <p className="mt-2 text-xs leading-relaxed text-confianza">Esa persona decide si te comparte su contacto. Una oferta por casa en cada búsqueda.</p>
+      <p className="mt-2 text-xs leading-relaxed text-confianza">Si le interesa, te comparte su contacto.</p>
       {send.isError && <p className="mt-2 text-sm text-alert">{errorMessage(send.error, "No pude enviarla.")}</p>}
       <div className="mt-3 flex gap-2">
         <button onClick={onClose} className="min-h-11 flex-1 rounded-xl border border-white/15 text-sm text-muted">
@@ -204,7 +231,7 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
           onClick={() => send.mutate({ data: { wishId: wish.id, placeId, message: message.trim() || null } })}
           className="min-h-11 flex-[2] rounded-xl bg-casas text-sm font-black text-space disabled:opacity-40"
         >
-          {send.isPending ? "Enviando…" : "Enviar oferta"}
+          {send.isPending ? "Enviando…" : "Enviar"}
         </button>
       </div>
     </div>
@@ -212,10 +239,10 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
 }
 
 const STATE: Record<OffererOffer["status"], { label: string; cls: string }> = {
-  sent: { label: "ENVIADA · ESPERANDO", cls: "text-casas" },
-  accepted: { label: "ACEPTÓ · MATCH", cls: "text-confianza" },
+  sent: { label: "ESPERANDO RESPUESTA", cls: "text-casas" },
+  accepted: { label: "LE INTERESA", cls: "text-confianza" },
   declined: { label: "NO FUE ESTA VEZ", cls: "text-muted" },
-  expired: { label: "VENCIÓ SIN RESPUESTA", cls: "text-muted" },
+  expired: { label: "NO CONTESTÓ", cls: "text-muted" },
 };
 
 function MyOffers({ offers }: { offers: OffererOffer[] }) {
@@ -225,7 +252,7 @@ function MyOffers({ offers }: { offers: OffererOffer[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {offers.map((o) => {
-        const st = o.status === "accepted" && o.via === "creador" ? { label: "ACEPTÓ · TE PRESENTA MIKE", cls: "text-ai" } : STATE[o.status];
+        const st = o.status === "accepted" && o.via === "creador" ? { label: "LE INTERESA · MIKE LOS PRESENTA", cls: "text-ai" } : STATE[o.status];
         return (
           <li key={o.id} className={`rounded-2xl p-4 ${o.status === "declined" || o.status === "expired" ? "bg-space-2/70" : "bg-panel"}`}>
             <div className="flex items-center justify-between gap-2">
@@ -247,12 +274,103 @@ function MyOffers({ offers }: { offers: OffererOffer[] }) {
               </a>
             )}
             {o.status === "accepted" && o.via === "creador" && (
-              <p className="mt-2 text-sm text-muted">Es alguien de fuera de Villas. Mike te escribe para coordinar la visita.</p>
+              <p className="mt-2 text-sm text-muted">Mike te escribe para coordinar la visita.</p>
             )}
           </li>
         );
       })}
-      <li className="pt-1 text-center text-xs text-muted">No mostramos por qué alguien dijo que no. Así nadie se siente presionado.</li>
     </ul>
+  );
+}
+
+/**
+ * Quien ofrece describe su casa con sus palabras. Es la mitad del match:
+ * cuando su descripción y la de quien busca hablan de lo mismo, se encuentran.
+ */
+function YourHomes({ homes, aiEnabled }: { homes: OffererHome[]; aiEnabled: boolean }) {
+  const [editing, setEditing] = useState<string | null>(null);
+  return (
+    <ul className="flex flex-col gap-3">
+      {homes.map((h) => (
+        <li key={h.placeId} className="rounded-2xl bg-panel p-4">
+          <p className="flex items-center gap-1.5 text-[15px] font-bold">
+            <Home size={15} className="shrink-0 text-casas" aria-hidden /> {h.name}
+          </p>
+          <p className="text-xs text-muted">{[h.operation === "renta" ? "Se renta" : h.operation === "venta" ? "Se vende" : null, h.priceLabel].filter(Boolean).join(" · ")}</p>
+          {editing === h.placeId ? (
+            <DescribeForm home={h} aiEnabled={aiEnabled} onDone={() => setEditing(null)} />
+          ) : (
+            <>
+              <p className="mt-2 text-sm leading-relaxed text-ink/85">{h.description || "Todavía no la describes."}</p>
+              <button onClick={() => setEditing(h.placeId)} className="mt-2 flex min-h-10 items-center gap-1.5 text-sm font-bold text-casas">
+                <Pencil size={14} aria-hidden /> {h.description ? "Editar" : "Descríbela"}
+              </button>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DescribeForm({ home, aiEnabled, onDone }: { home: OffererHome; aiEnabled: boolean; onDone: () => void }) {
+  const qc = useQueryClient();
+  const [text, setText] = useState(home.description);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const hasVoice = voiceAvailable(aiEnabled);
+  const save = useMerchantDescribeHome({
+    mutation: {
+      onSuccess: () => {
+        void qc.invalidateQueries({ queryKey: getMerchantGetHomesQueryKey() });
+        onDone();
+      },
+    },
+  });
+  return (
+    <div className="mt-3">
+      <p className="text-sm leading-relaxed text-muted">
+        Cuéntala como a un amigo: la luz, el ruido, qué hay cerca, para quién es ideal.
+      </p>
+      <label className="sr-only" htmlFor={`desc-${home.placeId}`}>
+        Cómo es vivir en {home.name}
+      </label>
+      <textarea
+        id={`desc-${home.placeId}`}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={8}
+        maxLength={2000}
+        className="mt-2 w-full resize-y rounded-xl border border-white/15 bg-space-2 p-3 text-[15px] leading-relaxed outline-none focus:border-casas"
+      />
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="text-xs text-muted">{text.trim().length < 150 ? "Cuenta un poco más" : `${text.length}/2000`}</span>
+        {hasVoice && (
+          <VoiceButton
+            serverAi={aiEnabled}
+            maxMs={60_000}
+            silenceMs={3_000}
+            onError={setVoiceError}
+            onText={(t) => setText((x) => (x.trim() ? `${x.trim()} ${t}` : t))}
+          />
+        )}
+      </div>
+      {voiceError && <p className="mt-1 text-sm text-alert">{voiceError}</p>}
+      <div className="mt-2">
+        <RefineButton text={text} kind="casa" aiEnabled={aiEnabled} onChange={setText} />
+      </div>
+      {save.isError && <p className="mt-1 text-sm text-alert">{errorMessage(save.error, "No pude guardarla.")}</p>}
+      <div className="mt-3 flex gap-2">
+        <button onClick={onDone} className="min-h-11 flex-1 rounded-xl border border-white/15 text-sm text-muted">
+          Cancelar
+        </button>
+        <button
+          disabled={text.trim().length < 20 || save.isPending}
+          onClick={() => save.mutate({ id: home.placeId, data: { description: text.trim() } })}
+          className="min-h-11 flex-[2] rounded-xl bg-casas text-sm font-black text-space disabled:opacity-40"
+        >
+          {save.isPending ? "Guardando…" : "Guardar"}
+        </button>
+      </div>
+    </div>
   );
 }

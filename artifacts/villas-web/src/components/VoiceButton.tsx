@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Mic, Square } from "lucide-react";
+import { previewHeaders } from "@/lib/preview";
 
 /**
  * Buscar hablando.
@@ -145,7 +146,7 @@ export function VoiceButton({
         const res = await fetch(`${base}/api/transcribe`, {
           method: "POST",
           credentials: "include",
-          headers: { "content-type": blob.type },
+          headers: { "content-type": blob.type, ...previewHeaders() },
           body: blob,
         });
         const data = (await res.json().catch(() => null)) as { text?: string; message?: string } | null;

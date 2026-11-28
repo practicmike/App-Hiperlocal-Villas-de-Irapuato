@@ -71,7 +71,7 @@ export function NovedadesSheet({
         </div>
 
         {news.length === 0 && fresh.length === 0 && (
-          <p className="pb-8 pt-4 text-sm text-muted">Nada nuevo por ahora. Cuando un comercio publique algo o se sume alguien a Villas, lo verás aquí.</p>
+          <p className="pb-8 pt-4 text-sm text-muted">Nada nuevo por ahora.</p>
         )}
 
         {news.length > 0 && (

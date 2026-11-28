@@ -9,6 +9,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   useMerchantLogin,
   useGetMerchantMe,
+  useGetCreator,
+  getGetCreatorQueryKey,
   getGetMerchantMeQueryKey,
   useMerchantLookupMember,
   getMerchantLookupMemberQueryKey,
@@ -60,7 +62,7 @@ export function MerchantKeyPage({ token }: { token: string }) {
         {login.isError ? (
           <>
             <h1 className="mb-2 text-2xl font-black">Este link ya no abre</h1>
-            <p className="text-ink/80">{errorMessage(login.error, "Pide uno nuevo al creador.")}</p>
+            <p className="text-ink/80">{errorMessage(login.error, "Pide uno nuevo.")}</p>
           </>
         ) : (
           <h1 className="text-2xl font-black">Abriendo modo comercio…</h1>
@@ -75,6 +77,7 @@ export function MerchantHomePage() {
   const [, navigate] = useLocation();
   const qc = useQueryClient();
   const { data: m, isLoading, isError } = useMerchant();
+  const creator = useGetCreator({ query: { queryKey: getGetCreatorQueryKey(), staleTime: Infinity } });
   const [code, setCode] = useState("");
 
   if (isLoading) return <Shell><p className="text-center text-muted">Cargando…</p></Shell>;
@@ -83,7 +86,7 @@ export function MerchantHomePage() {
   if (m.isProperty) {
     return (
       <Shell>
-        <HomesOfferer placeName={m.placeName} />
+        <HomesOfferer placeName={m.placeName} creator={creator.data ?? null} />
       </Shell>
     );
   }
@@ -140,7 +143,7 @@ export function MerchantHomePage() {
         <div className="mb-4 rounded-3xl border border-white/10 bg-panel p-4">
           <p className="font-black">Tu link para compartir</p>
           <p className="mb-2 text-xs text-muted">
-            Ponlo en tu Facebook, Instagram o estado de WhatsApp. Quien lo abra ve tu tarjeta con fotos, horario y tu WhatsApp, aunque no viva en Villas.
+            Compártelo en Facebook, Instagram o tus estados. Cualquiera ve tu tarjeta, aunque no viva en Villas.
           </p>
           <p className="mb-2 break-all rounded-xl bg-space-2 p-2 font-mono text-xs">
             {window.location.origin}
@@ -213,8 +216,8 @@ function TeLoPaso({ sent, received }: { sent: number; received: number }) {
       </div>
       <p className="mt-1 text-xs text-muted">Vecinos que llegaron con pase este mes.</p>
       <p className="mt-2 text-sm text-ink/80">
-        Cada visita que registras le pasa el vecino a otro comercio de Villas que aún no conoce, con su regalo de bienvenida.
-        Otros comercios te mandan vecinos igual. Quien más vecinos manda, sale más arriba en las búsquedas.
+        Cada visita que registras manda al vecino a otro negocio que no conoce, con regalo. Otros te mandan vecinos igual. Entre
+        más mandas, más arriba sales en las búsquedas.
       </p>
     </div>
   );
@@ -235,7 +238,7 @@ function NoMerchant() {
       <div className="text-center">
         <Store className="mx-auto mb-4 text-muted" size={40} />
         <h1 className="mb-2 text-2xl font-black">Este teléfono no tiene el modo comercio</h1>
-        <p className="mb-6 text-ink/80">Abre el link de comercio que te mandó el creador por WhatsApp.</p>
+        <p className="mb-6 text-ink/80">Abre el link que te mandaron por WhatsApp.</p>
         <Link href="/" className="text-sm text-muted underline">Ir a OrbiTú Villas</Link>
       </div>
     </Shell>

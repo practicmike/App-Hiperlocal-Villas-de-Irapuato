@@ -33,6 +33,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+  /* El cielo de estrellas es más ancho que la pantalla: sin esto la página se movía de lado. */
+  overflow-x: hidden;
 }
 
 /* Cielo: dos capas de estrellas fijas con un parallax muy leve (barato en GPU). */

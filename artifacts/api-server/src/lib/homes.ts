@@ -18,7 +18,7 @@ import { embed } from "./ai";
 import { logger } from "./logger";
 import { cosineSimilarity, placeFacts } from "./search-core";
 import { photosByPlace } from "./photos";
-import { KNOWN_TAGS, detailLevel, readWish, scrubPersonal, wishMatch, type MatchExplained, type WishFacts } from "./homes-core";
+import { KNOWN_TAGS, detailLevel, readWish, scrubPersonal, wishMatch, type Audience, type MatchExplained, type WishFacts } from "./homes-core";
 
 /** Reglas del flujo. */
 export const WISH_DAYS = 30;
@@ -150,10 +150,11 @@ export async function homesOfOfferer(place: Place): Promise<Place[]> {
   return (await activeHomes()).filter((h) => h.whatsapp === place.whatsapp);
 }
 
-export function matchHome(wish: HomeWish, home: Place): (MatchExplained & { placeId: string }) | null {
+export function matchHome(wish: HomeWish, home: Place, audience: Audience = "prospecto"): (MatchExplained & { placeId: string }) | null {
   const similarity = wish.embedding && home.embedding ? cosineSimilarity(wish.embedding, home.embedding) : null;
   const m = wishMatch(
-    wishFacts(wish),
+    // El texto público: lo que se muestra en común nunca trae datos personales.
+    { ...wishFacts(wish), text: wish.publicText },
     {
       operation: home.operation,
       // Muchas fichas solo lo dicen en la descripción («tres recámaras»).
@@ -163,6 +164,7 @@ export function matchHome(wish: HomeWish, home: Place): (MatchExplained & { plac
       text: `${home.name} ${home.category} ${home.description} ${placeFacts(home)}`,
     },
     similarity,
+    audience,
   );
   return m ? { ...m, placeId: home.id } : null;
 }
@@ -172,6 +174,7 @@ export const matchDto = (m: MatchExplained & { placeId: string }) => ({
   score: Math.round(m.score * 100),
   ok: m.ok,
   partial: m.partial,
+  common: m.common,
 });
 
 export async function offersOf(wishIds: string[]) {
@@ -195,7 +198,7 @@ export async function myWishDto(wish: HomeWish) {
     .filter((r) => offerStatus(r.offer, now) !== "declined")
     .map(({ offer, place }) => {
       const status = offerStatus(offer, now);
-      const m = matchHome(wish, place) ?? { placeId: place.id, score: 0, ok: [], partial: [] };
+      const m = matchHome(wish, place) ?? { placeId: place.id, score: 0, ok: [], partial: [], common: [] };
       return {
         id: offer.id,
         placeId: place.id,
@@ -250,7 +253,7 @@ export async function canOffer(wish: HomeWish | undefined, home: Place): Promise
   const offers = (await db.select().from(homeOffersTable).where(eq(homeOffersTable.wishId, wish.id))) as HomeOffer[];
   if (offers.some((o) => o.placeId === home.id)) return { ok: false, status: 409, message: "Ya ofreciste esta casa a esta búsqueda." };
   if (liveOffers(offers) >= MAX_LIVE_OFFERS) {
-    return { ok: false, status: 409, message: "Esta búsqueda ya tiene 5 ofertas esperando respuesta. Vuelve a intentar en unos días." };
+    return { ok: false, status: 409, message: "Ya tiene 5 ofertas esperando respuesta. Intenta en unos días." };
   }
   return { ok: true };
 }

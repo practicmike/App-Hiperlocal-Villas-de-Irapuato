@@ -36,7 +36,7 @@ export function SharedPlacePage({ slug, me, creator }: { slug: string; me: Me | 
     );
   }
   return (
-    <div className="relative min-h-full overflow-y-auto">
+    <div className="relative min-h-full overflow-x-hidden overflow-y-auto">
       <div className="sky" aria-hidden />
       <header className="pt-safe relative mx-auto flex max-w-xl items-center gap-3 px-5 pt-4">
         <Link href="/" className="flex items-center gap-2">

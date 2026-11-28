@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePrice, readWish, scrubPersonal, wishMatch, type HomeFacts } from "./homes-core";
+import { commonWords, parsePrice, readWish, scrubPersonal, wishMatch, type HomeFacts } from "./homes-core";
 
 test("precios como los escribe el creador", () => {
   assert.equal(parsePrice("$14,500 / mes"), 14500);
@@ -61,7 +61,13 @@ const wish = { operation: "renta" as const, bedrooms: 3, budgetMax: 15000, moveW
 test("casa que cumple todo: match alto y explicado", () => {
   const m = wishMatch(wish, casa())!;
   assert.equal(m.score, 1);
-  assert.deepEqual(m.ok, ["Renta", "3 recámaras", "Dentro del presupuesto", "Patio", "Mascotas", "Cochera"]);
+  assert.deepEqual(m.ok, [
+    "Tiene las 3 recámaras que buscas",
+    "Cabe en tu presupuesto",
+    "Tiene patio o jardín",
+    "Aceptan mascotas",
+    "Tiene dónde guardar el carro",
+  ]);
   assert.deepEqual(m.partial, []);
 });
 
@@ -72,9 +78,9 @@ test("busca rentar y la casa se vende: no aplica", () => {
 test("una recámara menos y algo caro: match parcial con motivo", () => {
   const m = wishMatch(wish, casa({ bedrooms: 2, priceLabel: "$16,000", text: "Casa con patio", parking: 0 }))!;
   assert.ok(m.score > 0.2 && m.score < 0.6, `score ${m.score}`);
-  assert.ok(m.partial.includes("2 recámaras, no 3"));
-  assert.ok(m.partial.some((p) => p.startsWith("Un poco arriba")));
-  assert.ok(m.partial.includes("No dice: mascotas"));
+  assert.ok(m.partial.includes("Tiene 2 recámaras y buscas 3"));
+  assert.ok(m.partial.includes("Se pasa un poco de tu presupuesto: $16,000"));
+  assert.ok(m.partial.includes("Pregunta si aceptan mascotas"));
 });
 
 test("con IA mezcla el parecido de significado", () => {
@@ -85,5 +91,22 @@ test("con IA mezcla el parecido de significado", () => {
 
 test("«de un piso» en la ficha cumple «una planta»", () => {
   const m = wishMatch({ operation: null, bedrooms: null, budgetMax: null, moveWhen: null, tags: ["Una planta"] }, casa({ text: "Casa de un piso Privada Roble" }))!;
-  assert.deepEqual(m.ok, ["Una planta"]);
+  assert.deepEqual(m.ok, ["Es de una planta, sin escaleras"]);
+});
+
+test("quien ofrece casa lee la explicación en tercera persona", () => {
+  const m = wishMatch(wish, casa({ text: "Casa", parking: 0 }), null, "anunciante")!;
+  assert.ok(m.ok.includes("Tiene las 3 recámaras que busca"));
+  assert.ok(m.ok.includes("Cabe en su presupuesto"));
+  assert.ok(m.partial.includes("Tu descripción no dice si tiene patio"));
+});
+
+test("la magia: las dos descripciones hablan de lo mismo", () => {
+  const busco = "Trabajo desde casa y me encanta la luz de la mañana; quiero un huerto pequeño y vecinos tranquilos";
+  const casaTexto = "Casa luminosa, entra luz de mañana a la cocina; el patio trasero tiene espacio para huerto. Vecinos tranquilos.";
+  assert.deepEqual(commonWords(busco, casaTexto), ["mañana", "huerto", "vecinos", "tranquilos"]);
+  const sin = wishMatch({ operation: null, bedrooms: null, budgetMax: null, moveWhen: null, tags: [], text: busco }, casa({ text: "Casa en esquina con terreno" }))!;
+  const con = wishMatch({ operation: null, bedrooms: null, budgetMax: null, moveWhen: null, tags: [], text: busco }, casa({ text: casaTexto }))!;
+  assert.ok(con.score > sin.score, `${con.score} > ${sin.score}`);
+  assert.ok(con.common.includes("huerto"));
 });

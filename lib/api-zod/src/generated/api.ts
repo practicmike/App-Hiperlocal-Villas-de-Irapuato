@@ -363,6 +363,8 @@ export const GetUniverseResponse = zod.object({
   "outsideVillas": zod.boolean().describe('Negocio de un vecino fuera de Villas; va en su propio bloque de resultados y no en el radar'),
   "zone": zod.string().nullable().describe('Zona o privada; para los de fuera, dónde están ("Centro de Irapuato")'),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable().describe('Solo casas y departamentos'),
+  "priceLabel": zod.string().nullable().describe('Solo casas y departamentos ("$14,500 / mes")'),
+  "teaser": zod.string().nullable().describe('Solo casas. Las primeras palabras de su descripción, para la lista'),
   "createdAt": zod.coerce.date().describe('Alta en Villas (para "Nuevos en Villas" en Novedades)')
 }))
 })
@@ -2224,7 +2226,8 @@ export const GetMyHomeWishResponse = zod.object({
   "placeId": zod.string().uuid(),
   "score": zod.number().int().describe('0 a 100'),
   "ok": zod.array(zod.string()),
-  "partial": zod.array(zod.string())
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
 }),
   "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
   "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
@@ -2287,7 +2290,8 @@ export const SaveMyHomeWishResponse = zod.object({
   "placeId": zod.string().uuid(),
   "score": zod.number().int().describe('0 a 100'),
   "ok": zod.array(zod.string()),
-  "partial": zod.array(zod.string())
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
 }),
   "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
   "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
@@ -2349,7 +2353,8 @@ export const UpdateMyHomeWishResponse = zod.object({
   "placeId": zod.string().uuid(),
   "score": zod.number().int().describe('0 a 100'),
   "ok": zod.array(zod.string()),
-  "partial": zod.array(zod.string())
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
 }),
   "status": zod.enum(['sent', 'accepted', 'declined', 'expired']),
   "via": zod.union([zod.enum(['directo', 'creador']),zod.null()]),
@@ -2358,6 +2363,30 @@ export const UpdateMyHomeWishResponse = zod.object({
   "createdAt": zod.coerce.date()
 }))
 }))
+
+
+/**
+ * @summary Refinar con IA una descripción (búsqueda de casa, casa o lugar) sin inventar nada
+ */
+export const refineTextBodyTextMin = 10;
+export const refineTextBodyTextMax = 2000;
+
+
+
+export const RefineTextBody = zod.object({
+  "text": zod.string().min(refineTextBodyTextMin).max(refineTextBodyTextMax),
+  "kind": zod.enum(['busqueda', 'casa', 'lugar'])
+})
+
+export const RefineTextResponse = zod.object({
+  "text": zod.string()
+})
+
+
+/**
+ * @summary Este teléfono deja de estar ligado a su búsqueda de visitante (la búsqueda sigue en el panel)
+ */
+export const ForgetMyHomeWishResponse = zod.void()
 
 
 /**
@@ -2386,7 +2415,8 @@ export const MerchantGetHomesResponse = zod.object({
   "name": zod.string(),
   "operation": zod.string().nullable(),
   "priceLabel": zod.string().nullable(),
-  "bedrooms": zod.number().int().nullable()
+  "bedrooms": zod.number().int().nullable(),
+  "description": zod.string()
 })),
   "counts": zod.object({
   "renta": zod.number().int(),
@@ -2409,7 +2439,8 @@ export const MerchantGetHomesResponse = zod.object({
   "placeId": zod.string().uuid(),
   "score": zod.number().int().describe('0 a 100'),
   "ok": zod.array(zod.string()),
-  "partial": zod.array(zod.string())
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
 })).describe('Sus casas que le quedan, de mejor a peor'),
   "offeredPlaceIds": zod.array(zod.string().uuid()),
   "full": zod.boolean().describe('Ya tiene el máximo de ofertas vivas')
@@ -2441,6 +2472,25 @@ export const MerchantOfferHomeBody = zod.object({
 })
 
 export const MerchantOfferHomeResponse = zod.void()
+
+
+/**
+ * @summary Quien ofrece la casa la describe con sus palabras (es lo que hace el match)
+ */
+export const MerchantDescribeHomeParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const merchantDescribeHomeBodyDescriptionMin = 20;
+export const merchantDescribeHomeBodyDescriptionMax = 2000;
+
+
+
+export const MerchantDescribeHomeBody = zod.object({
+  "description": zod.string().min(merchantDescribeHomeBodyDescriptionMin).max(merchantDescribeHomeBodyDescriptionMax)
+})
+
+export const MerchantDescribeHomeResponse = zod.void()
 
 
 /**
@@ -2477,7 +2527,8 @@ export const AdminListHomesResponse = zod.object({
   "placeId": zod.string().uuid(),
   "score": zod.number().int().describe('0 a 100'),
   "ok": zod.array(zod.string()),
-  "partial": zod.array(zod.string())
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
 })).describe('Las 5 casas que mejor le quedan')
 }))),
   "homes": zod.array(zod.object({
@@ -2485,7 +2536,8 @@ export const AdminListHomesResponse = zod.object({
   "name": zod.string(),
   "operation": zod.string().nullable(),
   "priceLabel": zod.string().nullable(),
-  "bedrooms": zod.number().int().nullable()
+  "bedrooms": zod.number().int().nullable(),
+  "description": zod.string()
 }))
 })
 

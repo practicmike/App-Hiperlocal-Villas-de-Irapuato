@@ -449,6 +449,16 @@ export interface PlaceSummary {
      * @nullable
      */
   operation: PlaceSummaryOperation;
+  /**
+     * Solo casas y departamentos ("$14,500 / mes")
+     * @nullable
+     */
+  priceLabel: string | null;
+  /**
+     * Solo casas. Las primeras palabras de su descripción, para la lista
+     * @nullable
+     */
+  teaser: string | null;
   /** Alta en Villas (para "Nuevos en Villas" en Novedades) */
   createdAt: string;
 }
@@ -1264,6 +1274,8 @@ export interface HomeMatch {
   score: number;
   ok: string[];
   partial: string[];
+  /** Palabras que aparecen en las dos descripciones */
+  common: string[];
 }
 
 export type MyHomeOfferSentBy = typeof MyHomeOfferSentBy[keyof typeof MyHomeOfferSentBy];
@@ -1400,6 +1412,7 @@ export interface OffererHome {
   priceLabel: string | null;
   /** @nullable */
   bedrooms: number | null;
+  description: string;
 }
 
 export type DemandWish = HomeWishFacts & {
@@ -1499,5 +1512,35 @@ export interface AdminHomeWishUpdate {
      */
   publicText?: string;
   status?: AdminHomeWishUpdateStatus;
+}
+
+export interface HomeDescriptionInput {
+  /**
+     * @minLength 20
+     * @maxLength 2000
+     */
+  description: string;
+}
+
+export type RefineInputKind = typeof RefineInputKind[keyof typeof RefineInputKind];
+
+
+export const RefineInputKind = {
+  busqueda: 'busqueda',
+  casa: 'casa',
+  lugar: 'lugar',
+} as const;
+
+export interface RefineInput {
+  /**
+     * @minLength 10
+     * @maxLength 2000
+     */
+  text: string;
+  kind: RefineInputKind;
+}
+
+export interface RefineResult {
+  text: string;
 }
 

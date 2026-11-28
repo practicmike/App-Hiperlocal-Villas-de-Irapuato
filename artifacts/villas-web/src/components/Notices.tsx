@@ -274,7 +274,7 @@ function ReportForm({ myZone, creatorFirst, onCancel }: { myZone: string | null;
           placeholder="Ej. se fue la luz desde las 3 pm"
           className="w-full rounded-xl border border-white/12 bg-panel px-3 py-2.5 text-base outline-none focus:border-primary"
         />
-        <p className="text-[11px] text-muted">No se publica tal cual: {creatorFirst} lo revisa. Tu nombre no se publica.</p>
+        <p className="text-[11px] text-muted">{creatorFirst} lo revisa antes de publicarlo. Tu nombre no aparece.</p>
       </div>
 
       {err && <p className="text-sm text-alert">{err.data?.message ?? err.message}</p>}

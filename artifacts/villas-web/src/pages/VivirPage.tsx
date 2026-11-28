@@ -24,10 +24,12 @@ import {
   type MyHomeWish,
   type HomeOfferAnswerResult,
 } from "@workspace/api-client-react";
-import { ArrowLeft, Check, Clock, Home, Lock, MessageCircle, Mic, Pause, Play, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, Home, Lock, MessageCircle, Mic, Pause, Play, RotateCcw, Sparkles, X } from "lucide-react";
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlaceTile } from "@/components/PlaceTile";
+import { RefineButton } from "@/components/RefineButton";
+import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
 import { errorMessage } from "@/pages/AccessPages";
@@ -48,6 +50,7 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
   const [openOfferId, setOpenOfferId] = useState<string | null>(null);
   const [answer, setAnswer] = useState<(HomeOfferAnswerResult & { placeName: string }) | null>(null);
   const [placeId, setPlaceId] = useState<string | null>(null);
+  const [creatorOpen, setCreatorOpen] = useState(false);
 
   const { data: universe } = useGetUniverse();
   const constellations = useMemo(() => byId(placeConstellations(universe?.constellations ?? [])), [universe]);
@@ -55,11 +58,26 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
     () => (universe?.places ?? []).filter((p) => constellations.get(p.constellation)?.isProperty),
     [universe, constellations],
   );
+  /** Lo que tendría cerca quien se muda: cuántos lugares hay por categoría (datos reales de la guía). */
+  const nearby = useMemo(() => {
+    const n = new Map<string, number>();
+    let welcome = 0;
+    for (const p of universe?.places ?? []) {
+      if (constellations.get(p.constellation)?.isProperty || p.outsideVillas) continue;
+      if (p.welcome) welcome += 1;
+      n.set(p.constellation, (n.get(p.constellation) ?? 0) + 1);
+    }
+    const groups = [...n.entries()]
+      .map(([id, count]) => ({ id, count, name: constellations.get(id)?.name ?? id, color: (constellations.get(id) ?? FALLBACK).color }))
+      .sort((a, b) => b.count - a.count);
+    return { groups, welcome };
+  }, [universe, constellations]);
 
   const openOffer = wish?.offers.find((o) => o.id === openOfferId) ?? null;
-  const layers = (composing ? 1 : 0) + (openOffer ? 1 : 0) + (answer ? 1 : 0) + (placeId ? 1 : 0);
+  const layers = (composing ? 1 : 0) + (openOffer ? 1 : 0) + (answer ? 1 : 0) + (placeId ? 1 : 0) + (creatorOpen ? 1 : 0);
   useBackLayers(layers, () => {
-    if (placeId) setPlaceId(null);
+    if (creatorOpen) setCreatorOpen(false);
+    else if (placeId) setPlaceId(null);
     else if (answer) setAnswer(null);
     else if (openOffer) setOpenOfferId(null);
     else setComposing(false);
@@ -120,29 +138,48 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
         title={title}
         isResident={isResident}
         homes={homes}
+        nearby={nearby}
         colorOf={(c) => (constellations.get(c) ?? FALLBACK).color}
         creator={creator}
         onStart={() => setComposing(true)}
         onOpenHome={setPlaceId}
+        onOpenCreator={() => setCreatorOpen(true)}
       />
     );
   }
 
   return (
-    <div ref={scroller} className="relative h-full overflow-y-auto">
+    <div className="relative h-full overflow-hidden">
       <div className="sky" aria-hidden />
-      <div className="pt-safe pb-safe relative z-10 mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-8">
-        <header className="flex items-center gap-3 pt-3">
+      {/* Solo esto se desplaza; las hojas (casa, Mike) quedan fijas encima. */}
+      <div ref={scroller} className={`relative z-10 h-full overflow-x-hidden ${placeId || creatorOpen ? "overflow-y-hidden" : "overflow-y-auto"}`}>
+      <div className="pt-safe pb-safe mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-8">
+        {/* Mike siempre a la vista: quien busca casa casi siempre tiene una duda antes de escribir. */}
+        <header className="sticky top-0 z-20 -mx-5 flex items-center gap-3 bg-space/85 px-5 pb-2 pt-3 backdrop-blur">
           <Link href="/" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 bg-panel/90" aria-label="Regresar al inicio">
             <ArrowLeft size={20} />
           </Link>
           <p className="min-w-0 flex-1 truncate text-base font-black">
             OrbiTú <span className="font-normal text-muted">Villas</span>
           </p>
-          <span className="text-[11px] font-black tracking-[0.16em] text-casas">VIVIR AQUÍ</span>
+          <button
+            onClick={() => setCreatorOpen(true)}
+            className="flex min-h-11 items-center gap-2 rounded-full border border-primary/50 bg-panel/90 py-1 pl-1 pr-3 text-sm font-bold"
+            aria-label={`¿Dudas? Escríbele a ${creator.name}`}
+          >
+            <span className="pointer-events-none scale-[0.75]">
+              <CreatorAvatar creator={creator} onClick={() => {}} />
+            </span>
+            <span className="-ml-2">¿Dudas?</span>
+          </button>
         </header>
         {body}
       </div>
+      </div>
+      {placeId && (
+        // Fondo oscuro: el dedo solo mueve la ficha, no la lista de atrás. Tocarlo cierra.
+        <div className="absolute inset-0 z-30 bg-black/55" onClick={() => setPlaceId(null)} aria-hidden />
+      )}
       {placeId && (
         <PlaceSheet
           key={placeId}
@@ -157,6 +194,7 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
           onClose={() => setPlaceId(null)}
         />
       )}
+      {creatorOpen && <CreatorSheet creator={creator} onClose={() => setCreatorOpen(false)} />}
     </div>
   );
 }
@@ -167,74 +205,126 @@ function Intro({
   title,
   isResident,
   homes,
+  nearby,
   colorOf,
   creator,
   onStart,
   onOpenHome,
+  onOpenCreator,
 }: {
   title: string;
   isResident: boolean;
-  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null }>;
+  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null }>;
+  nearby: { groups: Array<{ id: string; name: string; count: number; color: string }>; welcome: number };
   colorOf: (constellation: string) => string;
   creator: Creator;
   onStart: () => void;
   onOpenHome: (id: string) => void;
+  onOpenCreator: () => void;
 }) {
   const creatorFirst = creator.name.split(" ")[0] ?? creator.name;
+  const [op, setOp] = useState<"todas" | "renta" | "venta">("todas");
+  const shown = homes.filter((h) => op === "todas" || h.operation === op);
+  const counts = { renta: homes.filter((h) => h.operation === "renta").length, venta: homes.filter((h) => h.operation === "venta").length };
+  const nearbyTotal = nearby.groups.reduce((a, b) => a + b.count, 0);
+
   return (
     <main className="flex flex-1 flex-col">
       <h1 className="mt-8 text-[32px] font-black leading-[1.1]">{title}</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-muted">
         {isResident
-          ? "Cuéntanos cómo te imaginas tu siguiente casa en Villas. Quien tenga una así te la ofrece, y tú decides con quién hablar."
-          : "Cuéntanos cómo te imaginas tu vida aquí. Quien tenga una casa así te la ofrece, y tú decides con quién hablar."}
+          ? "Cuéntanos cómo te imaginas tu siguiente casa. Te llegan las que van contigo y tú decides con quién hablar."
+          : "Cuéntanos cómo te imaginas tu vida aquí. Te llegan casas que van contigo y tú decides con quién hablar."}
       </p>
 
-      <button
-        onClick={onStart}
-        className="mt-6 flex flex-col gap-4 rounded-3xl border border-casas/70 bg-panel/90 p-5 text-left shadow-xl"
-      >
+      <button onClick={onStart} className="mt-6 flex flex-col gap-4 rounded-3xl border border-casas/70 bg-panel/90 p-5 text-left shadow-xl">
         <span className="text-base leading-relaxed text-muted">“{EXAMPLE}”</span>
         <span className="flex items-center justify-between">
-          <span className="text-sm font-bold text-casas">Escribe o dicta lo que buscas</span>
+          <span className="text-sm font-bold text-casas">Escríbelo o díctalo</span>
           <span className="grid h-12 w-12 place-items-center rounded-full bg-casas text-space">
             <Mic size={22} aria-hidden />
           </span>
         </span>
       </button>
-
       <p className="mt-4 flex items-center gap-2 text-sm text-confianza">
-        <Lock size={15} aria-hidden /> Tu nombre y teléfono no se muestran
+        <Lock size={15} aria-hidden /> Nadie ve tu nombre ni tu teléfono
       </p>
 
       {homes.length > 0 && (
-        <section className="mt-8" aria-label="Casas disponibles hoy">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[15px] font-black">Casas disponibles hoy</h2>
-            <span className="text-xs text-muted">{homes.length}</span>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            {homes.slice(0, 6).map((h) => (
-              <button key={h.id} onClick={() => onOpenHome(h.id)} className="flex flex-col gap-2 rounded-2xl bg-panel/80 p-3 text-left">
-                <PlaceTile size={56} color={colorOf(h.constellation)} category={h.category} name={h.name} coverUrl={h.coverUrl} />
-                <span className="text-[11px] font-black tracking-wider" style={{ color: CASAS }}>
-                  {h.operation === "renta" ? "EN RENTA" : h.operation === "venta" ? "EN VENTA" : h.category.toUpperCase()}
-                </span>
-                <span className="line-clamp-2 text-sm font-bold leading-snug">{h.name}</span>
+        <section className="mt-8" aria-label="Casas en Villas">
+          <h2 className="text-lg font-black">Casas en Villas</h2>
+          <div className="mt-3 flex gap-2" role="group" aria-label="Filtrar casas">
+            {(
+              [
+                ["todas", "Todas"],
+                ["renta", "En renta"],
+                ["venta", "En venta"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => setOp(id)}
+                aria-pressed={op === id}
+                className={`min-h-10 rounded-full px-3.5 text-[13px] font-bold ${op === id ? "bg-casas text-space" : "border border-white/15 text-muted"}`}
+              >
+                {label}
               </button>
             ))}
           </div>
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {shown.map((h) => (
+              <li key={h.id}>
+                <button onClick={() => onOpenHome(h.id)} className="flex w-full items-start gap-3 rounded-2xl bg-panel/85 p-3 text-left">
+                  <PlaceTile size={64} color={colorOf(h.constellation)} category={h.category} name={h.name} coverUrl={h.coverUrl} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-black tracking-wider" style={{ color: CASAS }}>
+                      {h.operation === "renta" ? "EN RENTA" : h.operation === "venta" ? "EN VENTA" : h.category.toUpperCase()}
+                    </span>
+                    <span className="line-clamp-1 block text-[15px] font-bold">{h.name}</span>
+                    {h.teaser && <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink/80">{h.teaser}</span>}
+                    <span className="mt-0.5 block text-[13px] text-muted">{[h.priceLabel, h.zone].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button onClick={onStart} className="mt-3 min-h-11 w-full rounded-2xl border border-casas/50 text-sm font-bold text-casas">
+            ¿No ves la tuya? Cuéntanos cómo la quieres
+          </button>
         </section>
       )}
 
+      {!isResident && nearbyTotal > 0 && (
+        <section className="mt-8" aria-label="Lo que tendrías cerca">
+          <h2 className="text-lg font-black">Lo que tendrías cerca</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            {nearbyTotal} negocios y oficios de confianza
+            {nearby.welcome > 0 ? `. ${nearby.welcome} te reciben con regalo cuando ya vives aquí.` : "."}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {nearby.groups.map((c) => (
+              <span key={c.id} className="flex min-h-10 items-center gap-2 rounded-full bg-panel/85 px-3.5 text-sm">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} aria-hidden />
+                {c.name} <b>{c.count}</b>
+              </span>
+            ))}
+          </div>
+          <Link href="/" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary">
+            Ver todo <ChevronRight size={16} aria-hidden />
+          </Link>
+        </section>
+      )}
+
+
       {creator.whatsapp && (
         <a
-          href={waLink(creator.whatsapp, `Hola ${creatorFirst}, tengo una casa en Villas para rentar o vender. ¿La subes a OrbiTú?`)}
+          href={waLink(creator.whatsapp, `Hola ${creatorFirst}, tengo una casa en Villas para rentar o vender.`)}
           target="_blank"
           rel="noreferrer"
           className="mt-auto pt-8 text-center text-sm text-muted"
         >
-          ¿Tienes una casa para rentar o vender en Villas? <span className="font-bold text-casas">Escríbele a {creatorFirst}</span>
+          ¿Rentas o vendes casa en Villas? <span className="font-bold text-casas">Escríbele a {creatorFirst}</span>
         </a>
       )}
     </main>
@@ -282,9 +372,9 @@ function Compose({
 
   return (
     <main className="flex flex-1 flex-col">
-      <h1 className="mt-6 text-2xl font-black">{isResident ? "Tu siguiente casa en Villas" : "Tu vida en Villas"}</h1>
+      <h1 className="mt-6 text-2xl font-black">Cuéntanos cómo la quieres</h1>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
-        Escríbelo o díctalo como se lo contarías a un amigo. Entre más detalle, mejor match.
+        Como se lo contarías a un amigo.
       </p>
 
       <div className="mt-5 rounded-3xl border border-casas/70 bg-panel/90 p-4 focus-within:border-casas">
@@ -316,10 +406,13 @@ function Compose({
         </div>
       </div>
       {voiceError && <p className="mt-2 text-sm text-alert">{voiceError}</p>}
+      <div className="mt-3">
+        <RefineButton text={text} kind="busqueda" aiEnabled={creator.aiEnabled} onChange={setText} />
+      </div>
 
       <div className="mt-4">
         <div className="flex justify-between text-xs">
-          <span className="text-muted">Qué tan bien te conocemos</span>
+          <span className="text-muted">Entre más nos cuentes, mejor</span>
           <span className="font-bold text-confianza">{detailLabel(detail)}</span>
         </div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-panel">
@@ -328,7 +421,7 @@ function Compose({
       </div>
 
       <div className="mt-5">
-        <p className="text-xs text-muted">Ideas para darle más detalle</p>
+        <p className="text-xs text-muted">Puedes contar</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {DETAIL_HINTS.map((h) => (
             <button
@@ -346,10 +439,7 @@ function Compose({
       {needsContact && (
         <div className="mt-6 rounded-3xl bg-panel/70 p-4">
           <p className="flex items-center gap-2 text-sm font-bold">
-            <Lock size={15} className="text-confianza" aria-hidden /> Solo para Mike
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Con esto {creator.name.split(" ")[0]} te presenta cuando aceptes una casa. Nadie más los ve.
+            <Lock size={15} className="text-confianza" aria-hidden /> Solo los ve {creator.name.split(" ")[0]}
           </p>
           <div className="mt-3 grid gap-2">
             <label className="text-xs text-muted">
@@ -385,7 +475,7 @@ function Compose({
           onClick={() => save.mutate({ data: { text: text.trim(), name: needsContact ? name.trim() : null, phone: needsContact ? phone : null } })}
           className="min-h-13 rounded-2xl bg-casas px-4 py-3.5 text-base font-black text-space disabled:opacity-40"
         >
-          {save.isPending ? "Leyendo lo que buscas…" : isEdit ? "Guardar cambios" : "Publicar lo que busco"}
+          {save.isPending ? "Publicando…" : isEdit ? "Guardar" : "Publicar"}
         </button>
         <button onClick={onCancel} className="min-h-11 text-sm text-muted">
           Cancelar
@@ -398,7 +488,7 @@ function Compose({
 // ------------------------------------------------------------------ mi búsqueda
 
 const STATUS: Record<MyHomeWish["status"], { label: string; color: string }> = {
-  active: { label: "VISIBLE, SIN TU NOMBRE", color: "text-confianza" },
+  active: { label: "PUBLICADA", color: "text-confianza" },
   paused: { label: "EN PAUSA", color: "text-muted" },
   expired: { label: "VENCIÓ", color: "text-alert" },
   hidden: { label: "MIKE LA ESTÁ REVISANDO", color: "text-ai" },
@@ -429,8 +519,8 @@ function MyWish({
   const editable = wish.status !== "hidden";
 
   const facts = [
-    wish.bedrooms ? `${wish.bedrooms}+ recámaras` : null,
-    wish.budgetMax ? `Hasta ${money(wish.budgetMax)}` : null,
+    wish.bedrooms ? `${wish.bedrooms} recámaras o más` : null,
+    wish.budgetMax ? `Hasta ${money(wish.budgetMax)}${wish.operation === "renta" ? " al mes" : ""}` : null,
     wish.moveWhen,
   ].filter((x): x is string => !!x);
 
@@ -446,11 +536,11 @@ function MyWish({
         <p className="mt-3 text-[15px] leading-relaxed">“{showPublic ? wish.publicText : wish.text}”</p>
         {wish.publicText !== wish.text && (
           <button onClick={() => setShowPublic((v) => !v)} className="mt-1 min-h-9 text-xs font-bold text-confianza">
-            {showPublic ? "Ver lo que escribí" : "Así la ven quienes ofrecen casa"}
+            {showPublic ? "Ver la mía" : "Así la ven los demás"}
           </button>
         )}
 
-        <p className="mt-3 text-xs text-muted">Lo que entendimos{editable ? " · toca para corregir" : ""}</p>
+        <p className="mt-3 text-xs text-muted">Entendimos esto{editable ? " (toca para corregir)" : ""}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {(["renta", "venta"] as const).map((op) => (
             <button
@@ -519,21 +609,16 @@ function MyWish({
           </div>
         )}
         {wish.status === "hidden" && (
-          <p className="mt-3 text-sm leading-relaxed text-muted">Mike la está revisando antes de mostrarla. Te escribe pronto.</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">Mike la está revisando.</p>
         )}
         {update.isError && <p className="mt-2 text-sm text-alert">{errorMessage(update.error, "No pude guardar. Revisa tu conexión.")}</p>}
       </section>
 
-      <div className="mt-6 flex items-baseline justify-between">
-        <h2 className="text-base font-black">Te ofrecieron</h2>
-        <span className="text-xs text-muted">
-          {wish.liveOffers} de {wish.maxLiveOffers} lugares
-        </span>
-      </div>
+      <h2 className="mt-6 text-base font-black">Te ofrecieron</h2>
 
       {wish.offers.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-panel/60 p-4 text-sm leading-relaxed text-muted">
-          Todavía nada. Cuando alguien te ofrezca una casa la verás aquí, con qué tanto te queda y por qué.
+          Aún nada. Aquí vas a ver cada casa que te ofrezcan.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
@@ -545,17 +630,13 @@ function MyWish({
         </ul>
       )}
 
-      <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted">
-        <Sparkles size={14} className="mt-0.5 shrink-0 text-ai" aria-hidden />
-        Te avisamos aquí cuando llegue otra oferta. Sin notificaciones.
-      </p>
     </main>
   );
 }
 
 const OFFER_BADGE: Record<MyHomeOffer["status"], { label: string; cls: string } | null> = {
   sent: null,
-  accepted: { label: "Match", cls: "text-confianza" },
+  accepted: { label: "Te interesa", cls: "text-confianza" },
   declined: null,
   expired: { label: "Venció", cls: "text-muted" },
 };
@@ -575,7 +656,7 @@ function OfferRow({ offer, onOpen }: { offer: MyHomeOffer; onOpen: () => void })
           {[offer.priceLabel, offer.sentBy === "creador" ? "Te la ofrece Mike" : offer.contactName].filter(Boolean).join(" · ")}
         </span>
         <span className={`block text-xs font-bold ${score >= 75 ? "text-confianza" : "text-casas"}`}>
-          Match {score}%{badge ? <span className={badge.cls}> · {badge.label}</span> : null}
+          {score}% contigo{badge ? <span className={badge.cls}> · {badge.label}</span> : null}
         </span>
       </span>
       {offer.isNew && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-casas" aria-label="Nueva" />}
@@ -617,25 +698,33 @@ function OfferDetail({
       </button>
       {offer.imageUrl && <img src={imgSrc(offer.imageUrl)} alt="" className="mt-2 h-52 w-full rounded-3xl object-cover" />}
       <p className="mt-2 text-[11px] font-black tracking-[0.14em] text-casas">
-        TE LA OFRECEN{offer.operation === "renta" ? " · EN RENTA" : offer.operation === "venta" ? " · EN VENTA" : ""}
+        {offer.operation === "renta" ? "SE RENTA" : offer.operation === "venta" ? "SE VENDE" : "TE LA OFRECEN"}
       </p>
       <h1 className="mt-1 text-2xl font-black leading-tight">{offer.placeName}</h1>
       <p className="mt-1 text-[15px] text-muted">{[offer.priceLabel, offer.zone].filter(Boolean).join(" · ")}</p>
 
       <section className="mt-4 rounded-2xl bg-panel/90 p-4">
-        <div className="flex justify-between text-sm">
-          <span className="text-muted">Por qué te la ofrecen</span>
-          <span className="font-black text-confianza">{offer.match.score}%</span>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-[15px] font-bold">Por qué te queda</span>
+          <span className="shrink-0 text-sm font-black text-confianza">{offer.match.score}%</span>
         </div>
-        <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px]">
+        {offer.match.common.length > 0 && (
+          <p className="mt-2 text-sm leading-relaxed text-ink/90">
+            Los dos mencionan: <b className="text-casas">{offer.match.common.join(", ")}</b>.
+          </p>
+        )}
+        <ul className="mt-3 space-y-1.5 text-sm">
           {offer.match.ok.map((x) => (
-            <li key={x} className="flex items-start gap-1 text-confianza">
-              <Check size={14} className="mt-0.5 shrink-0" aria-hidden /> {x}
+            <li key={x} className="flex items-start gap-2 text-confianza">
+              <Check size={15} className="mt-0.5 shrink-0" aria-hidden /> <span className="text-ink/90">{x}</span>
             </li>
           ))}
           {offer.match.partial.map((x) => (
-            <li key={x} className="flex items-start gap-1 text-casas">
-              <span aria-hidden>~</span> {x}
+            <li key={x} className="flex items-start gap-2">
+              <span className="w-[15px] shrink-0 text-center font-black text-casas" aria-hidden>
+                ?
+              </span>
+              <span className="text-muted">{x}</span>
             </li>
           ))}
         </ul>
@@ -651,15 +740,15 @@ function OfferDetail({
       )}
 
       <button onClick={onSeeHome} className="mt-4 min-h-11 self-start text-sm font-bold text-primary">
-        Ver la casa completa
+        Ver la casa
       </button>
 
       {offer.status === "sent" ? (
         <>
           <p className="mt-2 text-xs leading-relaxed text-muted">
             {offer.sentBy === "creador"
-              ? "Si te interesa, Mike te escribe para quedar en una visita."
-              : "Quien te la ofrece todavía no sabe quién eres. Si aceptas, compartimos tu nombre y tu WhatsApp."}
+              ? "Si te interesa, Mike te escribe para que la vayas a ver."
+              : "Si te interesa, le pasamos tu nombre y tu WhatsApp."}
           </p>
           {respond.isError && <p className="mt-2 text-sm text-alert">{errorMessage(respond.error, "No pude responder. Revisa tu conexión.")}</p>}
           <div className="mt-auto flex flex-col gap-2 pt-6">
@@ -668,7 +757,7 @@ function OfferDetail({
               onClick={() => respond.mutate({ id: offer.id, data: { accept: true } })}
               className="min-h-13 rounded-2xl bg-confianza px-4 py-3.5 text-base font-black text-space disabled:opacity-50"
             >
-              Me interesa, compartir mi contacto
+              Me interesa
             </button>
             <button
               disabled={respond.isPending}
@@ -691,12 +780,12 @@ function OfferDetail({
               <MessageCircle size={18} aria-hidden /> Escribir por WhatsApp
             </a>
           ) : (
-            <p>Hicieron match. Mike te va a presentar con quien ofrece la casa.</p>
+            <p>Te interesa. Mike te va a presentar.</p>
           )}
         </div>
       ) : (
         <p className="mt-6 flex items-center gap-2 text-sm text-muted">
-          <Clock size={15} aria-hidden /> Esta oferta venció sin respuesta.
+          <Clock size={15} aria-hidden /> Esta oferta ya venció.
         </p>
       )}
     </main>
@@ -723,7 +812,7 @@ function MatchDone({ answer, creator, onBack }: { answer: HomeOfferAnswerResult 
       <h1 className="mt-2 text-2xl font-black leading-tight">{answer.placeName}</h1>
       {direct ? (
         <>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted">Ya eres casi vecino. Pueden hablar directo.</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">Ya pueden hablar.</p>
           <a
             href={waLink(answer.whatsapp!, `Hola, vi ${answer.placeName} en OrbiTú Villas y me interesa.`)}
             target="_blank"
@@ -736,19 +825,12 @@ function MatchDone({ answer, creator, onBack }: { answer: HomeOfferAnswerResult 
       ) : (
         <>
           <p className="mt-3 text-[15px] leading-relaxed text-muted">
-            {creatorFirst} te va a presentar con quien ofrece la casa. Te escribe a tu WhatsApp para quedar en una visita.
+            {creatorFirst} te escribe por WhatsApp para que la vayas a ver.
           </p>
-          <div className="mt-6 flex w-full items-center gap-3 rounded-2xl bg-panel/90 p-3 text-left">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary font-black text-space">{creatorFirst.charAt(0)}</span>
-            <span className="text-sm leading-snug">
-              {creatorFirst} · creador de OrbiTú
-              <span className="block text-xs text-muted">Ya tiene tu búsqueda y la oferta</span>
-            </span>
-          </div>
         </>
       )}
       <button onClick={onBack} className="mt-auto min-h-12 pt-6 text-sm text-muted">
-        Volver a lo que busco
+        Volver
       </button>
     </main>
   );

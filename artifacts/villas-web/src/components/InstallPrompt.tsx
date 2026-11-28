@@ -17,7 +17,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 const deferred = () => (window as unknown as { __villasInstall?: BeforeInstallPromptEvent }).__villasInstall;
 
-export function InstallPrompt({ reason = "Tu credencial a un toque, como cualquier app." }: { reason?: string }) {
+export function InstallPrompt({ reason = "Tu credencial a un toque." }: { reason?: string }) {
   const [canPrompt, setCanPrompt] = useState(() => !!deferred());
   const [hidden, setHidden] = useState(() => {
     if (isStandalone()) return true;
@@ -55,7 +55,7 @@ export function InstallPrompt({ reason = "Tu credencial a un toque, como cualqui
     <div className="sheet-enter pointer-events-auto mx-auto mb-3 flex w-full max-w-lg items-start gap-3 rounded-2xl border border-primary/40 bg-panel/95 p-3 shadow-2xl backdrop-blur">
       <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="h-11 w-11 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-black">Instala Villas en tu {/(ipad|tablet)/i.test(navigator.userAgent) ? "tablet" : "celular"}</p>
+        <p className="font-black">Instala OrbiTú en tu {/(ipad|tablet)/i.test(navigator.userAgent) ? "tablet" : "celular"}</p>
         {ios ? (
           <p className="text-xs text-ink/80">
             En Safari toca <Share size={13} className="inline -mt-0.5" aria-label="Compartir" /> y luego <b>"Agregar a inicio"</b>. {reason}

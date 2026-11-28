@@ -58,6 +58,15 @@ import {
  */
 const router: IRouter = Router();
 
+/** Primera frase (o las primeras ~140 letras) de una descripción. */
+function teaserOf(text: string): string | null {
+  const t = text.trim().replace(/\s+/g, " ");
+  if (!t) return null;
+  const first = t.match(/^.{20,160}?[.!?](\s|$)/)?.[0]?.trim();
+  if (first) return first;
+  return t.length <= 140 ? t : `${t.slice(0, 137).replace(/\s\S*$/, "")}…`;
+}
+
 router.get("/universe", async (_req, res) => {
   const [constellations, places, counts] = await Promise.all([
     db
@@ -88,6 +97,8 @@ router.get("/universe", async (_req, res) => {
         outsideVillas: placesTable.outsideVillas,
         zone: placesTable.zone,
         operation: placesTable.operation,
+        priceLabel: placesTable.priceLabel,
+        description: placesTable.description,
         createdAt: placesTable.createdAt,
       })
       .from(placesTable)
@@ -109,8 +120,10 @@ router.get("/universe", async (_req, res) => {
   const propertyIds = new Set(constellations.filter((c) => c.isProperty).map((c) => c.id));
   res.json({
     constellations,
-    places: places.map(({ welcomeOffer, createdAt, ...p }) => ({
+    places: places.map(({ welcomeOffer, createdAt, description, ...p }) => ({
       ...p,
+      // Casas: lo primero que cuenta su descripción, para que la lista tenga algo de vida.
+      teaser: propertyIds.has(p.constellation) ? teaserOf(description) : null,
       ...(propertyIds.has(p.constellation) ? { lat: null, lng: null } : {}),
       createdAt: createdAt.toISOString(),
       endorsementCount: counts.get(p.id) ?? 0,
@@ -148,7 +161,7 @@ router.post("/places/:id/lead", rateLimit("lead", 20, 60 * 60_000), async (req, 
   }
   const name = body.name?.trim() || null;
   if (body.source === "casa" && (!name || name.length < 2)) {
-    res.status(400).json({ message: "Escribe tu nombre para que el vendedor sepa quién eres." });
+    res.status(400).json({ message: "Escribe tu nombre." });
     return;
   }
   const digits = body.phone ? normalizePhone(body.phone) : "";
