@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { store } from "@/lib/storage";
 
 /**
@@ -27,7 +27,32 @@ export function useNeon() {
   return { on, flick, toggle };
 }
 
+/** Cada tanto (entre 6 y 18 s) el letrero «pierde energía» un instante, como uno de verdad. */
+function useSputter(on: boolean) {
+  const [sputter, setSputter] = useState(false);
+  useEffect(() => {
+    if (!on || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let t: ReturnType<typeof setTimeout>;
+    const next = () => {
+      t = setTimeout(() => {
+        setSputter(true);
+        t = setTimeout(() => {
+          setSputter(false);
+          next();
+        }, 1100);
+      }, 6000 + Math.random() * 12000);
+    };
+    next();
+    return () => {
+      clearTimeout(t);
+      setSputter(false);
+    };
+  }, [on]);
+  return sputter;
+}
+
 export function NeonWordmark({ on, flick, onToggle }: { on: boolean; flick: number; onToggle: () => void }) {
+  const sputter = useSputter(on);
   return (
     <p className="min-w-0 flex-1 whitespace-nowrap text-[22px] font-black leading-none">
       <button
@@ -36,7 +61,7 @@ export function NeonWordmark({ on, flick, onToggle }: { on: boolean; flick: numb
         aria-label="OrbiTú"
         className="-m-2 p-2 [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-[#39ff14]/50"
       >
-        <span key={flick} className={on ? "neon-on" : "neon-off"}>
+        <span key={flick} className={on ? `neon-on${sputter ? " neon-sputter" : ""}` : "neon-off"}>
           OrbiTú
         </span>
       </button>{" "}
@@ -60,7 +85,17 @@ export function NeonStars({ on }: { on: boolean }) {
         <span
           key={i}
           className={`neon-star ${on ? "neon-star-on" : ""}`}
-          style={{ left: `${x}%`, top: `${y}%`, width: size + 1, height: size + 1, animationDelay: on ? `${delay}s, ${delay + 1.2}s` : undefined }}
+          style={
+            {
+              left: `${x}%`,
+              top: `${y}%`,
+              width: size + 1,
+              height: size + 1,
+              animationDelay: on ? `${delay}s, ${delay + 0.7 + (i % 5) * 0.6}s` : undefined,
+              // Ritmos distintos (2.4 a 6 s) para que nunca titilen todas juntas.
+              "--tw": `${2.4 + ((i * 7) % 13) * 0.3}s`,
+            } as React.CSSProperties
+          }
         />
       ))}
     </div>
