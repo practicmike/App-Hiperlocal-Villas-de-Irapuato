@@ -56,6 +56,7 @@ export * from './endorseRequest';
 export * from './errorResponse';
 export * from './frequentSearches';
 export * from './healthStatus';
+export * from './homeDescriptionInput';
 export * from './homeMatch';
 export * from './homeOfferAnswer';
 export * from './homeOfferAnswerResult';

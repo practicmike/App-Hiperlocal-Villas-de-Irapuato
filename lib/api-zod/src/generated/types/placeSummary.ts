@@ -52,6 +52,11 @@ export interface PlaceSummary {
      * @nullable
      */
   priceLabel: string | null;
+  /**
+     * Solo casas. Las primeras palabras de su descripción, para la lista
+     * @nullable
+     */
+  teaser: string | null;
   /** Alta en Villas (para "Nuevos en Villas" en Novedades) */
   createdAt: Date;
 }

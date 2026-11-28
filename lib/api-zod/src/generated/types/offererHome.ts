@@ -15,4 +15,5 @@ export interface OffererHome {
   priceLabel: string | null;
   /** @nullable */
   bedrooms: number | null;
+  description: string;
 }

@@ -20,7 +20,10 @@ import {
   AdminUpdateHomeWishParams,
   AdminUpdateHomeWishBody,
   AdminOfferHomeBody,
+  MerchantDescribeHomeParams,
+  MerchantDescribeHomeBody,
 } from "@workspace/api-zod";
+import { refreshEmbedding } from "../lib/places";
 import { hashToken, newToken, normalizePhone, requireAdmin } from "../lib/auth";
 import { requireMerchant, firstName } from "../lib/merchant";
 import { rateLimit } from "../lib/rate-limit";
@@ -163,6 +166,11 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
   res.status(201).json(await myWishDto(wish));
 });
 
+router.post("/homes/wish/forget", (_req, res) => {
+  res.clearCookie(VIVIR_COOKIE, { path: "/" });
+  res.status(204).end();
+});
+
 router.patch("/homes/wish", async (req, res) => {
   const body = UpdateMyHomeWishBody.parse(req.body);
   const wish = await myWish(req);
@@ -260,7 +268,7 @@ router.get("/merchant/homes", requireMerchant, async (req, res) => {
     .map((w) => {
       const offers = allOffers.filter((o) => o.offer.wishId === w.id).map((o) => o.offer);
       const matches = homes
-        .map((h) => matchHome(w, h))
+        .map((h) => matchHome(w, h, "anunciante"))
         .filter((m): m is NonNullable<typeof m> => m !== null)
         .sort((a, b) => b.score - a.score)
         .map(matchDto);
@@ -303,7 +311,7 @@ router.get("/merchant/homes", requireMerchant, async (req, res) => {
     : [];
 
   res.json({
-    homes: homes.map((h) => ({ placeId: h.id, name: h.name, operation: h.operation, priceLabel: h.priceLabel, bedrooms: h.bedrooms })),
+    homes: homes.map((h) => ({ placeId: h.id, name: h.name, operation: h.operation, priceLabel: h.priceLabel, bedrooms: h.bedrooms, description: h.description })),
     counts: {
       renta: wishes.filter((w) => w.operation === "renta").length,
       venta: wishes.filter((w) => w.operation === "venta").length,
@@ -327,6 +335,28 @@ router.get("/merchant/homes", requireMerchant, async (req, res) => {
       };
     }),
   });
+});
+
+router.put("/merchant/homes/:id", requireMerchant, rateLimit("home-describe", 30, 60 * 60_000), async (req, res) => {
+  const { id } = MerchantDescribeHomeParams.parse(req.params);
+  const { description } = MerchantDescribeHomeBody.parse(req.body);
+  const home = (await homesOfOfferer(req.merchantPlace!)).find((h) => h.id === id);
+  if (!home) {
+    res.status(403).json({ message: "Esa casa no es tuya en OrbiTú." });
+    return;
+  }
+  if (await isBlockedSearch(description)) {
+    res.status(400).json({ message: "Cuéntalo sin groserías, por favor." });
+    return;
+  }
+  const [updated] = await db
+    .update(placesTable)
+    .set({ description: description.trim(), embedding: null, updatedAt: new Date() })
+    .where(eq(placesTable.id, id))
+    .returning();
+  // Con la descripción nueva cambia el match: se recalcula su significado en segundo plano.
+  if (updated) refreshEmbedding(updated);
+  res.status(204).end();
 });
 
 router.post("/merchant/homes/offers", requireMerchant, rateLimit("home-offer", 30, 60 * 60_000), async (req, res) => {
@@ -387,14 +417,14 @@ router.get("/admin/homes", requireAdmin, async (_req, res) => {
             createdAt: offer.createdAt.toISOString(),
           })),
         matches: homes
-          .map((h) => matchHome(w, h))
+          .map((h) => matchHome(w, h, "creador"))
           .filter((m): m is NonNullable<typeof m> => m !== null)
           .sort((a, b) => b.score - a.score)
           .slice(0, 5)
           .map(matchDto),
       };
     }),
-    homes: homes.map((h) => ({ placeId: h.id, name: h.name, operation: h.operation, priceLabel: h.priceLabel, bedrooms: h.bedrooms })),
+    homes: homes.map((h) => ({ placeId: h.id, name: h.name, operation: h.operation, priceLabel: h.priceLabel, bedrooms: h.bedrooms, description: h.description })),
   });
 });
 

@@ -49,6 +49,7 @@ import type {
   ErrorResponse,
   FrequentSearches,
   HealthStatus,
+  HomeDescriptionInput,
   HomeOfferAnswer,
   HomeOfferAnswerResult,
   HomeOfferInput,
@@ -7493,6 +7494,80 @@ export const useUpdateMyHomeWish = <TError = ErrorType<unknown>,
       return useMutation(getUpdateMyHomeWishMutationOptions(options));
     }
 
+export const getForgetMyHomeWishUrl = () => {
+
+
+
+
+  return `/api/homes/wish/forget`
+}
+
+/**
+ * @summary Este teléfono deja de estar ligado a su búsqueda de visitante (la búsqueda sigue en el panel)
+ */
+export const forgetMyHomeWish = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getForgetMyHomeWishUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getForgetMyHomeWishMutationKey = () => ['forgetMyHomeWish'] as const;
+
+export const getForgetMyHomeWishMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgetMyHomeWish>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof forgetMyHomeWish>>, TError,void, TContext> => {
+
+const mutationKey = getForgetMyHomeWishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof forgetMyHomeWish>>, void> = () => {
+
+
+          return  forgetMyHomeWish(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ForgetMyHomeWishMutationResult = NonNullable<Awaited<ReturnType<typeof forgetMyHomeWish>>>
+
+    export type ForgetMyHomeWishMutationError = ErrorType<unknown>
+
+
+    /**
+ * @summary Este teléfono deja de estar ligado a su búsqueda de visitante (la búsqueda sigue en el panel)
+ */
+export const useForgetMyHomeWish = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgetMyHomeWish>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof forgetMyHomeWish>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getForgetMyHomeWishMutationOptions(options));
+    }
+
 export const getRespondHomeOfferUrl = (id: string,) => {
 
 
@@ -7745,6 +7820,95 @@ export const useMerchantOfferHome = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getMerchantOfferHomeMutationOptions(options));
+    }
+
+export const getMerchantDescribeHomeUrl = (id: string,) => {
+
+
+
+
+  return `/api/merchant/homes/${id}`
+}
+
+/**
+ * @summary Quien ofrece la casa la describe con sus palabras (es lo que hace el match)
+ */
+export const merchantDescribeHome = async (id: string,
+    homeDescriptionInput: HomeDescriptionInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getMerchantDescribeHomeUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(homeDescriptionInput)
+  }
+);}
+
+
+
+
+
+export const getMerchantDescribeHomeMutationKey = () => ['merchantDescribeHome'] as const;
+
+export const getMerchantDescribeHomeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantDescribeHome>>, TError,MerchantDescribeHomeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantDescribeHome>>, TError,MerchantDescribeHomeMutationVariables, TContext> => {
+
+const mutationKey = getMerchantDescribeHomeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantDescribeHome>>, MerchantDescribeHomeMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  merchantDescribeHome(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantDescribeHomeMutationResult = NonNullable<Awaited<ReturnType<typeof merchantDescribeHome>>>
+    export type MerchantDescribeHomeMutationBody = BodyType<HomeDescriptionInput>
+    export type MerchantDescribeHomeMutationError = ErrorType<unknown>
+    export type MerchantDescribeHomeMutationVariables = {id: string;data: BodyType<HomeDescriptionInput>}
+
+    /**
+ * @summary Quien ofrece la casa la describe con sus palabras (es lo que hace el match)
+ */
+export const useMerchantDescribeHome = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantDescribeHome>>, TError,MerchantDescribeHomeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantDescribeHome>>,
+        TError,
+        MerchantDescribeHomeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantDescribeHomeMutationOptions(options));
     }
 
 export const getAdminListHomesUrl = () => {

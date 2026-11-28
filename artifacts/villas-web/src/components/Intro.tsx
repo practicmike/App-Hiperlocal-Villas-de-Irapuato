@@ -9,12 +9,13 @@ import { useRef, useState, type ReactNode } from "react";
 import { Search, Star, MessageCircle, Megaphone, Home } from "lucide-react";
 import type { Creator } from "@workspace/api-client-react";
 import { store } from "@/lib/storage";
+import { PREVIEW_INTRO_KEY, previewOn } from "@/lib/preview";
 
-const KEY = "villas_intro";
+const KEY = previewOn() ? PREVIEW_INTRO_KEY : "villas_intro";
 const OLD_KEY = "villas_intro_v1";
 const VERSION = 3;
 /** Versión de la bienvenida que ya vio este teléfono (0 = nunca). */
-const seenVersion = () => Number(store.get(KEY) ?? (store.get(OLD_KEY) === "1" ? 1 : 0)) || 0;
+const seenVersion = () => Number(store.get(KEY) ?? (!previewOn() && store.get(OLD_KEY) === "1" ? 1 : 0)) || 0;
 export const introSeen = () => seenVersion() >= VERSION;
 
 export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boolean; onDone: () => void }) {

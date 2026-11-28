@@ -1435,6 +1435,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MyHomeWish"
+  /homes/wish/forget:
+    post:
+      operationId: forgetMyHomeWish
+      tags: [homes]
+      summary: Este teléfono deja de estar ligado a su búsqueda de visitante (la búsqueda sigue en el panel)
+      responses:
+        "204":
+          description: Listo
   /homes/offers/{id}/response:
     post:
       operationId: respondHomeOffer
@@ -1481,6 +1489,22 @@ paths:
       responses:
         "201":
           description: Enviada
+  /merchant/homes/{id}:
+    put:
+      operationId: merchantDescribeHome
+      tags: [merchant]
+      summary: Quien ofrece la casa la describe con sus palabras (es lo que hace el match)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeDescriptionInput"
+      responses:
+        "204":
+          description: Guardada
   /admin/homes:
     get:
       operationId: adminListHomes
@@ -2071,11 +2095,14 @@ components:
         priceLabel:
           type: [string, "null"]
           description: Solo casas y departamentos ("$14,500 / mes")
+        teaser:
+          type: [string, "null"]
+          description: Solo casas. Las primeras palabras de su descripción, para la lista
         createdAt:
           type: string
           format: date-time
           description: Alta en Villas (para "Nuevos en Villas" en Novedades)
-      required: [id, constellation, name, category, verified, sponsored, endorsementCount, welcome, kind, delivers, hours, coverUrl, hasNews, neighbors, lat, lng, outsideVillas, zone, operation, priceLabel, createdAt]
+      required: [id, constellation, name, category, verified, sponsored, endorsementCount, welcome, kind, delivers, hours, coverUrl, hasNews, neighbors, lat, lng, outsideVillas, zone, operation, priceLabel, teaser, createdAt]
     FrequentSearches:
       type: object
       properties:
@@ -3072,7 +3099,12 @@ components:
           type: array
           items:
             type: string
-      required: [placeId, score, ok, partial]
+        common:
+          type: array
+          description: Palabras que aparecen en las dos descripciones
+          items:
+            type: string
+      required: [placeId, score, ok, partial, common]
     MyHomeOffer:
       type: object
       properties:
@@ -3242,7 +3274,9 @@ components:
           type: [string, "null"]
         bedrooms:
           type: [integer, "null"]
-      required: [placeId, name, operation, priceLabel, bedrooms]
+        description:
+          type: string
+      required: [placeId, name, operation, priceLabel, bedrooms, description]
     DemandWish:
       allOf:
         - $ref: "#/components/schemas/HomeWishFacts"
@@ -3410,3 +3444,11 @@ components:
         status:
           type: string
           enum: [active, hidden, closed]
+    HomeDescriptionInput:
+      type: object
+      properties:
+        description:
+          type: string
+          minLength: 20
+          maxLength: 2000
+      required: [description]

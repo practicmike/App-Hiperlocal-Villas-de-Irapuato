@@ -9,12 +9,14 @@ import {
   useMerchantGetHomes,
   getMerchantGetHomesQueryKey,
   useMerchantOfferHome,
+  useMerchantDescribeHome,
   type DemandWish,
   type OffererHome,
   type OffererOffer,
   type Creator,
 } from "@workspace/api-client-react";
-import { Check, Home, MessageCircle } from "lucide-react";
+import { Check, Home, MessageCircle, Pencil } from "lucide-react";
+import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { money, waLink } from "@/lib/vivir";
@@ -23,7 +25,7 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
   const { data, isLoading, isError, error } = useMerchantGetHomes({
     query: { queryKey: getMerchantGetHomesQueryKey(), refetchOnWindowFocus: true, staleTime: 15_000 },
   });
-  const [tab, setTab] = useState<"busquedas" | "ofertas">("busquedas");
+  const [tab, setTab] = useState<"busquedas" | "casas" | "ofertas">("busquedas");
   const [openId, setOpenId] = useState<string | null>(null);
 
   if (isLoading) return <p className="text-center text-muted">Cargando…</p>;
@@ -61,18 +63,19 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
         </p>
       </section>
 
-      <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl bg-space-2/80 p-1">
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-space-2/80 p-1">
         {(
           [
-            ["busquedas", `Búsquedas (${data.wishes.length})`],
-            ["ofertas", `Mis ofertas${accepted ? ` · ${accepted} match` : ""}`],
+            ["busquedas", `Buscan (${data.wishes.length})`],
+            ["casas", "Tus casas"],
+            ["ofertas", accepted ? `Ofertas · ${accepted} ✓` : "Tus ofertas"],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
-            className={`min-h-11 rounded-xl text-sm font-bold ${tab === id ? "bg-panel text-casas" : "text-muted"}`}
+            className={`min-h-11 rounded-xl px-1 text-[13px] font-bold ${tab === id ? "bg-panel text-casas" : "text-muted"}`}
           >
             {label}
           </button>
@@ -82,7 +85,7 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
       {tab === "busquedas" ? (
         data.wishes.length === 0 ? (
           <p className="rounded-2xl bg-panel/70 p-4 text-sm leading-relaxed text-muted">
-            Por ahora nadie busca algo que tus casas tengan. Cuando aparezca alguien, lo verás aquí.
+            Por ahora nadie busca algo como tus casas. Cuando aparezca alguien, lo verás aquí. Mientras, cuenta bien cómo es tu casa en «Tus casas»: eso es lo que hace el match.
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -93,6 +96,8 @@ export function HomesOfferer({ placeName, creator }: { placeName: string; creato
             ))}
           </ul>
         )
+      ) : tab === "casas" ? (
+        <YourHomes homes={data.homes} aiEnabled={creator?.aiEnabled ?? false} />
       ) : (
         <MyOffers offers={data.offers} />
       )}
@@ -114,16 +119,15 @@ function ago(iso: string) {
   return d === 1 ? "ayer" : `hace ${d} días`;
 }
 
+/** Lo que busca, dicho en una frase: «Quiere rentar, de 3 recámaras o más, hasta $15,000 al mes, para enero». */
 function summary(w: DemandWish) {
-  return [
-    w.operation === "renta" ? "Renta" : w.operation === "venta" ? "Compra" : null,
-    w.bedrooms ? `${w.bedrooms}+ rec.` : null,
-    w.budgetMax ? `hasta ${money(w.budgetMax)}` : null,
-    w.moveWhen,
-    ...w.tags.slice(0, 3).map((t) => t.toLowerCase()),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const parts = [
+    w.operation === "renta" ? "Quiere rentar" : w.operation === "venta" ? "Quiere comprar" : "Busca casa",
+    w.bedrooms ? `de ${w.bedrooms} recámaras o más` : null,
+    w.budgetMax ? `hasta ${money(w.budgetMax)}${w.operation === "renta" ? " al mes" : ""}` : null,
+    w.moveWhen ? (w.moveWhen === "Ya" ? "para ya" : `para ${w.moveWhen.replace(/^En /, "").toLowerCase()}`) : null,
+  ].filter(Boolean);
+  return `${parts.join(", ")}.`;
 }
 
 function WishCard({ wish, homes, open, onToggle }: { wish: DemandWish; homes: OffererHome[]; open: boolean; onToggle: () => void }) {
@@ -133,10 +137,15 @@ function WishCard({ wish, homes, open, onToggle }: { wish: DemandWish; homes: Of
   return (
     <div className={`rounded-2xl bg-panel p-4 ${open ? "border border-casas/60" : ""}`}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[15px] font-bold leading-snug">{summary(wish)}</p>
-        <span className="shrink-0 text-xs text-muted">{ago(wish.createdAt)}</span>
+        <p className={`text-[15px] leading-relaxed ${open ? "" : "line-clamp-4"}`}>“{wish.publicText}”</p>
+        <span className="shrink-0 pt-0.5 text-xs text-muted">{ago(wish.createdAt)}</span>
       </div>
-      <p className={`mt-2 text-sm leading-relaxed text-ink/85 ${open ? "" : "line-clamp-3"}`}>“{wish.publicText}”</p>
+      <p className="mt-2 text-[13px] text-muted">{summary(wish)}</p>
+      {best && best.common.length > 0 && (
+        <p className="mt-1.5 text-[13px] text-ink/85">
+          Habla de lo mismo que tu casa: <b className="text-casas">{best.common.join(", ")}</b>
+        </p>
+      )}
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-xs">
           <span className={wish.isResident ? "text-me" : "text-ai"}>{wish.isResident ? "Vecino de Villas" : "De fuera · pasa por Mike"}</span>
@@ -189,8 +198,17 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
                 <span className="text-sm font-bold">{nameOf(m.placeId)}</span>
                 <span className={`text-sm font-black ${m.score >= 75 ? "text-confianza" : m.score >= 50 ? "text-casas" : "text-alert"}`}>{m.score}%</span>
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-muted">
-                {[...m.ok.map((x) => `✓ ${x}`), ...m.partial.map((x) => `~ ${x}`)].join(" · ")}
+              <span className="mt-1 block space-y-0.5 text-xs leading-snug">
+                {m.ok.map((x) => (
+                  <span key={x} className="block text-confianza">
+                    ✓ <span className="text-ink/85">{x}</span>
+                  </span>
+                ))}
+                {m.partial.map((x) => (
+                  <span key={x} className="block text-muted">
+                    ? {x}
+                  </span>
+                ))}
               </span>
             </span>
           </label>
@@ -203,11 +221,11 @@ function OfferForm({ wish, homes, available, onClose }: { wish: DemandWish; home
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
           maxLength={300}
-          placeholder="Lo que le gustaría saber: el patio es amplio, aceptamos mascotas…"
+          placeholder="Cuéntale algo que le guste saber: el patio es grande, aceptamos mascotas, la primaria está a 5 minutos…"
           className="mt-1.5 w-full resize-none rounded-xl border border-white/15 bg-space-2 p-3 text-sm font-normal tracking-normal text-ink outline-none focus:border-casas"
         />
       </label>
-      <p className="mt-2 text-xs leading-relaxed text-confianza">Esa persona decide si te comparte su contacto. Una oferta por casa en cada búsqueda.</p>
+      <p className="mt-2 text-xs leading-relaxed text-confianza">Esa persona decide si te comparte su contacto. Cada casa se puede ofrecer una vez a cada búsqueda.</p>
       {send.isError && <p className="mt-2 text-sm text-alert">{errorMessage(send.error, "No pude enviarla.")}</p>}
       <div className="mt-3 flex gap-2">
         <button onClick={onClose} className="min-h-11 flex-1 rounded-xl border border-white/15 text-sm text-muted">
@@ -268,5 +286,95 @@ function MyOffers({ offers }: { offers: OffererOffer[] }) {
       })}
       <li className="pt-1 text-center text-xs text-muted">No mostramos por qué alguien dijo que no. Así nadie se siente presionado.</li>
     </ul>
+  );
+}
+
+/**
+ * Quien ofrece describe su casa con sus palabras. Es la mitad del match:
+ * cuando su descripción y la de quien busca hablan de lo mismo, se encuentran.
+ */
+function YourHomes({ homes, aiEnabled }: { homes: OffererHome[]; aiEnabled: boolean }) {
+  const [editing, setEditing] = useState<string | null>(null);
+  return (
+    <ul className="flex flex-col gap-3">
+      {homes.map((h) => (
+        <li key={h.placeId} className="rounded-2xl bg-panel p-4">
+          <p className="flex items-center gap-1.5 text-[15px] font-bold">
+            <Home size={15} className="shrink-0 text-casas" aria-hidden /> {h.name}
+          </p>
+          <p className="text-xs text-muted">{[h.operation === "renta" ? "Se renta" : h.operation === "venta" ? "Se vende" : null, h.priceLabel].filter(Boolean).join(" · ")}</p>
+          {editing === h.placeId ? (
+            <DescribeForm home={h} aiEnabled={aiEnabled} onDone={() => setEditing(null)} />
+          ) : (
+            <>
+              <p className="mt-2 text-sm leading-relaxed text-ink/85">{h.description || "Todavía no la describes."}</p>
+              <button onClick={() => setEditing(h.placeId)} className="mt-2 flex min-h-10 items-center gap-1.5 text-sm font-bold text-casas">
+                <Pencil size={14} aria-hidden /> {h.description ? "Contarla mejor" : "Describirla"}
+              </button>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DescribeForm({ home, aiEnabled, onDone }: { home: OffererHome; aiEnabled: boolean; onDone: () => void }) {
+  const qc = useQueryClient();
+  const [text, setText] = useState(home.description);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const hasVoice = voiceAvailable(aiEnabled);
+  const save = useMerchantDescribeHome({
+    mutation: {
+      onSuccess: () => {
+        void qc.invalidateQueries({ queryKey: getMerchantGetHomesQueryKey() });
+        onDone();
+      },
+    },
+  });
+  return (
+    <div className="mt-3">
+      <p className="text-sm leading-relaxed text-muted">
+        Cuéntala como se la contarías a un amigo: cómo entra la luz, qué se oye en las mañanas, para quién es ideal, qué hay cerca, qué
+        la hace distinta. Entre más le cuentes, mejor encuentra a su gente.
+      </p>
+      <label className="sr-only" htmlFor={`desc-${home.placeId}`}>
+        Cómo es vivir en {home.name}
+      </label>
+      <textarea
+        id={`desc-${home.placeId}`}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={8}
+        maxLength={2000}
+        className="mt-2 w-full resize-y rounded-xl border border-white/15 bg-space-2 p-3 text-[15px] leading-relaxed outline-none focus:border-casas"
+      />
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="text-xs text-muted">{text.trim().length < 150 ? "Cuéntale un poco más" : `${text.length}/2000`}</span>
+        {hasVoice && (
+          <VoiceButton
+            serverAi={aiEnabled}
+            maxMs={60_000}
+            silenceMs={3_000}
+            onError={setVoiceError}
+            onText={(t) => setText((x) => (x.trim() ? `${x.trim()} ${t}` : t))}
+          />
+        )}
+      </div>
+      {voiceError && <p className="mt-1 text-sm text-alert">{voiceError}</p>}
+      {save.isError && <p className="mt-1 text-sm text-alert">{errorMessage(save.error, "No pude guardarla.")}</p>}
+      <div className="mt-3 flex gap-2">
+        <button onClick={onDone} className="min-h-11 flex-1 rounded-xl border border-white/15 text-sm text-muted">
+          Cancelar
+        </button>
+        <button
+          disabled={text.trim().length < 20 || save.isPending}
+          onClick={() => save.mutate({ id: home.placeId, data: { description: text.trim() } })}
+          className="min-h-11 flex-[2] rounded-xl bg-casas text-sm font-black text-space disabled:opacity-40"
+        >
+          {save.isPending ? "Guardando…" : "Guardar"}
+        </button>
+      </div>
+    </div>
   );
 }

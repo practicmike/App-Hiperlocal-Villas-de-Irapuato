@@ -17,6 +17,12 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
 let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
+let _extraHeaders: (() => Record<string, string>) | null = null;
+
+/** Encabezados que se agregan a cada petición (p. ej. «ver como visitante»). */
+export function setExtraHeaders(getter: (() => Record<string, string>) | null): void {
+  _extraHeaders = getter;
+}
 
 /**
  * Set a base URL that is prepended to every relative request URL
@@ -356,6 +362,10 @@ export async function customFetch<T = unknown>(
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
     }
+  }
+
+  if (_extraHeaders) {
+    for (const [k, v] of Object.entries(_extraHeaders())) if (!headers.has(k)) headers.set(k, v);
   }
 
   const requestInfo = { method, url: resolveUrl(input) };

@@ -454,6 +454,11 @@ export interface PlaceSummary {
      * @nullable
      */
   priceLabel: string | null;
+  /**
+     * Solo casas. Las primeras palabras de su descripción, para la lista
+     * @nullable
+     */
+  teaser: string | null;
   /** Alta en Villas (para "Nuevos en Villas" en Novedades) */
   createdAt: string;
 }
@@ -1269,6 +1274,8 @@ export interface HomeMatch {
   score: number;
   ok: string[];
   partial: string[];
+  /** Palabras que aparecen en las dos descripciones */
+  common: string[];
 }
 
 export type MyHomeOfferSentBy = typeof MyHomeOfferSentBy[keyof typeof MyHomeOfferSentBy];
@@ -1405,6 +1412,7 @@ export interface OffererHome {
   priceLabel: string | null;
   /** @nullable */
   bedrooms: number | null;
+  description: string;
 }
 
 export type DemandWish = HomeWishFacts & {
@@ -1504,5 +1512,13 @@ export interface AdminHomeWishUpdate {
      */
   publicText?: string;
   status?: AdminHomeWishUpdateStatus;
+}
+
+export interface HomeDescriptionInput {
+  /**
+     * @minLength 20
+     * @maxLength 2000
+     */
+  description: string;
 }
 

@@ -151,7 +151,7 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
     <div className="relative h-full overflow-hidden">
       <div className="sky" aria-hidden />
       {/* Solo esto se desplaza; las hojas (casa, Mike) quedan fijas encima. */}
-      <div ref={scroller} className="relative z-10 h-full overflow-y-auto">
+      <div ref={scroller} className={`relative z-10 h-full overflow-x-hidden ${placeId || creatorOpen ? "overflow-y-hidden" : "overflow-y-auto"}`}>
       <div className="pt-safe pb-safe mx-auto flex min-h-full w-full max-w-lg flex-col px-5 pb-8">
         {/* Mike siempre a la vista: quien busca casa casi siempre tiene una duda antes de escribir. */}
         <header className="sticky top-0 z-20 -mx-5 flex items-center gap-3 bg-space/85 px-5 pb-2 pt-3 backdrop-blur">
@@ -175,6 +175,10 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
         {body}
       </div>
       </div>
+      {placeId && (
+        // Fondo oscuro: el dedo solo mueve la ficha, no la lista de atrás. Tocarlo cierra.
+        <div className="absolute inset-0 z-30 bg-black/55" onClick={() => setPlaceId(null)} aria-hidden />
+      )}
       {placeId && (
         <PlaceSheet
           key={placeId}
@@ -209,7 +213,7 @@ function Intro({
 }: {
   title: string;
   isResident: boolean;
-  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null }>;
+  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null }>;
   nearby: { groups: Array<{ id: string; name: string; count: number; color: string }>; welcome: number };
   colorOf: (constellation: string) => string;
   creator: Creator;
@@ -270,14 +274,15 @@ function Intro({
           <ul className="mt-3 flex flex-col gap-2.5">
             {shown.map((h) => (
               <li key={h.id}>
-                <button onClick={() => onOpenHome(h.id)} className="flex w-full items-center gap-3 rounded-2xl bg-panel/85 p-3 text-left">
+                <button onClick={() => onOpenHome(h.id)} className="flex w-full items-start gap-3 rounded-2xl bg-panel/85 p-3 text-left">
                   <PlaceTile size={64} color={colorOf(h.constellation)} category={h.category} name={h.name} coverUrl={h.coverUrl} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-black tracking-wider" style={{ color: CASAS }}>
                       {h.operation === "renta" ? "EN RENTA" : h.operation === "venta" ? "EN VENTA" : h.category.toUpperCase()}
                     </span>
                     <span className="line-clamp-1 block text-[15px] font-bold">{h.name}</span>
-                    <span className="block text-[13px] text-muted">{[h.priceLabel, h.zone].filter(Boolean).join(" · ")}</span>
+                    {h.teaser && <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink/80">{h.teaser}</span>}
+                    <span className="mt-0.5 block text-[13px] text-muted">{[h.priceLabel, h.zone].filter(Boolean).join(" · ")}</span>
                   </span>
                   <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
                 </button>
@@ -537,9 +542,9 @@ function MyWish({
   const editable = wish.status !== "hidden";
 
   const facts = [
-    wish.bedrooms ? `${wish.bedrooms}+ recámaras` : null,
-    wish.budgetMax ? `Hasta ${money(wish.budgetMax)}` : null,
-    wish.moveWhen,
+    wish.bedrooms ? `${wish.bedrooms} recámaras o más` : null,
+    wish.budgetMax ? `Hasta ${money(wish.budgetMax)}${wish.operation === "renta" ? " al mes" : ""}` : null,
+    wish.moveWhen ? `Te mudas: ${wish.moveWhen.toLowerCase()}` : null,
   ].filter((x): x is string => !!x);
 
   return (
@@ -731,19 +736,27 @@ function OfferDetail({
       <p className="mt-1 text-[15px] text-muted">{[offer.priceLabel, offer.zone].filter(Boolean).join(" · ")}</p>
 
       <section className="mt-4 rounded-2xl bg-panel/90 p-4">
-        <div className="flex justify-between text-sm">
-          <span className="text-muted">Por qué te la ofrecen</span>
-          <span className="font-black text-confianza">{offer.match.score}%</span>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-[15px] font-bold">Por qué te la ofrecen</span>
+          <span className="shrink-0 text-sm font-black text-confianza">{offer.match.score}% match</span>
         </div>
-        <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px]">
+        {offer.match.common.length > 0 && (
+          <p className="mt-2 text-sm leading-relaxed text-ink/90">
+            Ustedes dos hablan de lo mismo: <b className="text-casas">{offer.match.common.join(", ")}</b>.
+          </p>
+        )}
+        <ul className="mt-3 space-y-1.5 text-sm">
           {offer.match.ok.map((x) => (
-            <li key={x} className="flex items-start gap-1 text-confianza">
-              <Check size={14} className="mt-0.5 shrink-0" aria-hidden /> {x}
+            <li key={x} className="flex items-start gap-2 text-confianza">
+              <Check size={15} className="mt-0.5 shrink-0" aria-hidden /> <span className="text-ink/90">{x}</span>
             </li>
           ))}
           {offer.match.partial.map((x) => (
-            <li key={x} className="flex items-start gap-1 text-casas">
-              <span aria-hidden>~</span> {x}
+            <li key={x} className="flex items-start gap-2">
+              <span className="w-[15px] shrink-0 text-center font-black text-casas" aria-hidden>
+                ?
+              </span>
+              <span className="text-muted">{x}</span>
             </li>
           ))}
         </ul>

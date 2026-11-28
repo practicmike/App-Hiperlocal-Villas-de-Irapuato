@@ -16,8 +16,24 @@ import { NeedsSetup, SetupPage } from "@/pages/SetupPage";
 import { MerchantHomePage, MerchantKeyPage, MemberPassPage } from "@/pages/MerchantPages";
 import { SharedPlacePage } from "@/pages/SharedPlacePage";
 import { VivirPage } from "@/pages/VivirPage";
+import { PreviewBar } from "@/components/PreviewBar";
+import { previewOn } from "@/lib/preview";
 
 export default function App() {
+  if (previewOn()) {
+    return (
+      <div className="flex h-full flex-col">
+        <PreviewBar />
+        <div className="relative min-h-0 flex-1">
+          <Routes />
+        </div>
+      </div>
+    );
+  }
+  return <Routes />;
+}
+
+function Routes() {
   return (
     <Switch>
       {/* Siempre accesibles, aunque el sitio no esté configurado. */}

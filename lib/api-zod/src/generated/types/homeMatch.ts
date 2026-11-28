@@ -12,4 +12,6 @@ export interface HomeMatch {
   score: number;
   ok: string[];
   partial: string[];
+  /** Palabras que aparecen en las dos descripciones */
+  common: string[];
 }

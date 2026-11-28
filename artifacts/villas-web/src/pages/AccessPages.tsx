@@ -20,7 +20,7 @@ export const errorMessage = (err: unknown, fallback: string) => {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-h-full overflow-y-auto">
+    <div className="relative min-h-full overflow-x-hidden overflow-y-auto">
       <div className="sky" aria-hidden />
       <main className="relative mx-auto flex min-h-full max-w-md flex-col justify-center px-6 py-12">{children}</main>
     </div>

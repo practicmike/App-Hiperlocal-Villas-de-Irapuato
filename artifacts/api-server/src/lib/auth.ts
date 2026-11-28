@@ -69,7 +69,15 @@ export async function endSession(req: Request, res: Response) {
 }
 
 /** Carga al vecino de la cookie en cada petición (si existe y no ha expirado). */
+export const PREVIEW_HEADER = "x-orbitu-vista";
+
 export async function loadSession(req: Request, _res: Response, next: NextFunction) {
+  // «Ver como visitante» (panel del creador): la petición se atiende como si no hubiera sesión.
+  // Solo quita permisos, nunca los da, así que no necesita más verificación.
+  if (req.get(PREVIEW_HEADER) === "visitante") {
+    next();
+    return;
+  }
   const token = req.cookies?.[SESSION_COOKIE];
   if (typeof token === "string" && token.length > 20) {
     try {

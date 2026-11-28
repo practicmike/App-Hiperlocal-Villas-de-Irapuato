@@ -16,31 +16,40 @@ export interface WishFacts {
   tags: string[];
 }
 
-/** Gustos frecuentes: cómo se dicen al buscar y cómo se reconocen en la ficha de una casa. */
+/**
+ * Gustos frecuentes: cómo se dicen al buscar, cómo se reconocen en la descripción
+ * de una casa y cómo se cuentan en palabras de persona (no en etiquetas de portal).
+ */
 interface TagDef {
   label: string;
   wish: RegExp;
   home: RegExp;
   /** También se cumple con un dato duro de la ficha. */
   homeFact?: (h: HomeFacts) => boolean;
+  /** «Tiene patio», «Aceptan mascotas». */
+  has: string;
+  /** Lo que falta saber, sin el verbo: «si tiene patio». */
+  unknown: string;
 }
 const TAGS: TagDef[] = [
-  { label: "Patio", wish: /\b(patio|jardin)/, home: /\b(patio|jardin)/ },
-  { label: "Mascotas", wish: /\b(perr[oa]s?|perrit|gat[oa]s?|mascota)/, home: /\b(mascota|perr|gato|pet friendly)/ },
+  { label: "Patio", wish: /\b(patio|jardin)/, home: /\b(patio|jardin)/, has: "Tiene patio o jardín", unknown: "si tiene patio" },
+  { label: "Mascotas", wish: /\b(perr[oa]s?|perrit|gat[oa]s?|mascota)/, home: /\b(mascota|perr|gato|pet friendly)/, has: "Aceptan mascotas", unknown: "si aceptan mascotas" },
   {
     label: "Cochera",
     wish: /\b(cochera|estacionamiento|garage|cajon|carro|auto|coche)/,
     home: /\b(cochera|estacionamiento|garage|cajon)/,
     homeFact: (h) => (h.parking ?? 0) > 0,
+    has: "Tiene dónde guardar el carro",
+    unknown: "si tiene cochera",
   },
-  { label: "Escuela cerca", wish: /\b(escuela|primaria|kinder|colegio|secundaria|prepa)/, home: /\b(escuela|primaria|kinder|colegio|secundaria)/ },
-  { label: "Parque cerca", wish: /\b(parque|area verde|areas verdes|correr)/, home: /\b(parque|area verde|areas verdes)/ },
-  { label: "Oficina en casa", wish: /\b(home office|oficina|trabajo desde casa|trabajar desde casa|estudio)/, home: /\b(estudio|oficina)/ },
-  { label: "Amueblada", wish: /\bamueblad/, home: /\bamueblad/ },
-  { label: "Una planta", wish: /\b(una planta|un piso|un solo piso|planta baja|sin escaleras|adulto mayor|adultos mayores|mis papas)/, home: /\b(una planta|un piso|un solo piso|planta baja)/ },
-  { label: "Privada con vigilancia", wish: /\b(vigilancia|seguridad|caseta|privada cerrada)/, home: /\b(vigilancia|seguridad|caseta|privada)/ },
-  { label: "Tranquila", wish: /\b(tranquil|sin ruido|no sea sobre avenida|no este sobre avenida)/, home: /\b(tranquil|privada)/ },
-  { label: "Alberca", wish: /\b(alberca|piscina)/, home: /\b(alberca|piscina)/ },
+  { label: "Escuela cerca", wish: /\b(escuela|primaria|kinder|colegio|secundaria|prepa)/, home: /\b(escuela|primaria|kinder|colegio|secundaria)/, has: "Hay escuela cerca", unknown: "si hay escuela cerca" },
+  { label: "Parque cerca", wish: /\b(parque|area verde|areas verdes|correr)/, home: /\b(parque|area verde|areas verdes)/, has: "Hay parque o área verde cerca", unknown: "si hay parque cerca" },
+  { label: "Oficina en casa", wish: /\b(home office|oficina|trabajo desde casa|trabajar desde casa|estudio)/, home: /\b(estudio|oficina)/, has: "Tiene espacio para trabajar", unknown: "si hay espacio para trabajar" },
+  { label: "Amueblada", wish: /\bamueblad/, home: /\bamueblad/, has: "Está amueblada", unknown: "si está amueblada" },
+  { label: "Una planta", wish: /\b(una planta|un piso|un solo piso|planta baja|sin escaleras|adulto mayor|adultos mayores|mis papas)/, home: /\b(una planta|un piso|un solo piso|planta baja)/, has: "Es de una planta, sin escaleras", unknown: "si es de una planta" },
+  { label: "Privada con vigilancia", wish: /\b(vigilancia|seguridad|caseta|privada cerrada)/, home: /\b(vigilancia|seguridad|caseta|privada)/, has: "Está en privada con vigilancia", unknown: "si tiene vigilancia" },
+  { label: "Tranquila", wish: /\b(tranquil|sin ruido|no sea sobre avenida|no este sobre avenida)/, home: /\b(tranquil|privada)/, has: "Es una calle tranquila", unknown: "si la calle es tranquila" },
+  { label: "Alberca", wish: /\b(alberca|piscina)/, home: /\b(alberca|piscina)/, has: "Tiene alberca", unknown: "si tiene alberca" },
 ];
 export const KNOWN_TAGS = TAGS.map((t) => t.label);
 
@@ -131,20 +140,37 @@ export interface HomeFacts {
 export interface MatchExplained {
   /** 0 a 1. */
   score: number;
-  /** Lo que sí cumple: «3 recámaras», «En tu presupuesto», «Patio». */
+  /** Lo que sí cumple, en frases: «Cabe en tu presupuesto», «Aceptan mascotas». */
   ok: string[];
-  /** Lo que queda a medias o la ficha no dice: «2 recámaras, no 3», «No dice: alberca». */
+  /** Lo que queda a medias o falta saber: «Tiene 2 recámaras y buscas 3». */
   partial: string[];
+  /** Palabras que aparecen en las dos descripciones: «patio», «primaria». Es la magia del match. */
+  common: string[];
 }
+
+/** Para quién se escribe la explicación. */
+export type Audience = "prospecto" | "anunciante" | "creador";
 
 const money = (n: number) => `$${n.toLocaleString("es-MX")}`;
 
+const WORDS: Record<Audience, { buscas: string; tu: string; dice: (what: string) => string }> = {
+  prospecto: { buscas: "buscas", tu: "tu", dice: (w) => `No dice ${w}: pregúntalo` },
+  anunciante: { buscas: "busca", tu: "su", dice: (w) => `Tu descripción no dice ${w}` },
+  creador: { buscas: "busca", tu: "su", dice: (w) => `La descripción no dice ${w}` },
+};
+
 /**
  * ¿Qué tanto le queda esta casa a esta búsqueda? null si no aplica (busca rentar y la casa se vende).
- * Sin IA usa solo los datos; con IA mezcla 60% datos y 40% parecido de significado.
+ * Sin IA usa los datos y las palabras en común; con IA mezcla mitad datos y mitad parecido de significado.
  */
-export function wishMatch(wish: WishFacts, home: HomeFacts, similarity: number | null = null): MatchExplained | null {
+export function wishMatch(
+  wish: WishFacts & { text?: string },
+  home: HomeFacts,
+  similarity: number | null = null,
+  audience: Audience = "prospecto",
+): MatchExplained | null {
   if (wish.operation && home.operation && wish.operation !== home.operation) return null;
+  const w = WORDS[audience];
   const ok: string[] = [];
   const partial: string[] = [];
   let got = 0;
@@ -154,17 +180,17 @@ export function wishMatch(wish: WishFacts, home: HomeFacts, similarity: number |
     got += weight * value;
   };
 
-  if (wish.operation && home.operation) {
-    ok.push(wish.operation === "renta" ? "Renta" : "Venta");
-    add(1, 1);
-  }
+  if (wish.operation && home.operation) add(1, 1);
 
   if (wish.bedrooms && home.bedrooms != null) {
-    if (home.bedrooms >= wish.bedrooms) {
-      ok.push(`${home.bedrooms} recámaras`);
+    if (home.bedrooms === wish.bedrooms) {
+      ok.push(`Tiene las ${wish.bedrooms} recámaras que ${w.buscas}`);
+      add(1.5, 1);
+    } else if (home.bedrooms > wish.bedrooms) {
+      ok.push(`Tiene ${home.bedrooms} recámaras, más de las ${wish.bedrooms} que ${w.buscas}`);
       add(1.5, 1);
     } else {
-      partial.push(`${home.bedrooms} recámara${home.bedrooms === 1 ? "" : "s"}, no ${wish.bedrooms}`);
+      partial.push(`Tiene ${home.bedrooms} recámara${home.bedrooms === 1 ? "" : "s"} y ${w.buscas} ${wish.bedrooms}`);
       add(1.5, home.bedrooms === wish.bedrooms - 1 ? 0.4 : 0);
     }
   }
@@ -172,13 +198,13 @@ export function wishMatch(wish: WishFacts, home: HomeFacts, similarity: number |
   const price = parsePrice(home.priceLabel);
   if (wish.budgetMax && price) {
     if (price <= wish.budgetMax) {
-      ok.push("Dentro del presupuesto");
+      ok.push(`Cabe en ${w.tu} presupuesto`);
       add(1.5, 1);
     } else if (price <= wish.budgetMax * 1.1) {
-      partial.push(`Un poco arriba del presupuesto: ${money(price)}`);
+      partial.push(`Se pasa un poco de ${w.tu} presupuesto: ${money(price)}`);
       add(1.5, 0.5);
     } else {
-      partial.push(`Arriba del presupuesto: ${money(price)}`);
+      partial.push(`Está arriba de ${w.tu} presupuesto: ${money(price)}`);
       add(1.5, 0);
     }
   }
@@ -187,22 +213,61 @@ export function wishMatch(wish: WishFacts, home: HomeFacts, similarity: number |
   for (const tag of wish.tags) {
     const def = TAGS.find((t) => t.label === tag);
     const hit = def ? def.home.test(text) || (def.homeFact?.(home) ?? false) : looseHit(tag, text);
-    if (hit) ok.push(tag);
-    else partial.push(`No dice: ${tag.toLowerCase()}`);
+    if (hit) ok.push(def ? def.has : `Tiene ${tag.toLowerCase()}`);
+    else partial.push(w.dice(def ? def.unknown : `nada de ${tag.toLowerCase()}`));
     add(1, hit ? 1 : 0);
   }
 
+  // Lo que los dos contaron con sus palabras: entre más coincide, mejor match.
+  const common = wish.text ? commonWords(wish.text, home.text) : [];
+  if (wish.text && meaningful(wish.text).length >= 3) add(2, Math.min(1, common.length / 4));
+
   const facts = total > 0 ? got / total : 0.5;
-  const score = similarity == null ? facts : 0.6 * facts + 0.4 * calibrateSimilarity(similarity);
-  return { score: Math.round(score * 100) / 100, ok, partial };
+  const score = similarity == null ? facts : 0.5 * facts + 0.5 * calibrateSimilarity(similarity);
+  return { score: Math.round(score * 100) / 100, ok, partial, common };
+}
+
+/** Palabras que no dicen nada de la casa ni de la vida de nadie. */
+const STOP = new Set(
+  (
+    "casa casas depto departamento queremos quiero buscamos busco buscando villas irapuato renta rentar compra comprar " +
+    "recamara recamaras cuarto cuartos tiene tienen tenemos donde cerca somos estamos nuestra nuestro nuestros vivir " +
+    "gustaria mudarnos mudar mudamos meses enero febrero marzo abril junio julio agosto septiembre octubre noviembre " +
+    "diciembre para pero como esta este estos esas esos todo todos mucho mucha muchos porque desde hasta entre sobre " +
+    "cuando tambien solo tener hacer puede pueden algo nada bien mejor poco cada otro otra otros otras sera seria " +
+    "podemos pagar presupuesto precio pesos credito ideal lista listo sección seccion privada incluye"
+  ).split(" "),
+);
+
+function meaningful(text: string): string[] {
+  return normalize(text)
+    .split(" ")
+    .filter((x) => x.length >= 5 && !STOP.has(x) && !/^\d+$/.test(x));
+}
+
+/** Palabras con la misma raíz (5 letras) en las dos descripciones; se muestran como las escribió quien busca. */
+export function commonWords(wishText: string, homeText: string, max = 6): string[] {
+  const homeStems = new Set(meaningful(homeText).map((x) => x.slice(0, 5)));
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const original of wishText.toLowerCase().match(/[a-záéíóúüñ]+/g) ?? []) {
+    const word = normalize(original);
+    if (word.length < 5 || STOP.has(word)) continue;
+    const stem = word.slice(0, 5);
+    if (seen.has(stem) || !homeStems.has(stem)) continue;
+    seen.add(stem);
+    out.push(original);
+    if (out.length >= max) break;
+  }
+  return out;
 }
 
 /** Un gusto que no está en la lista: alguna palabra suya (raíz de 5 letras) aparece en la ficha. */
 function looseHit(tag: string, homeText: string): boolean {
   const words = normalize(tag)
     .split(" ")
-    .filter((w) => w.length >= 4 && !["cerca", "casa", "para", "con", "que"].includes(w));
-  return words.length > 0 && words.some((w) => homeText.includes(w.slice(0, 5)));
+    .filter((x) => x.length >= 4 && !["cerca", "casa", "para", "con", "que"].includes(x));
+  return words.length > 0 && words.some((x) => homeText.includes(x.slice(0, 5)));
 }
 
 /** 0 a 100: qué tan bien se describió. Guía al que escribe («entre más detalle, mejor match»). */
