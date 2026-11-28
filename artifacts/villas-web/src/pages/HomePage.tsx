@@ -323,16 +323,18 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
 
   // ---------------------------------------------------------- atajos
   const shortcuts = useMemo(() => {
-    const mine = frequent?.mine ?? [];
+    // Atajos del día a día: lo de casas vive en Casas en Villas.
+    const daily = (qs: string[]) => qs.filter((q) => !MOVING_QUERY.test(q));
+    const mine = daily(frequent?.mine ?? []);
     if (mine.length >= 3) return { title: "Tus búsquedas frecuentes", items: mine.slice(0, 4) };
-    const merged = [...new Set([...mine, ...(frequent?.barrio ?? [])])].slice(0, 4);
+    const merged = [...new Set([...mine, ...daily(frequent?.barrio ?? [])])].slice(0, 4);
     if (merged.length) return { title: mine.length ? "Tus búsquedas y las de Villas" : "Lo más buscado en Villas", items: merged };
     // Villas recién empezando: los giros con más lugares.
     const count = new Map<string, number>();
-    for (const p of places) count.set(p.category, (count.get(p.category) ?? 0) + 1);
+    for (const p of dailyPlaces) count.set(p.category, (count.get(p.category) ?? 0) + 1);
     const cats = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c]) => c);
     return { title: "Para empezar", items: cats };
-  }, [frequent, places]);
+  }, [frequent, dailyPlaces]);
 
   const firstName = creator.name.split(" ")[0] ?? creator.name;
   const meFirst = me ? (me.name.trim().split(/\s+/)[0] ?? me.name) : "Tú";
