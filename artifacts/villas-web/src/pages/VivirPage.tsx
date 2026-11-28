@@ -162,16 +162,6 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
           <p className="min-w-0 flex-1 truncate text-base font-black">
             OrbiTú <span className="font-normal text-muted">Villas</span>
           </p>
-          <button
-            onClick={() => setCreatorOpen(true)}
-            className="flex min-h-11 items-center gap-2 rounded-full border border-primary/50 bg-panel/90 py-1 pl-1 pr-3 text-sm font-bold"
-            aria-label={`¿Dudas? Escríbele a ${creator.name}`}
-          >
-            <span className="pointer-events-none scale-[0.75]">
-              <CreatorAvatar creator={creator} onClick={() => {}} />
-            </span>
-            <span className="-ml-2">¿Dudas?</span>
-          </button>
         </header>
         {body}
       </div>
@@ -290,7 +280,7 @@ function Intro({
             ))}
           </ul>
           <button onClick={onStart} className="mt-3 min-h-11 w-full rounded-2xl border border-casas/50 text-sm font-bold text-casas">
-            ¿No ves la tuya? Cuéntanos cómo la quieres
+            ¿Ninguna te convence? Cuéntanos qué buscas
           </button>
         </section>
       )}

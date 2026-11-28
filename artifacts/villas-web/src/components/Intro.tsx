@@ -41,7 +41,9 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
         </div>
       ),
       title: "Dime qué necesitas",
-      text: "Escríbelo o dilo («plomero que venga hoy»). Te enseño lo más cerca y le escribes directo por WhatsApp.",
+      text: guest
+        ? "Escríbelo o dilo («tacos», «café», «casa en renta»). Te enseño lo que hay en Villas y lo de vecinos que tienen negocio fuera."
+        : "Escríbelo o dilo («plomero que venga hoy»). Te enseño lo más cerca y le escribes directo por WhatsApp.",
       since: 1,
     },
     {
