@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { commonWords, parsePrice, readWish, scrubPersonal, wishMatch, type HomeFacts } from "./homes-core";
+import { factsLine, factsSentence, type PropertyData } from "./homes-core";
 
 test("precios como los escribe el creador", () => {
   assert.equal(parsePrice("$14,500 / mes"), 14500);
@@ -109,4 +110,37 @@ test("la magia: las dos descripciones hablan de lo mismo", () => {
   const con = wishMatch({ operation: null, bedrooms: null, budgetMax: null, moveWhen: null, tags: [], text: busco }, casa({ text: casaTexto }))!;
   assert.ok(con.score > sin.score, `${con.score} > ${sin.score}`);
   assert.ok(con.common.includes("huerto"));
+});
+
+
+const prop = (o: Partial<PropertyData>): PropertyData => ({
+  category: "Casa en renta", bedrooms: null, bathrooms: null, parking: null, garden: null, floors: null, landM2: null, builtM2: null, ...o,
+});
+
+test("la ficha de una casa en frases, no en etiquetas", () => {
+  assert.equal(
+    factsSentence(prop({ bedrooms: 4, bathrooms: 1.5, floors: 2, parking: 2, garden: true, builtM2: 154, landM2: 200 })),
+    "4 recámaras y 1 baño y medio, en dos plantas. Cochera para 2 carros y jardín. 154 m² construidos en 200 m² de terreno.",
+  );
+  assert.equal(factsSentence(prop({ bedrooms: 1, floors: 1 })), "1 recámara, de una planta.");
+  assert.equal(factsSentence(prop({ category: "Terreno en venta", landM2: 300, bedrooms: 2 })), "300 m² de terreno.");
+  assert.equal(factsSentence(prop({ category: "Local en renta", bedrooms: 2, bathrooms: 1, builtM2: 80 })), "1 baño. 80 m² construidos.");
+  assert.equal(factsSentence(prop({})), null);
+});
+
+test("la línea de la tarjeta: lo que decide si la abres", () => {
+  assert.equal(factsLine(prop({ bedrooms: 4, parking: 2, garden: true, bathrooms: 2 })), "4 recámaras, cochera para 2 carros y jardín");
+  assert.equal(factsLine(prop({ bedrooms: 3 })), "3 recámaras");
+  assert.equal(factsLine(prop({ category: "Local en renta", builtM2: 80, parking: 1 })), "80 m² y cochera para un carro");
+  assert.equal(factsLine(prop({ category: "Terreno en venta", landM2: 250 })), "250 m² de terreno");
+  assert.equal(factsLine(prop({})), null);
+});
+
+test("el jardín de la ficha cuenta como patio en el match", () => {
+  const m = wishMatch(
+    { operation: "renta", bedrooms: null, budgetMax: null, moveWhen: null, tags: ["Patio"], text: "quiero patio" },
+    { operation: "renta", bedrooms: null, parking: null, garden: true, priceLabel: null, text: "casa" },
+    null,
+  );
+  assert.ok(m?.ok.includes("Tiene patio o jardín"));
 });

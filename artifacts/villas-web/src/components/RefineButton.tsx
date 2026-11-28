@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Sparkles, Undo2 } from "lucide-react";
-import { useRefineText } from "@workspace/api-client-react";
+import { useRefineText, type RefineHomeContext } from "@workspace/api-client-react";
 import { errorMessage } from "@/pages/AccessPages";
 
 /**
@@ -12,11 +12,14 @@ export function RefineButton({
   kind,
   aiEnabled,
   onChange,
+  context,
 }: {
   text: string;
   kind: "busqueda" | "casa" | "lugar";
   aiEnabled: boolean;
   onChange: (text: string) => void;
+  /** Casas: lo capturado en el editor (tipo, operación, datos) para escribir con ese enfoque. */
+  context?: RefineHomeContext;
 }) {
   const [before, setBefore] = useState<string | null>(null);
   const refine = useRefineText({
@@ -35,7 +38,7 @@ export function RefineButton({
         <button
           type="button"
           disabled={tooShort || refine.isPending}
-          onClick={() => refine.mutate({ data: { text: text.trim(), kind } })}
+          onClick={() => refine.mutate({ data: { text: text.trim(), kind, ...(context && { context }) } })}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-ai/50 px-3 text-sm font-bold text-ai disabled:opacity-40"
         >
           <Sparkles size={15} aria-hidden /> {refine.isPending ? "Refinando…" : "Refinar con IA"}

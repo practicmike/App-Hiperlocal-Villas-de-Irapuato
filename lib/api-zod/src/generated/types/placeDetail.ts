@@ -14,6 +14,11 @@ import type { PlacePass } from './placePass';
 import type { WeekHours } from './weekHours';
 
 export interface PlaceDetail {
+  /**
+     * Solo casas. Recámaras, baños, cochera, jardín y m² en frases
+     * @nullable
+     */
+  homeFacts: string | null;
   /** Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven) */
   hasCatalog: boolean;
   id: string;
@@ -97,5 +102,16 @@ export interface PlaceDetail {
      * @nullable
      */
   parking: number | null;
+  /**
+     * Solo casas. true = tiene jardín o patio
+     * @nullable
+     */
+  garden: boolean | null;
+  /**
+     * @minimum 0
+     * @maximum 10
+     * @nullable
+     */
+  floors: number | null;
   photos: PhotoRef[];
 }

@@ -209,7 +209,7 @@ function Intro({
 }: {
   title: string;
   isResident: boolean;
-  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null }>;
+  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null; factsLine: string | null }>;
   nearby: { groups: Array<{ id: string; name: string; count: number; color: string }>; welcome: number };
   colorOf: (constellation: string) => string;
   creator: Creator;
@@ -276,6 +276,7 @@ function Intro({
                       {h.operation === "renta" ? "EN RENTA" : h.operation === "venta" ? "EN VENTA" : h.category.toUpperCase()}
                     </span>
                     <span className="line-clamp-1 block text-[15px] font-bold">{h.name}</span>
+                    {h.factsLine && <span className="mt-0.5 block text-[13px] font-bold text-ink/90">{h.factsLine}</span>}
                     {h.teaser && <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink/80">{h.teaser}</span>}
                     <span className="mt-0.5 block text-[13px] text-muted">{[h.priceLabel, h.zone].filter(Boolean).join(" · ")}</span>
                   </span>

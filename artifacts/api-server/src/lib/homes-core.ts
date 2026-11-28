@@ -32,7 +32,7 @@ interface TagDef {
   unknown: string;
 }
 const TAGS: TagDef[] = [
-  { label: "Patio", wish: /\b(patio|jardin)/, home: /\b(patio|jardin)/, has: "Tiene patio o jardín", unknown: "si tiene patio" },
+  { label: "Patio", wish: /\b(patio|jardin)/, home: /\b(patio|jardin)/, homeFact: (h) => h.garden === true, has: "Tiene patio o jardín", unknown: "si tiene patio" },
   { label: "Mascotas", wish: /\b(perr[oa]s?|perrit|gat[oa]s?|mascota)/, home: /\b(mascota|perr|gato|pet friendly)/, has: "Aceptan mascotas", unknown: "si aceptan mascotas" },
   {
     label: "Cochera",
@@ -46,7 +46,7 @@ const TAGS: TagDef[] = [
   { label: "Parque cerca", wish: /\b(parque|area verde|areas verdes|correr)/, home: /\b(parque|area verde|areas verdes)/, has: "Hay parque o área verde cerca", unknown: "si hay parque cerca" },
   { label: "Oficina en casa", wish: /\b(home office|oficina|trabajo desde casa|trabajar desde casa|estudio)/, home: /\b(estudio|oficina)/, has: "Tiene espacio para trabajar", unknown: "si hay espacio para trabajar" },
   { label: "Amueblada", wish: /\bamueblad/, home: /\bamueblad/, has: "Está amueblada", unknown: "si está amueblada" },
-  { label: "Una planta", wish: /\b(una planta|un piso|un solo piso|planta baja|sin escaleras|adulto mayor|adultos mayores|mis papas)/, home: /\b(una planta|un piso|un solo piso|planta baja)/, has: "Es de una planta, sin escaleras", unknown: "si es de una planta" },
+  { label: "Una planta", wish: /\b(una planta|un piso|un solo piso|planta baja|sin escaleras|adulto mayor|adultos mayores|mis papas)/, home: /\b(una planta|un piso|un solo piso|planta baja)/, homeFact: (h) => h.floors === 1, has: "Es de una planta, sin escaleras", unknown: "si es de una planta" },
   { label: "Privada con vigilancia", wish: /\b(vigilancia|seguridad|caseta|privada cerrada)/, home: /\b(vigilancia|seguridad|caseta|privada)/, has: "Está en privada con vigilancia", unknown: "si tiene vigilancia" },
   { label: "Tranquila", wish: /\b(tranquil|sin ruido|no sea sobre avenida|no este sobre avenida)/, home: /\b(tranquil|privada)/, has: "Es una calle tranquila", unknown: "si la calle es tranquila" },
   { label: "Alberca", wish: /\b(alberca|piscina)/, home: /\b(alberca|piscina)/, has: "Tiene alberca", unknown: "si tiene alberca" },
@@ -132,6 +132,9 @@ export interface HomeFacts {
   operation: string | null;
   bedrooms: number | null;
   parking: number | null;
+  /** true = tiene jardín o patio (dato de la ficha). */
+  garden?: boolean | null;
+  floors?: number | null;
   priceLabel: string | null;
   /** Nombre, giro y descripción juntos. */
   text: string;
@@ -279,4 +282,82 @@ export function detailLevel(f: WishFacts, text: string): number {
   if (f.moveWhen) s += 10;
   s += Math.min(15, f.tags.length * 5);
   return Math.min(100, s);
+}
+
+
+/** Datos duros de un inmueble, como se capturan en el editor. */
+export interface PropertyData {
+  category: string;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  parking: number | null;
+  garden: boolean | null;
+  floors: number | null;
+  landM2: number | null;
+  builtM2: number | null;
+}
+
+const NUM_WORD = ["", "una", "dos", "tres", "cuatro", "cinco", "seis"];
+const plantas = (n: number) => (n === 1 ? "de una planta" : `en ${NUM_WORD[n] ?? n} plantas`);
+const baths = (b: number) => {
+  const whole = Math.floor(b);
+  const half = b - whole >= 0.5;
+  if (whole === 0) return "medio baño";
+  return `${whole} baño${whole === 1 ? "" : "s"}${half ? " y medio" : ""}`;
+};
+const cars = (n: number) => `cochera para ${n === 1 ? "un carro" : `${n} carros`}`;
+const joinY = (parts: string[]) => (parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`);
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+export type PropertyType = "Casa" | "Departamento" | "Terreno" | "Local";
+export function propertyType(category: string): PropertyType {
+  const c = category.toLowerCase();
+  if (c.startsWith("terreno")) return "Terreno";
+  if (c.startsWith("local")) return "Local";
+  if (c.startsWith("depa")) return "Departamento";
+  return "Casa";
+}
+
+/**
+ * La ficha en frases, no en etiquetas: «4 recámaras y 1 baño y medio, en dos plantas.
+ * Cochera para 2 carros y jardín. 154 m² construidos en 200 m² de terreno.»
+ */
+export function factsSentence(p: PropertyData): string | null {
+  const type = propertyType(p.category);
+  const size =
+    p.builtM2 != null && p.landM2 != null && type !== "Terreno"
+      ? `${p.builtM2} m² construidos en ${p.landM2} m² de terreno`
+      : p.builtM2 != null && type !== "Terreno"
+        ? `${p.builtM2} m² construidos`
+        : p.landM2 != null
+          ? `${p.landM2} m² de terreno`
+          : null;
+  if (type === "Terreno") return size ? `${cap(size)}.` : null;
+  const out: string[] = [];
+  const rooms: string[] = [];
+  if (p.bedrooms != null && type !== "Local") rooms.push(`${p.bedrooms} recámara${p.bedrooms === 1 ? "" : "s"}`);
+  if (p.bathrooms != null) rooms.push(baths(p.bathrooms));
+  let first = rooms.join(" y ");
+  if (p.floors != null && p.floors > 0 && type !== "Local") first = first ? `${first}, ${plantas(p.floors)}` : cap(plantas(p.floors));
+  if (first) out.push(`${cap(first)}.`);
+  const extras: string[] = [];
+  if (p.parking != null && p.parking > 0) extras.push(cars(p.parking));
+  if (p.garden) extras.push("jardín");
+  if (extras.length) out.push(`${cap(joinY(extras))}.`);
+  if (size) out.push(`${cap(size)}.`);
+  return out.length ? out.join(" ") : null;
+}
+
+/** Una línea para la tarjeta de la lista: «4 recámaras, cochera para 2 carros y jardín». */
+export function factsLine(p: PropertyData): string | null {
+  const type = propertyType(p.category);
+  if (type === "Terreno") return p.landM2 != null ? `${p.landM2} m² de terreno` : null;
+  const parts: string[] = [];
+  if (type === "Local") {
+    const m2 = p.builtM2 ?? p.landM2;
+    if (m2 != null) parts.push(`${m2} m²`);
+  } else if (p.bedrooms != null) parts.push(`${p.bedrooms} recámara${p.bedrooms === 1 ? "" : "s"}`);
+  if (p.parking != null && p.parking > 0) parts.push(cars(p.parking));
+  if (p.garden) parts.push("jardín");
+  return parts.length ? cap(joinY(parts.slice(0, 3))) : null;
 }

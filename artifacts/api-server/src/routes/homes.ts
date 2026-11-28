@@ -169,12 +169,12 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
 });
 
 router.post("/ai/refine", rateLimit("refine", 30, 60 * 60_000), async (req, res) => {
-  const { text, kind } = RefineTextBody.parse(req.body);
+  const { text, kind, context } = RefineTextBody.parse(req.body);
   if (await isBlockedSearch(text)) {
     res.status(400).json({ message: "Cuéntalo sin groserías, por favor." });
     return;
   }
-  const refined = await refineText(text, kind);
+  const refined = await refineText(text, kind, kind === "casa" ? (context ?? null) : null);
   if (!refined) {
     res.status(503).json({ message: "La IA no está disponible ahorita. Intenta en un rato." });
     return;

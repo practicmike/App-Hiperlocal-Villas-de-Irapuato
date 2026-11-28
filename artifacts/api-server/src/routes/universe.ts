@@ -1,5 +1,6 @@
 import { referralBoost, referralCounts } from "../lib/passes";
 import express, { Router, type IRouter } from "express";
+import { factsLine } from "../lib/homes-core";
 import { and, desc, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import {
   db,
@@ -101,6 +102,13 @@ router.get("/universe", async (req, res) => {
         operation: placesTable.operation,
         priceLabel: placesTable.priceLabel,
         description: placesTable.description,
+        bedrooms: placesTable.bedrooms,
+        bathrooms: placesTable.bathrooms,
+        parking: placesTable.parking,
+        garden: placesTable.garden,
+        floors: placesTable.floors,
+        landM2: placesTable.landM2,
+        builtM2: placesTable.builtM2,
         createdAt: placesTable.createdAt,
       })
       .from(placesTable)
@@ -122,10 +130,14 @@ router.get("/universe", async (req, res) => {
   const propertyIds = new Set(constellations.filter((c) => c.isProperty).map((c) => c.id));
   res.json({
     constellations,
-    places: places.map(({ welcomeOffer, createdAt, description, ...p }) => ({
+    places: places.map(({ welcomeOffer, createdAt, description, bedrooms, bathrooms, parking, garden, floors, landM2, builtM2, ...p }) => ({
       ...p,
       // Casas: lo primero que cuenta su descripción, para que la lista tenga algo de vida.
       teaser: propertyIds.has(p.constellation) ? teaserOf(description) : null,
+      // Y lo que decide si la abres, en una línea: «4 recámaras, cochera para 2 carros y jardín».
+      factsLine: propertyIds.has(p.constellation)
+        ? factsLine({ category: p.category, bedrooms, bathrooms, parking, garden, floors, landM2, builtM2 })
+        : null,
       ...(propertyIds.has(p.constellation) ? { lat: null, lng: null } : {}),
       createdAt: createdAt.toISOString(),
       endorsementCount: counts.get(p.id) ?? 0,

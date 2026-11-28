@@ -5,6 +5,7 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { RefineHomeContext } from './refineHomeContext';
 import type { RefineInputKind } from './refineInputKind';
 
 export interface RefineInput {
@@ -14,4 +15,5 @@ export interface RefineInput {
      */
   text: string;
   kind: RefineInputKind;
+  context?: RefineHomeContext;
 }

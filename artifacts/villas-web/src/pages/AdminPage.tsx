@@ -826,6 +826,8 @@ const toInput = (p: AdminPlace): PlaceInput => ({
   bedrooms: p.bedrooms,
   bathrooms: p.bathrooms,
   parking: p.parking,
+  garden: p.garden ?? null,
+  floors: p.floors ?? null,
   verified: p.verified,
   active: p.active,
 });
@@ -1906,21 +1908,45 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
             )}
           </div>
           <div className="mt-2">
-            <RefineButton text={f.description} kind="casa" aiEnabled={creator.aiEnabled} onChange={(t) => set("description", t)} />
+            <RefineButton
+              text={f.description}
+              kind="casa"
+              aiEnabled={creator.aiEnabled}
+              onChange={(t) => set("description", t)}
+              context={{
+                category: `${type}${f.operation ? ` en ${f.operation}` : ""}`,
+                operation: f.operation ?? null,
+                zone: f.zone,
+                bedrooms: f.bedrooms,
+                bathrooms: f.bathrooms,
+                parking: f.parking,
+                garden: f.garden ?? null,
+                floors: f.floors ?? null,
+                landM2: f.landM2,
+                builtM2: f.builtM2,
+              }}
+            />
           </div>
         </div>
 
-        <details className="rounded-2xl bg-space-2/60 p-3 text-sm">
-          <summary className="cursor-pointer font-bold">Recámaras, baños, m² (opcional)</summary>
-          <p className="mt-1 text-xs text-muted">No se muestran; solo afinan el match.</p>
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-            <NumField label="Recámaras" value={f.bedrooms} onChange={(v) => set("bedrooms", v)} />
-            <NumField label="Baños" step={0.5} value={f.bathrooms} onChange={(v) => set("bathrooms", v)} />
-            <NumField label="Carros" value={f.parking} onChange={(v) => set("parking", v)} />
-            <NumField label="m² terreno" value={f.landM2} onChange={(v) => set("landM2", v)} />
-            <NumField label="m² construidos" value={f.builtM2} onChange={(v) => set("builtM2", v)} />
+        <div className="rounded-2xl bg-space-2/60 p-3 text-sm">
+          <p className="font-bold">{type === "Terreno" ? "Medidas" : "Lo básico"}</p>
+          <p className="mt-0.5 text-xs text-muted">Sale en la ficha en una frase, no como etiquetas, y afina el match.</p>
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {(type === "Casa" || type === "Departamento") && <NumField label="Recámaras" value={f.bedrooms} onChange={(v) => set("bedrooms", v)} />}
+            {type !== "Terreno" && <NumField label="Baños" step={0.5} value={f.bathrooms} onChange={(v) => set("bathrooms", v)} />}
+            {type !== "Terreno" && <NumField label="Cochera (carros)" value={f.parking} onChange={(v) => set("parking", v)} />}
+            {type === "Casa" && <NumField label="Plantas" value={f.floors ?? null} onChange={(v) => set("floors", v)} />}
+            {type !== "Departamento" && <NumField label="m² terreno" value={f.landM2} onChange={(v) => set("landM2", v)} />}
+            {type !== "Terreno" && <NumField label="m² construidos" value={f.builtM2} onChange={(v) => set("builtM2", v)} />}
           </div>
-        </details>
+          {(type === "Casa" || type === "Departamento") && (
+            <label className="mt-3 flex items-center gap-2">
+              <input type="checkbox" className="accent-[#E6C882]" checked={!!f.garden} onChange={(e) => set("garden", e.target.checked ? true : null)} />
+              Tiene jardín o patio
+            </label>
+          )}
+        </div>
 
         <div className="space-y-3 rounded-2xl bg-space-2/60 p-3">
           <p className="text-sm font-black">Quién la ofrece</p>

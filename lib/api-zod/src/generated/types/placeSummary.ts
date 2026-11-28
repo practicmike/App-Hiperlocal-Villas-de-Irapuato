@@ -57,6 +57,11 @@ export interface PlaceSummary {
      * @nullable
      */
   teaser: string | null;
+  /**
+     * Solo casas. «4 recámaras, cochera para 2 carros y jardín»
+     * @nullable
+     */
+  factsLine: string | null;
   /** Alta en Villas (para "Nuevos en Villas" en Novedades) */
   createdAt: Date;
 }

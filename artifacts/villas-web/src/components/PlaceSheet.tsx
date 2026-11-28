@@ -108,7 +108,10 @@ export function Card({
   );
   const [ordering, setOrdering] = useState(false);
   const firstName = creatorName.split(" ")[0];
-  if (ordering) return <CatalogOrder place={place} searchId={searchId} onBack={() => setOrdering(false)} />;
+  // Comercio cerrado: no se puede pedir ni escribirle hasta que abra (solo si capturó horario).
+  const now = place.kind === "comercio" && !info.isProperty ? openState(place.hours) : null;
+  const closed = now && !now.open ? now.text : null;
+  if (ordering) return <CatalogOrder place={place} searchId={searchId} closed={closed} onBack={() => setOrdering(false)} />;
 
   const isHome = info.isProperty;
   const recommendedBy = (() => {
@@ -235,9 +238,17 @@ export function Card({
           onClick={() => setOrdering(true)}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E6C882] py-3.5 text-base font-black text-space active:scale-[0.98]"
         >
-          <BookOpen size={20} /> Ver catálogo y pedir
+          <BookOpen size={20} /> {closed ? "Ver catálogo" : "Ver catálogo y pedir"}
         </button>
       )}
+      {closed ? (
+        <div className="flex w-full flex-col items-center justify-center rounded-2xl border border-white/15 py-3 text-muted">
+          <span className="flex items-center gap-2 text-base font-black">
+            <MessageCircle size={20} /> Escribir por WhatsApp
+          </span>
+          <span className="text-xs">{closed}</span>
+        </div>
+      ) : (
       <a
         href={whatsappLink(place.whatsapp, message)}
         target="_blank"
@@ -247,6 +258,7 @@ export function Card({
       >
         <MessageCircle size={20} /> Escribir por WhatsApp
       </a>
+      )}
       <button
         type="button"
         onClick={() => saved.toggle(place.id)}
@@ -408,24 +420,6 @@ const num = (n: number) => (Number.isInteger(n) && n < NUM.length ? NUM[n]! : St
  * Casas: primero lo que cuenta quien la ofrece y, después, los datos dichos como
  * se dicen platicando («Tres recámaras y dos baños; cabe un carro»), nunca en etiquetas.
  */
-export function homeSentence(p: { bedrooms: number | null; bathrooms: number | null; parking: number | null; builtM2: number | null; landM2: number | null }): string | null {
-  const parts: string[] = [];
-  if (p.bedrooms != null) parts.push(`${num(p.bedrooms)} recámara${p.bedrooms === 1 ? "" : "s"}`);
-  if (p.bathrooms != null) {
-    const whole = Math.floor(p.bathrooms);
-    const half = p.bathrooms - whole >= 0.5;
-    parts.push(`${num(whole)} baño${whole === 1 ? "" : "s"}${half ? " y medio" : ""}`);
-  }
-  let s = parts.length ? parts.join(" y ") : "";
-  if (p.parking != null && p.parking > 0) s += `${s ? "; " : ""}${p.parking === 1 ? "cabe un carro" : `caben ${num(p.parking)} carros`}`;
-  if (p.builtM2 != null || p.landM2 != null) {
-    const size = p.builtM2 != null ? `${p.builtM2} m² de construcción` : `${p.landM2} m² de terreno`;
-    s += `${s ? ", en " : "En "}${size}`;
-  }
-  if (!s) return null;
-  return s.charAt(0).toUpperCase() + s.slice(1) + ".";
-}
-
 function HomeFacts({ place, color }: { place: PlaceDetail; color: string }) {
   return (
     <div className="space-y-3">
@@ -437,6 +431,7 @@ function HomeFacts({ place, color }: { place: PlaceDetail; color: string }) {
           {place.zone && <span className="block text-sm font-normal text-muted">{place.zone}</span>}
         </p>
       )}
+      {place.homeFacts && <p className="text-[15px] font-bold leading-snug text-ink">{place.homeFacts}</p>}
       {place.description && <p className="text-[15px] leading-relaxed text-ink/90">{place.description}</p>}
     </div>
   );

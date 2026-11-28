@@ -365,6 +365,7 @@ export const GetUniverseResponse = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable().describe('Solo casas y departamentos'),
   "priceLabel": zod.string().nullable().describe('Solo casas y departamentos ("$14,500 / mes")'),
   "teaser": zod.string().nullable().describe('Solo casas. Las primeras palabras de su descripción, para la lista'),
+  "factsLine": zod.string().nullable().describe('Solo casas. «4 recámaras, cochera para 2 carros y jardín»'),
   "createdAt": zod.coerce.date().describe('Alta en Villas (para "Nuevos en Villas" en Novedades)')
 }))
 })
@@ -682,9 +683,13 @@ export const getSharedPlaceResponseBathroomsMax = 50;
 export const getSharedPlaceResponseParkingMin = 0;
 export const getSharedPlaceResponseParkingMax = 50;
 
+export const getSharedPlaceResponseFloorsMin = 0;
+export const getSharedPlaceResponseFloorsMax = 10;
+
 
 
 export const GetSharedPlaceResponse = zod.object({
+  "homeFacts": zod.string().nullable().describe('Solo casas. Recámaras, baños, cochera, jardín y m² en frases'),
   "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
@@ -738,6 +743,8 @@ export const GetSharedPlaceResponse = zod.object({
   "bedrooms": zod.number().int().min(getSharedPlaceResponseBedroomsMin).max(getSharedPlaceResponseBedroomsMax).nullable(),
   "bathrooms": zod.number().min(getSharedPlaceResponseBathroomsMin).max(getSharedPlaceResponseBathroomsMax).nullable(),
   "parking": zod.number().int().min(getSharedPlaceResponseParkingMin).max(getSharedPlaceResponseParkingMax).nullable(),
+  "garden": zod.boolean().nullable().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(getSharedPlaceResponseFloorsMin).max(getSharedPlaceResponseFloorsMax).nullable(),
   "photos": zod.array(zod.object({
   "id": zod.string(),
   "url": zod.string(),
@@ -818,9 +825,13 @@ export const getPlaceResponseBathroomsMax = 50;
 export const getPlaceResponseParkingMin = 0;
 export const getPlaceResponseParkingMax = 50;
 
+export const getPlaceResponseFloorsMin = 0;
+export const getPlaceResponseFloorsMax = 10;
+
 
 
 export const GetPlaceResponse = zod.object({
+  "homeFacts": zod.string().nullable().describe('Solo casas. Recámaras, baños, cochera, jardín y m² en frases'),
   "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
@@ -874,6 +885,8 @@ export const GetPlaceResponse = zod.object({
   "bedrooms": zod.number().int().min(getPlaceResponseBedroomsMin).max(getPlaceResponseBedroomsMax).nullable(),
   "bathrooms": zod.number().min(getPlaceResponseBathroomsMin).max(getPlaceResponseBathroomsMax).nullable(),
   "parking": zod.number().int().min(getPlaceResponseParkingMin).max(getPlaceResponseParkingMax).nullable(),
+  "garden": zod.boolean().nullable().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(getPlaceResponseFloorsMin).max(getPlaceResponseFloorsMax).nullable(),
   "photos": zod.array(zod.object({
   "id": zod.string(),
   "url": zod.string(),
@@ -933,9 +946,13 @@ export const endorsePlaceResponseBathroomsMax = 50;
 export const endorsePlaceResponseParkingMin = 0;
 export const endorsePlaceResponseParkingMax = 50;
 
+export const endorsePlaceResponseFloorsMin = 0;
+export const endorsePlaceResponseFloorsMax = 10;
+
 
 
 export const EndorsePlaceResponse = zod.object({
+  "homeFacts": zod.string().nullable().describe('Solo casas. Recámaras, baños, cochera, jardín y m² en frases'),
   "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
@@ -989,6 +1006,8 @@ export const EndorsePlaceResponse = zod.object({
   "bedrooms": zod.number().int().min(endorsePlaceResponseBedroomsMin).max(endorsePlaceResponseBedroomsMax).nullable(),
   "bathrooms": zod.number().min(endorsePlaceResponseBathroomsMin).max(endorsePlaceResponseBathroomsMax).nullable(),
   "parking": zod.number().int().min(endorsePlaceResponseParkingMin).max(endorsePlaceResponseParkingMax).nullable(),
+  "garden": zod.boolean().nullable().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(endorsePlaceResponseFloorsMin).max(endorsePlaceResponseFloorsMax).nullable(),
   "photos": zod.array(zod.object({
   "id": zod.string(),
   "url": zod.string(),
@@ -1022,9 +1041,13 @@ export const removeEndorsementResponseBathroomsMax = 50;
 export const removeEndorsementResponseParkingMin = 0;
 export const removeEndorsementResponseParkingMax = 50;
 
+export const removeEndorsementResponseFloorsMin = 0;
+export const removeEndorsementResponseFloorsMax = 10;
+
 
 
 export const RemoveEndorsementResponse = zod.object({
+  "homeFacts": zod.string().nullable().describe('Solo casas. Recámaras, baños, cochera, jardín y m² en frases'),
   "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
@@ -1078,6 +1101,8 @@ export const RemoveEndorsementResponse = zod.object({
   "bedrooms": zod.number().int().min(removeEndorsementResponseBedroomsMin).max(removeEndorsementResponseBedroomsMax).nullable(),
   "bathrooms": zod.number().min(removeEndorsementResponseBathroomsMin).max(removeEndorsementResponseBathroomsMax).nullable(),
   "parking": zod.number().int().min(removeEndorsementResponseParkingMin).max(removeEndorsementResponseParkingMax).nullable(),
+  "garden": zod.boolean().nullable().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(removeEndorsementResponseFloorsMin).max(removeEndorsementResponseFloorsMax).nullable(),
   "photos": zod.array(zod.object({
   "id": zod.string(),
   "url": zod.string(),
@@ -1683,6 +1708,9 @@ export const adminListPlacesResponseOneBathroomsMax = 50;
 export const adminListPlacesResponseOneParkingMin = 0;
 export const adminListPlacesResponseOneParkingMax = 50;
 
+export const adminListPlacesResponseOneFloorsMin = 0;
+export const adminListPlacesResponseOneFloorsMax = 10;
+
 
 
 export const AdminListPlacesResponseItem = zod.object({
@@ -1713,6 +1741,8 @@ export const AdminListPlacesResponseItem = zod.object({
   "bedrooms": zod.number().int().min(adminListPlacesResponseOneBedroomsMin).max(adminListPlacesResponseOneBedroomsMax).nullable(),
   "bathrooms": zod.number().min(adminListPlacesResponseOneBathroomsMin).max(adminListPlacesResponseOneBathroomsMax).nullable(),
   "parking": zod.number().int().min(adminListPlacesResponseOneParkingMin).max(adminListPlacesResponseOneParkingMax).nullable(),
+  "garden": zod.boolean().nullish().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(adminListPlacesResponseOneFloorsMin).max(adminListPlacesResponseOneFloorsMax).nullish(),
   "verified": zod.boolean(),
   "active": zod.boolean()
 }).and(zod.object({
@@ -1784,6 +1814,9 @@ export const adminCreatePlaceBodyBathroomsMax = 50;
 export const adminCreatePlaceBodyParkingMin = 0;
 export const adminCreatePlaceBodyParkingMax = 50;
 
+export const adminCreatePlaceBodyFloorsMin = 0;
+export const adminCreatePlaceBodyFloorsMax = 10;
+
 
 
 export const AdminCreatePlaceBody = zod.object({
@@ -1814,6 +1847,8 @@ export const AdminCreatePlaceBody = zod.object({
   "bedrooms": zod.number().int().min(adminCreatePlaceBodyBedroomsMin).max(adminCreatePlaceBodyBedroomsMax).nullable(),
   "bathrooms": zod.number().min(adminCreatePlaceBodyBathroomsMin).max(adminCreatePlaceBodyBathroomsMax).nullable(),
   "parking": zod.number().int().min(adminCreatePlaceBodyParkingMin).max(adminCreatePlaceBodyParkingMax).nullable(),
+  "garden": zod.boolean().nullish().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(adminCreatePlaceBodyFloorsMin).max(adminCreatePlaceBodyFloorsMax).nullish(),
   "verified": zod.boolean(),
   "active": zod.boolean()
 })
@@ -1865,6 +1900,9 @@ export const adminCreatePlaceResponseOneBathroomsMax = 50;
 export const adminCreatePlaceResponseOneParkingMin = 0;
 export const adminCreatePlaceResponseOneParkingMax = 50;
 
+export const adminCreatePlaceResponseOneFloorsMin = 0;
+export const adminCreatePlaceResponseOneFloorsMax = 10;
+
 
 
 export const AdminCreatePlaceResponse = zod.object({
@@ -1895,6 +1933,8 @@ export const AdminCreatePlaceResponse = zod.object({
   "bedrooms": zod.number().int().min(adminCreatePlaceResponseOneBedroomsMin).max(adminCreatePlaceResponseOneBedroomsMax).nullable(),
   "bathrooms": zod.number().min(adminCreatePlaceResponseOneBathroomsMin).max(adminCreatePlaceResponseOneBathroomsMax).nullable(),
   "parking": zod.number().int().min(adminCreatePlaceResponseOneParkingMin).max(adminCreatePlaceResponseOneParkingMax).nullable(),
+  "garden": zod.boolean().nullish().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(adminCreatePlaceResponseOneFloorsMin).max(adminCreatePlaceResponseOneFloorsMax).nullish(),
   "verified": zod.boolean(),
   "active": zod.boolean()
 }).and(zod.object({
@@ -1969,6 +2009,9 @@ export const adminUpdatePlaceBodyBathroomsMax = 50;
 export const adminUpdatePlaceBodyParkingMin = 0;
 export const adminUpdatePlaceBodyParkingMax = 50;
 
+export const adminUpdatePlaceBodyFloorsMin = 0;
+export const adminUpdatePlaceBodyFloorsMax = 10;
+
 
 
 export const AdminUpdatePlaceBody = zod.object({
@@ -1999,6 +2042,8 @@ export const AdminUpdatePlaceBody = zod.object({
   "bedrooms": zod.number().int().min(adminUpdatePlaceBodyBedroomsMin).max(adminUpdatePlaceBodyBedroomsMax).nullable(),
   "bathrooms": zod.number().min(adminUpdatePlaceBodyBathroomsMin).max(adminUpdatePlaceBodyBathroomsMax).nullable(),
   "parking": zod.number().int().min(adminUpdatePlaceBodyParkingMin).max(adminUpdatePlaceBodyParkingMax).nullable(),
+  "garden": zod.boolean().nullish().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(adminUpdatePlaceBodyFloorsMin).max(adminUpdatePlaceBodyFloorsMax).nullish(),
   "verified": zod.boolean(),
   "active": zod.boolean()
 })
@@ -2050,6 +2095,9 @@ export const adminUpdatePlaceResponseOneBathroomsMax = 50;
 export const adminUpdatePlaceResponseOneParkingMin = 0;
 export const adminUpdatePlaceResponseOneParkingMax = 50;
 
+export const adminUpdatePlaceResponseOneFloorsMin = 0;
+export const adminUpdatePlaceResponseOneFloorsMax = 10;
+
 
 
 export const AdminUpdatePlaceResponse = zod.object({
@@ -2080,6 +2128,8 @@ export const AdminUpdatePlaceResponse = zod.object({
   "bedrooms": zod.number().int().min(adminUpdatePlaceResponseOneBedroomsMin).max(adminUpdatePlaceResponseOneBedroomsMax).nullable(),
   "bathrooms": zod.number().min(adminUpdatePlaceResponseOneBathroomsMin).max(adminUpdatePlaceResponseOneBathroomsMax).nullable(),
   "parking": zod.number().int().min(adminUpdatePlaceResponseOneParkingMin).max(adminUpdatePlaceResponseOneParkingMax).nullable(),
+  "garden": zod.boolean().nullish().describe('Solo casas. true = tiene jardín o patio'),
+  "floors": zod.number().int().min(adminUpdatePlaceResponseOneFloorsMin).max(adminUpdatePlaceResponseOneFloorsMax).nullish(),
   "verified": zod.boolean(),
   "active": zod.boolean()
 }).and(zod.object({
@@ -2553,11 +2603,27 @@ export const UpdateMyHomeWishResponse = zod.object({
 export const refineTextBodyTextMin = 10;
 export const refineTextBodyTextMax = 2000;
 
+export const refineTextBodyContextCategoryMax = 80;
+
+export const refineTextBodyContextZoneMax = 80;
+
 
 
 export const RefineTextBody = zod.object({
   "text": zod.string().min(refineTextBodyTextMin).max(refineTextBodyTextMax),
-  "kind": zod.enum(['busqueda', 'casa', 'lugar'])
+  "kind": zod.enum(['busqueda', 'casa', 'lugar']),
+  "context": zod.object({
+  "category": zod.string().max(refineTextBodyContextCategoryMax),
+  "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullish(),
+  "zone": zod.string().max(refineTextBodyContextZoneMax).nullish(),
+  "bedrooms": zod.number().int().nullish(),
+  "bathrooms": zod.number().nullish(),
+  "parking": zod.number().int().nullish(),
+  "garden": zod.boolean().nullish(),
+  "floors": zod.number().int().nullish(),
+  "landM2": zod.number().int().nullish(),
+  "builtM2": zod.number().int().nullish()
+}).optional().describe('Solo casas. Lo capturado en el editor, para que el texto no repita datos ni invente.')
 })
 
 export const RefineTextResponse = zod.object({

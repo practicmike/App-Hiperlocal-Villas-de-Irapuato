@@ -447,6 +447,8 @@ const toAdminPlace = (
   directContact: p.directContact,
   outsideVillas: p.outsideVillas,
   hours: p.hours ?? null,
+  garden: p.garden,
+  floors: p.floors,
   landM2: p.landM2,
   builtM2: p.builtM2,
   bedrooms: p.bedrooms,
@@ -498,6 +500,8 @@ function cleanPlaceInput(body: ReturnType<typeof AdminCreatePlaceBody.parse>, is
     bedrooms: isProperty ? (body.bedrooms ?? null) : null,
     bathrooms: isProperty ? (body.bathrooms ?? null) : null,
     parking: isProperty ? (body.parking ?? null) : null,
+    garden: isProperty ? (body.garden ?? null) : null,
+    floors: isProperty ? (body.floors ?? null) : null,
     verified: body.verified,
     active: body.active,
   };
