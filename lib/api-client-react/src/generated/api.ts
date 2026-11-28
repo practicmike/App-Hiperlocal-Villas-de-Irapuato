@@ -83,6 +83,8 @@ import type {
   PushSubscriptionInput,
   PushTestResult,
   RecordVisitRequest,
+  RefineInput,
+  RefineResult,
   RemoveConstellationRequest,
   ReorderRequest,
   ResidentUpdate,
@@ -7492,6 +7494,94 @@ export const useUpdateMyHomeWish = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateMyHomeWishMutationOptions(options));
+    }
+
+export const getRefineTextUrl = () => {
+
+
+
+
+  return `/api/ai/refine`
+}
+
+/**
+ * @summary Refinar con IA una descripción (búsqueda de casa, casa o lugar) sin inventar nada
+ */
+export const refineText = async (refineInput: RefineInput, options?: Parameters<typeof customFetch>[1]): Promise<RefineResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RefineResult>(getRefineTextUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(refineInput)
+  }
+);}
+
+
+
+
+
+export const getRefineTextMutationKey = () => ['refineText'] as const;
+
+export const getRefineTextMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refineText>>, TError,RefineTextMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refineText>>, TError,RefineTextMutationVariables, TContext> => {
+
+const mutationKey = getRefineTextMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refineText>>, RefineTextMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  refineText(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefineTextMutationResult = NonNullable<Awaited<ReturnType<typeof refineText>>>
+    export type RefineTextMutationBody = BodyType<RefineInput>
+    export type RefineTextMutationError = ErrorType<unknown>
+    export type RefineTextMutationVariables = {data: BodyType<RefineInput>}
+
+    /**
+ * @summary Refinar con IA una descripción (búsqueda de casa, casa o lugar) sin inventar nada
+ */
+export const useRefineText = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refineText>>, TError,RefineTextMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refineText>>,
+        TError,
+        RefineTextMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRefineTextMutationOptions(options));
     }
 
 export const getForgetMyHomeWishUrl = () => {

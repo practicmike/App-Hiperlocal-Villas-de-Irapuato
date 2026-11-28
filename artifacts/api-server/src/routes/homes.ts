@@ -21,9 +21,11 @@ import {
   AdminUpdateHomeWishBody,
   AdminOfferHomeBody,
   MerchantDescribeHomeParams,
+  RefineTextBody,
   MerchantDescribeHomeBody,
 } from "@workspace/api-zod";
 import { refreshEmbedding } from "../lib/places";
+import { refineText } from "../lib/refine";
 import { hashToken, newToken, normalizePhone, requireAdmin } from "../lib/auth";
 import { requireMerchant, firstName } from "../lib/merchant";
 import { rateLimit } from "../lib/rate-limit";
@@ -164,6 +166,20 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
     });
   }
   res.status(201).json(await myWishDto(wish));
+});
+
+router.post("/ai/refine", rateLimit("refine", 30, 60 * 60_000), async (req, res) => {
+  const { text, kind } = RefineTextBody.parse(req.body);
+  if (await isBlockedSearch(text)) {
+    res.status(400).json({ message: "Cuéntalo sin groserías, por favor." });
+    return;
+  }
+  const refined = await refineText(text, kind);
+  if (!refined) {
+    res.status(503).json({ message: "La IA no está disponible ahorita. Intenta en un rato." });
+    return;
+  }
+  res.json({ text: refined });
 });
 
 router.post("/homes/wish/forget", (_req, res) => {

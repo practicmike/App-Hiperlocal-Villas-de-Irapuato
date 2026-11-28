@@ -1435,6 +1435,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MyHomeWish"
+  /ai/refine:
+    post:
+      operationId: refineText
+      tags: [universe]
+      summary: Refinar con IA una descripción (búsqueda de casa, casa o lugar) sin inventar nada
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefineInput"
+      responses:
+        "200":
+          description: Texto refinado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefineResult"
   /homes/wish/forget:
     post:
       operationId: forgetMyHomeWish
@@ -3452,3 +3470,20 @@ components:
           minLength: 20
           maxLength: 2000
       required: [description]
+    RefineInput:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        kind:
+          type: string
+          enum: [busqueda, casa, lugar]
+      required: [text, kind]
+    RefineResult:
+      type: object
+      properties:
+        text:
+          type: string
+      required: [text]

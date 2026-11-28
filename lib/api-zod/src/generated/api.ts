@@ -2366,6 +2366,24 @@ export const UpdateMyHomeWishResponse = zod.object({
 
 
 /**
+ * @summary Refinar con IA una descripción (búsqueda de casa, casa o lugar) sin inventar nada
+ */
+export const refineTextBodyTextMin = 10;
+export const refineTextBodyTextMax = 2000;
+
+
+
+export const RefineTextBody = zod.object({
+  "text": zod.string().min(refineTextBodyTextMin).max(refineTextBodyTextMax),
+  "kind": zod.enum(['busqueda', 'casa', 'lugar'])
+})
+
+export const RefineTextResponse = zod.object({
+  "text": zod.string()
+})
+
+
+/**
  * @summary Este teléfono deja de estar ligado a su búsqueda de visitante (la búsqueda sigue en el panel)
  */
 export const ForgetMyHomeWishResponse = zod.void()

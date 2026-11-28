@@ -1522,3 +1522,25 @@ export interface HomeDescriptionInput {
   description: string;
 }
 
+export type RefineInputKind = typeof RefineInputKind[keyof typeof RefineInputKind];
+
+
+export const RefineInputKind = {
+  busqueda: 'busqueda',
+  casa: 'casa',
+  lugar: 'lugar',
+} as const;
+
+export interface RefineInput {
+  /**
+     * @minLength 10
+     * @maxLength 2000
+     */
+  text: string;
+  kind: RefineInputKind;
+}
+
+export interface RefineResult {
+  text: string;
+}
+

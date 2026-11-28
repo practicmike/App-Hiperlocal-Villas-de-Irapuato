@@ -72,6 +72,7 @@ import { KpiPanel } from "@/components/KpiPanel";
 import { AdminNotices } from "@/components/AdminNotices";
 import { AdminHomes } from "@/components/AdminHomes";
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
+import { RefineButton } from "@/components/RefineButton";
 import { PushSettings } from "@/components/PushSettings";
 import { ShareButton } from "@/components/PlaceSheet";
 
@@ -147,7 +148,7 @@ export function AdminPage({ creator }: { creator: Creator }) {
         {tab === "kpis" && <KpiPanel />}
         {tab === "avisos" && <AdminNotices />}
         {tab === "vecinos" && <Residents me={me} />}
-        {tab === "lugares" && <Places editId={editId} />}
+        {tab === "lugares" && <Places editId={editId} aiEnabled={creator.aiEnabled} />}
         {tab === "visitas" && <Visits />}
         {tab === "vivir" && <VivirAdmin editId={editId} creator={creator} />}
         {tab === "interesados" && <Leads />}
@@ -464,7 +465,7 @@ const EMPTY: PlaceInput = {
   active: true,
 };
 
-function Places({ editId }: { editId: string | null }) {
+function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boolean }) {
   const qc = useQueryClient();
   const { data: places } = useAdminListPlaces();
   const { data: cons } = useAdminListConstellations();
@@ -538,6 +539,7 @@ function Places({ editId }: { editId: string | null }) {
             {f.description.length < 120 ? `Corta para un buen match (${f.description.length}/120 mínimo sugerido)` : `${f.description.length}/1500`}
           </span>
         </label>
+        <RefineButton text={f.description} kind="lugar" aiEnabled={aiEnabled} onChange={(t) => set("description", t)} />
         <ConstellationPicker
           list={(cons ?? []).filter((c) => !c.isProperty || c.id === f.constellation)}
           value={f.constellation}
@@ -1902,6 +1904,9 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
                 onText={(t) => set("description", f.description.trim() ? `${f.description.trim()} ${t}` : t)}
               />
             )}
+          </div>
+          <div className="mt-2">
+            <RefineButton text={f.description} kind="casa" aiEnabled={creator.aiEnabled} onChange={(t) => set("description", t)} />
           </div>
         </div>
 

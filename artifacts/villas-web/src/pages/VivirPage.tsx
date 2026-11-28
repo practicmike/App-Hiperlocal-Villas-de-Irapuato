@@ -28,6 +28,7 @@ import { ArrowLeft, Check, ChevronRight, Clock, Home, Lock, MessageCircle, Mic, 
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { PlaceTile } from "@/components/PlaceTile";
+import { RefineButton } from "@/components/RefineButton";
 import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
@@ -405,6 +406,9 @@ function Compose({
         </div>
       </div>
       {voiceError && <p className="mt-2 text-sm text-alert">{voiceError}</p>}
+      <div className="mt-3">
+        <RefineButton text={text} kind="busqueda" aiEnabled={creator.aiEnabled} onChange={setText} />
+      </div>
 
       <div className="mt-4">
         <div className="flex justify-between text-xs">

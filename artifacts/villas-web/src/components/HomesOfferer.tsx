@@ -17,6 +17,7 @@ import {
 } from "@workspace/api-client-react";
 import { Check, Home, MessageCircle, Pencil } from "lucide-react";
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
+import { RefineButton } from "@/components/RefineButton";
 import { errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { money, waLink } from "@/lib/vivir";
@@ -354,6 +355,9 @@ function DescribeForm({ home, aiEnabled, onDone }: { home: OffererHome; aiEnable
         )}
       </div>
       {voiceError && <p className="mt-1 text-sm text-alert">{voiceError}</p>}
+      <div className="mt-2">
+        <RefineButton text={text} kind="casa" aiEnabled={aiEnabled} onChange={setText} />
+      </div>
       {save.isError && <p className="mt-1 text-sm text-alert">{errorMessage(save.error, "No pude guardarla.")}</p>}
       <div className="mt-3 flex gap-2">
         <button onClick={onDone} className="min-h-11 flex-1 rounded-xl border border-white/15 text-sm text-muted">
