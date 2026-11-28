@@ -415,7 +415,6 @@ export function homeSentence(p: { bedrooms: number | null; bathrooms: number | n
 }
 
 function HomeFacts({ place, color }: { place: PlaceDetail; color: string }) {
-  const facts = homeSentence(place);
   return (
     <div className="space-y-3">
       {(place.priceLabel || place.operation) && (
@@ -427,7 +426,6 @@ function HomeFacts({ place, color }: { place: PlaceDetail; color: string }) {
         </p>
       )}
       {place.description && <p className="text-[15px] leading-relaxed text-ink/90">{place.description}</p>}
-      {facts && <p className="text-sm leading-relaxed text-muted">{facts}</p>}
     </div>
   );
 }

@@ -25,7 +25,7 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { RadarMap, type RadarPoint } from "@/components/RadarMap";
 import { NovedadesSheet, hasUnseen, markSeen } from "@/components/NovedadesSheet";
-import { NeonWordmark } from "@/components/NeonWordmark";
+import { NeonStars, NeonWordmark, useNeon } from "@/components/NeonWordmark";
 import { NoticesBar, NoticesSheet, useNotices } from "@/components/Notices";
 import { useSaved } from "@/lib/saved";
 import { PlaceTile } from "@/components/PlaceTile";
@@ -53,6 +53,7 @@ const SHEET_FOLDED_PX = 72;
  */
 export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   const guest = me === null;
+  const neon = useNeon();
   const { data, isLoading } = useGetUniverse();
   const places = data?.places ?? [];
   const constellations = useMemo(() => placeConstellations(data?.constellations ?? []), [data]);
@@ -358,8 +359,9 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
       {screen === "ask" ? (
         <div className="relative flex h-full flex-col">
           <div className="sky" aria-hidden />
+          <NeonStars on={neon.on} />
           <header className="pt-safe relative z-10 mx-auto flex w-full max-w-lg items-center gap-2 px-4 pt-3">
-            <NeonWordmark />
+            <NeonWordmark on={neon.on} flick={neon.flick} onToggle={neon.toggle} />
             {bell}
             <CreatorAvatar creator={creator} onClick={() => setCreatorOpen(true)} />
           </header>
