@@ -112,7 +112,7 @@ export function Card({
     const n = place.endorsementCount;
     if (n === 0) return null;
     // Una casa no se «recomienda»: se imagina uno viviendo ahí.
-    if (isHome) return n === 1 ? "A un vecino le encanta esta casa" : `A ${n} vecinos les encanta esta casa`;
+    if (isHome) return n === 1 ? "A un vecino le late esta casa" : `A ${n} vecinos les late esta casa`;
     const names = place.endorserNames;
     const others = n - names.length;
     if (names.length === 0) return `${n} ${n === 1 ? "vecino lo recomienda" : "vecinos lo recomiendan"}`;
@@ -260,7 +260,7 @@ export function Card({
           }`}
         >
           <Heart size={16} fill={place.endorsedByMe ? "currentColor" : "none"} />
-          {isHome ? (place.endorsedByMe ? "Te ves viviendo aquí" : "Me veo viviendo aquí") : place.endorsedByMe ? "Lo recomiendas" : "Lo recomiendo"}
+          {isHome ? (place.endorsedByMe ? "Te late" : "Me late") : place.endorsedByMe ? "Lo recomiendas" : "Lo recomiendo"}
         </button>
         {!isHome && (
         <label className="flex items-center gap-2 text-xs text-muted">

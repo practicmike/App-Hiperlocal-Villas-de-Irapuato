@@ -67,7 +67,9 @@ function teaserOf(text: string): string | null {
   return t.length <= 140 ? t : `${t.slice(0, 137).replace(/\s\S*$/, "")}…`;
 }
 
-router.get("/universe", async (_req, res) => {
+router.get("/universe", async (req, res) => {
+  // Visitantes: comercios y casas, no oficios (el plomero o el jardinero son para quien ya vive aquí).
+  const isResident = req.resident?.status === "approved";
   const [constellations, places, counts] = await Promise.all([
     db
       .select({
@@ -102,7 +104,7 @@ router.get("/universe", async (_req, res) => {
         createdAt: placesTable.createdAt,
       })
       .from(placesTable)
-      .where(eq(placesTable.active, true))
+      .where(isResident ? eq(placesTable.active, true) : and(eq(placesTable.active, true), eq(placesTable.kind, "comercio")))
       .orderBy(placesTable.createdAt),
     endorsementCounts(),
   ]);
@@ -485,7 +487,10 @@ router.post(
     }
 
     const [places0, referrals] = await Promise.all([
-      db.select().from(placesTable).where(eq(placesTable.active, true)),
+      db
+        .select()
+        .from(placesTable)
+        .where(isResident ? eq(placesTable.active, true) : and(eq(placesTable.active, true), eq(placesTable.kind, "comercio"))),
       referralCounts(),
     ]);
     // «Te lo paso»: quien manda vecinos a otros comercios sube un poco en los resultados.

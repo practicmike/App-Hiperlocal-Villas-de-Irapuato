@@ -25,6 +25,7 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { RadarMap, type RadarPoint } from "@/components/RadarMap";
 import { NovedadesSheet, hasUnseen, markSeen } from "@/components/NovedadesSheet";
+import { NeonWordmark } from "@/components/NeonWordmark";
 import { NoticesBar, NoticesSheet, useNotices } from "@/components/Notices";
 import { useSaved } from "@/lib/saved";
 import { PlaceTile } from "@/components/PlaceTile";
@@ -358,9 +359,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
         <div className="relative flex h-full flex-col">
           <div className="sky" aria-hidden />
           <header className="pt-safe relative z-10 mx-auto flex w-full max-w-lg items-center gap-2 px-4 pt-3">
-            <p className="min-w-0 flex-1 truncate text-base font-black">
-              OrbiTú <span className="font-normal text-muted">Villas</span>
-            </p>
+            <NeonWordmark />
             {bell}
             <CreatorAvatar creator={creator} onClick={() => setCreatorOpen(true)} />
           </header>
@@ -389,7 +388,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                   setQuery(e.target.value);
                   if (result) setResult(null);
                 }}
-                placeholder={listening ? "Te escucho…" : "Plomero, tacos, casa en renta…"}
+                placeholder={listening ? "Te escucho…" : guest ? "Tacos, café, casa en renta…" : "Plomero, tacos, casa en renta…"}
                 aria-label="Buscar en Villas"
                 enterKeyHint="search"
                 maxLength={400}
