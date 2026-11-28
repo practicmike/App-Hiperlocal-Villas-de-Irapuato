@@ -2,9 +2,9 @@ import { useState } from "react";
 import { store } from "@/lib/storage";
 
 /**
- * «OrbiTú» como en los carteles de Villas: letras verde fluorescente que brillan de noche.
- * De noche se prenden solas (7 pm a 7 am). Tocar el nombre lo prende o apaga: no se anuncia,
- * se descubre.
+ * «OrbiTú» como en los carteles de Villas: letras verde fluorescente que brillan de noche,
+ * y unas estrellas que se prenden al fondo. De noche se prende solo (7 pm a 7 am).
+ * Tocar el nombre lo prende o apaga: no se anuncia, se descubre.
  */
 const KEY = "orbitu_neon";
 const nightNow = () => {
@@ -12,7 +12,7 @@ const nightNow = () => {
   return h >= 19 || h < 7;
 };
 
-export function NeonWordmark() {
+export function useNeon() {
   const [on, setOn] = useState(() => {
     const saved = store.get(KEY);
     return saved === "on" ? true : saved === "off" ? false : nightNow();
@@ -24,10 +24,14 @@ export function NeonWordmark() {
     store.set(KEY, next ? "on" : "off");
     if (next) setFlick((n) => n + 1);
   };
+  return { on, flick, toggle };
+}
+
+export function NeonWordmark({ on, flick, onToggle }: { on: boolean; flick: number; onToggle: () => void }) {
   return (
     <p className="min-w-0 flex-1 whitespace-nowrap text-[22px] font-black leading-none">
       <button
-        onClick={toggle}
+        onClick={onToggle}
         aria-pressed={on}
         aria-label="OrbiTú"
         className="-m-2 p-2 [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-[#39ff14]/50"
@@ -38,5 +42,27 @@ export function NeonWordmark() {
       </button>{" "}
       <span className="text-base font-normal text-muted">Villas</span>
     </p>
+  );
+}
+
+/** Posición (%), tamaño (px) y retraso (s) de cada estrella: fijas para que siempre sea el mismo cielo. */
+const STARS: Array<[number, number, number, number]> = [
+  [8, 12, 3, 0.2], [22, 6, 2, 0.9], [37, 17, 2.5, 0.5], [55, 9, 2, 1.3], [71, 14, 3, 0.1], [88, 7, 2, 0.7],
+  [93, 26, 2.5, 1.1], [14, 31, 2, 1.5], [64, 29, 2, 0.4], [44, 38, 1.5, 1.8], [80, 44, 2.5, 0.8], [5, 52, 2, 1.2],
+  [29, 61, 1.5, 0.6], [91, 63, 2, 1.6], [60, 71, 2, 1.0], [18, 82, 2.5, 0.3], [76, 88, 2, 1.4], [47, 93, 1.5, 0.9],
+];
+
+/** Estrellas que se prenden al fondo con el neón (solo en el inicio). */
+export function NeonStars({ on }: { on: boolean }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      {STARS.map(([x, y, size, delay], i) => (
+        <span
+          key={i}
+          className={`neon-star ${on ? "neon-star-on" : ""}`}
+          style={{ left: `${x}%`, top: `${y}%`, width: size + 1, height: size + 1, animationDelay: on ? `${delay}s, ${delay + 1.2}s` : undefined }}
+        />
+      ))}
+    </div>
   );
 }

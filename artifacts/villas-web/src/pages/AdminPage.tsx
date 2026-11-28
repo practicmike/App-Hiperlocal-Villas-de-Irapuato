@@ -1912,7 +1912,7 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
 
         <details className="rounded-2xl bg-space-2/60 p-3 text-sm">
           <summary className="cursor-pointer font-bold">Recámaras, baños, m² (opcional)</summary>
-          <p className="mt-1 text-xs text-muted">Solo afinan el match.</p>
+          <p className="mt-1 text-xs text-muted">No se muestran; solo afinan el match.</p>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
             <NumField label="Recámaras" value={f.bedrooms} onChange={(v) => set("bedrooms", v)} />
             <NumField label="Baños" step={0.5} value={f.bathrooms} onChange={(v) => set("bathrooms", v)} />
