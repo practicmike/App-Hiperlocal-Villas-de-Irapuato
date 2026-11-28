@@ -30,8 +30,7 @@ import { NovedadesSheet, hasUnseen, markSeen } from "@/components/NovedadesSheet
 import { NeonStars, NeonWordmark, useNeon } from "@/components/NeonWordmark";
 import { NoticesBar, NoticesSheet, useNotices } from "@/components/Notices";
 import { useSaved } from "@/lib/saved";
-import { store } from "@/lib/storage";
-import { MOVING_QUERY, VIVIR_SEEN_KEY } from "@/lib/vivir";
+import { MOVING_QUERY } from "@/lib/vivir";
 import { PlaceTile } from "@/components/PlaceTile";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
@@ -93,7 +92,11 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   const [noticesOpen, setNoticesOpen] = useState<null | "ver" | "reportar">(null);
   const notices = useNotices(!guest);
   const [unseen, setUnseen] = useState(false);
-  useEffect(() => setUnseen(hasUnseen(news, places)), [news, places]);
+  // Novedades del inicio: solo el día a día. Las casas nuevas se ven en Casas en Villas.
+  const dailyPlaces = useMemo(() => places.filter((p) => cById.get(p.constellation)?.isProperty !== true), [places, cById]);
+  const dailyIds = useMemo(() => new Set(dailyPlaces.map((p) => p.id)), [dailyPlaces]);
+  const dailyNews = useMemo(() => news.filter((n) => dailyIds.has(n.placeId)), [news, dailyIds]);
+  useEffect(() => setUnseen(hasUnseen(dailyNews, dailyPlaces)), [dailyNews, dailyPlaces]);
 
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -170,10 +173,14 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
       const order = new Map(saved.ids.map((id, i) => [id, i]));
       return places.filter((p) => order.has(p.id)).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
     }
-    if (!result) return places;
+    // Bienes raíces viven aparte («Casas en Villas»): explorar y buscar son para el día a día.
+    const daily = places.filter((p) => cById.get(p.constellation)?.isProperty !== true);
+    if (!result) return daily;
     const ids = new Set(result.matches.map((m) => m.placeId));
-    return places.filter((p) => ids.has(p.id));
-  }, [places, result, savedOnly, saved.ids]);
+    return daily.filter((p) => ids.has(p.id));
+  }, [places, result, savedOnly, saved.ids, cById]);
+  // Casas que salieron en la búsqueda: no se listan aquí, se invita a verlas en su sección.
+  const homeHits = result ? result.matches.filter((m) => cById.get(places.find((p) => p.id === m.placeId)?.constellation ?? "")?.isProperty).length : 0;
   const reasons = useMemo(() => new Map((result?.matches ?? []).map((m) => [m.placeId, m.reason])), [result]);
 
   // Lugares con ubicación: por distancia si sabemos dónde estás; si no, por relevancia o por nombre.
@@ -330,19 +337,10 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   const firstName = creator.name.split(" ")[0] ?? creator.name;
   const meFirst = me ? (me.name.trim().split(/\s+/)[0] ?? me.name) : "Tú";
   const noResults = result && result.matches.length === 0 && screen === "ask";
-  // Vivir aquí para vecinos: no es un botón fijo (casi nadie se está mudando).
-  // Aparece cuando hay algo para él: una oferta, su búsqueda activa o una casa nueva.
+  // Casas en Villas vive en «Tu cuenta», no a la vista. Solo sale en el inicio si alguien le ofreció una casa.
   const myWish = useGetMyHomeWish({ query: { queryKey: getGetMyHomeWishQueryKey(), enabled: !guest, staleTime: 60_000 } }).data?.wish;
-  const vivirChip = (() => {
-    if (guest) return null;
-    const offers = myWish?.offers.filter((o) => o.status === "sent").length ?? 0;
-    if (offers > 0) return offers === 1 ? "Te ofrecieron una casa" : `Te ofrecieron ${offers} casas`;
-    if (myWish?.status === "active") return "Tu próxima casa";
-    const since = Math.max(Number(store.get(VIVIR_SEEN_KEY) ?? 0), Date.now() - 7 * 86_400_000);
-    const fresh = places.filter((p) => isHome(p) && Date.parse(p.createdAt) > since).length;
-    if (fresh > 0) return fresh === 1 ? "Casa nueva en Villas" : `${fresh} casas nuevas en Villas`;
-    return null;
-  })();
+  const pendingOffers = myWish?.offers.filter((o) => o.status === "sent").length ?? 0;
+  const vivirChip = pendingOffers === 0 ? null : pendingOffers === 1 ? "Te ofrecieron una casa" : `Te ofrecieron ${pendingOffers} casas`;
   const tooManyGuestSearches = search.isError && (search.error as { status?: number } | null)?.status === 429;
 
   const status = (
@@ -407,7 +405,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                   setQuery(e.target.value);
                   if (result) setResult(null);
                 }}
-                placeholder={listening ? "Te escucho…" : guest ? "Tacos, café, casa en renta…" : "Plomero, tacos, casa en renta…"}
+                placeholder={listening ? "Te escucho…" : guest ? "Tacos, café, farmacia…" : "Plomero, tacos, farmacia…"}
                 aria-label="Buscar en Villas"
                 enterKeyHint="search"
                 maxLength={400}
@@ -703,7 +701,9 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                     : exploring
                       ? `${shown.length} ${shown.length === 1 ? "lugar" : "lugares"}${me_at ? ", lo más cerca primero" : ""}`
                       : searching
-                        ? `${shown.length} ${shown.length === 1 ? "resultado" : "resultados"}, del mejor match al menor`
+                        ? shown.length === 0 && homeHits > 0
+                          ? "Lo que buscas está en Casas en Villas"
+                          : `${shown.length} ${shown.length === 1 ? "resultado" : "resultados"}, del mejor match al menor`
                       : `${withDistance.length} ${withDistance.length === 1 ? "lugar" : "lugares"}${homes.length ? `, ${homes.length} ${homes.length === 1 ? "casa" : "casas"}` : ""}${atHome.length ? `, ${atHome.length} a domicilio` : ""}${outside.length ? `, ${outside.length} fuera de Villas` : ""}${me_at ? ", por distancia" : ""}`}
                 </span>
                 <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold text-primary">
@@ -831,7 +831,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                       />
                     );
                   })}
-                  {MOVING_QUERY.test(query) && (
+                  {(homeHits > 0 || MOVING_QUERY.test(query)) && (
                     <li className="pt-3">
                       <Link
                         href="/vivir"
@@ -840,14 +840,20 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                         <Home size={22} className="shrink-0 text-casas" aria-hidden />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[15px] font-black text-casas">
-                            {guest ? "¿Buscas casa en Villas?" : "¿Te quieres mudar dentro de Villas?"}
+                            {homeHits > 0
+                              ? `${homeHits === 1 ? "Una casa va" : `${homeHits} casas van`} con lo que buscas`
+                              : guest
+                                ? "¿Buscas casa en Villas?"
+                                : "¿Te cambias de casa?"}
                           </span>
-                          <span className="block text-xs text-muted">Cuéntanos cómo la quieres y te la ofrecen.</span>
+                          <span className="block text-xs text-muted">
+                            {homeHits > 0 ? "Míralas en Casas en Villas." : "Cuéntanos cómo la quieres y te la ofrecen."}
+                          </span>
                         </span>
                       </Link>
                     </li>
                   )}
-                  {!isLoading && ranked.length === 0 && !intro && (
+                  {!isLoading && ranked.length === 0 && !intro && homeHits === 0 && (
                     <li className="py-6 text-center text-sm text-muted">
                       No encontré nada así. Prueba con otras palabras.
                     </li>
@@ -976,8 +982,8 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
       )}
       {novedadesOpen && (
         <NovedadesSheet
-          news={news}
-          places={places}
+          news={dailyNews}
+          places={dailyPlaces}
           constellations={cById}
           onOpen={(id) => {
             setNovedadesOpen(false);

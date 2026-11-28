@@ -10,7 +10,6 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { store } from "@/lib/storage";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetMyHomeWish,
@@ -34,7 +33,7 @@ import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
 import { errorMessage } from "@/pages/AccessPages";
-import { DETAIL_HINTS, VIVIR_SEEN_KEY, detailLabel, liveDetail, money, waLink } from "@/lib/vivir";
+import { DETAIL_HINTS, detailLabel, liveDetail, money, waLink } from "@/lib/vivir";
 
 const CASAS = "#E6C882";
 
@@ -90,10 +89,6 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
   useEffect(() => {
     scroller.current?.scrollTo?.({ top: 0 });
   }, [screenKey]);
-  // Lo publicado hasta hoy ya no cuenta como «casa nueva» en el inicio.
-  useEffect(() => {
-    store.set(VIVIR_SEEN_KEY, String(Date.now()));
-  }, []);
 
   const refresh = (w?: MyHomeWish) => {
     if (w) qc.setQueryData(getGetMyHomeWishQueryKey(), { wish: w, isResident });
@@ -209,7 +204,7 @@ function Intro({
 }: {
   title: string;
   isResident: boolean;
-  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null }>;
+  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null; createdAt: string }>;
   nearby: { groups: Array<{ id: string; name: string; count: number; color: string }>; welcome: number };
   colorOf: (constellation: string) => string;
   creator: Creator;
@@ -219,7 +214,10 @@ function Intro({
 }) {
   const creatorFirst = creator.name.split(" ")[0] ?? creator.name;
   const [op, setOp] = useState<"todas" | "renta" | "venta">("todas");
-  const shown = homes.filter((h) => op === "todas" || h.operation === op);
+  // Las nuevas primero.
+  const shown = homes
+    .filter((h) => op === "todas" || h.operation === op)
+    .sort((a, b) => Number(isNew(b.createdAt)) - Number(isNew(a.createdAt)));
   const counts = { renta: homes.filter((h) => h.operation === "renta").length, venta: homes.filter((h) => h.operation === "venta").length };
   const nearbyTotal = nearby.groups.reduce((a, b) => a + b.count, 0);
 
@@ -274,6 +272,7 @@ function Intro({
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-black tracking-wider" style={{ color: CASAS }}>
                       {h.operation === "renta" ? "EN RENTA" : h.operation === "venta" ? "EN VENTA" : h.category.toUpperCase()}
+                      {isNew(h.createdAt) && <span className="ml-1.5 rounded-full bg-casas px-1.5 py-px text-[10px] text-space">NUEVA</span>}
                     </span>
                     <span className="line-clamp-1 block text-[15px] font-bold">{h.name}</span>
                     {h.teaser && <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink/80">{h.teaser}</span>}
@@ -830,3 +829,6 @@ function MatchDone({ answer, creator, onBack }: { answer: HomeOfferAnswerResult 
     </main>
   );
 }
+
+/** Las novedades de casas viven aquí, no en las del inicio: publicadas en los últimos 7 días. */
+const isNew = (iso: string) => Date.now() - Date.parse(iso) < 7 * 86_400_000;
