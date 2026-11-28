@@ -1,8 +1,9 @@
+import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import { useLogout, getGetMeQueryKey, type Me, type SkyPass } from "@workspace/api-client-react";
-import { ChevronRight, Gift, LogOut, Megaphone, X } from "lucide-react";
+import { ChevronRight, Gift, Home, LogOut, Megaphone, X } from "lucide-react";
 import { expiresLabel } from "@/lib/passes";
 
 /** Link que va dentro del QR: el comercio lo abre con la cámara normal de su celular. */
@@ -96,6 +97,16 @@ export function MeSheet({
         </div>
         {memberCode ? <Credential code={memberCode} name={me.name} /> : <p className="mb-5 text-sm text-muted">Cargando tu credencial…</p>}
         <Gifts passes={passes} onOpenPlace={onOpenPlace} />
+        <Link
+          href="/vivir"
+          className="mb-3 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-casas/40 bg-casas/5 px-4 text-left"
+        >
+          <Home size={20} className="shrink-0 text-casas" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold text-casas">Casas en Villas</span>
+            <span className="block text-xs text-muted">¿Te cambias de casa? Mira las que hay o cuéntanos cómo la quieres.</span>
+          </span>
+        </Link>
         <button
           onClick={onReport}
           className="mb-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-white/15 font-bold text-primary"
