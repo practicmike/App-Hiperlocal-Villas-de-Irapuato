@@ -3355,7 +3355,31 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/MyHomeOffer"
-          required: [id, text, publicText, status, expiresAt, createdAt, detail, liveOffers, maxLiveOffers, offers]
+            suggestions:
+              type: array
+              description: Casas ya publicadas que le quedan, sin esperar a que alguien se las ofrezca
+              items:
+                $ref: "#/components/schemas/HomeSuggestion"
+          required: [id, text, publicText, status, expiresAt, createdAt, detail, liveOffers, maxLiveOffers, offers, suggestions]
+    HomeSuggestion:
+      type: object
+      properties:
+        placeId:
+          type: string
+          format: uuid
+        placeName:
+          type: string
+        priceLabel:
+          type: [string, "null"]
+        operation:
+          type: [string, "null"]
+        zone:
+          type: [string, "null"]
+        imageUrl:
+          type: [string, "null"]
+        match:
+          $ref: "#/components/schemas/HomeMatch"
+      required: [placeId, placeName, priceLabel, operation, zone, imageUrl, match]
     MyHomeWishState:
       type: object
       properties:

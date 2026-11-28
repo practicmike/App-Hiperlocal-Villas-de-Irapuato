@@ -68,6 +68,7 @@ export * from './homeOfferInput';
 export * from './homeOfferStatus';
 export * from './homeOfferVia';
 export * from './homeOperation';
+export * from './homeSuggestion';
 export * from './homeWishFacts';
 export * from './homeWishInput';
 export * from './homeWishStatus';

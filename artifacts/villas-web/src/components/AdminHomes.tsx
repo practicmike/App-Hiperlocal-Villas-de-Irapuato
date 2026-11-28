@@ -48,6 +48,7 @@ export function AdminHomes() {
         Revisa que el texto público no traiga datos personales.
         {matches > 0 && <b className="text-ai"> Tienes {matches} por presentar (ver Interesados).</b>}
       </p>
+      <Demand wishes={data.wishes.filter((w) => w.status !== "hidden")} />
       <div className="flex gap-2">
         {(
           [
@@ -231,5 +232,94 @@ function WishAdmin({ wish, homes, offerers }: { wish: AdminHomeWish; homes: Offe
         </div>
       )}
     </div>
+  );
+}
+
+// ------------------------------------------------------------- estudio de mercado
+
+const RENT_BUCKETS: Array<[number, string]> = [[8000, "menos de $8 mil"], [12000, "$8 a $12 mil"], [16000, "$12 a $16 mil"], [20000, "$16 a $20 mil"], [Infinity, "más de $20 mil"]];
+const BUY_BUCKETS: Array<[number, string]> = [[2e6, "menos de $2 M"], [3e6, "$2 a $3 M"], [4e6, "$3 a $4 M"], [5e6, "$4 a $5 M"], [Infinity, "más de $5 M"]];
+const bucketOf = (n: number, b: Array<[number, string]>) => b.find(([max]) => n < max)![1];
+const tally = (xs: string[]) => {
+  const m = new Map<string, number>();
+  for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+};
+
+/**
+ * Qué está buscando la gente, en números: renta o compra, presupuesto, recámaras,
+ * lo que más piden y la demanda que ninguna casa publicada cubre (qué casas conseguir).
+ */
+function Demand({ wishes }: { wishes: AdminHomeWish[] }) {
+  const [open, setOpen] = useState(true);
+  if (wishes.length === 0) return null;
+  const rent = wishes.filter((w) => w.operation === "renta");
+  const buy = wishes.filter((w) => w.operation === "venta");
+  const residents = wishes.filter((w) => w.isResident).length;
+  const budgets = [
+    ...tally(rent.filter((w) => w.budgetMax).map((w) => `Rentar ${bucketOf(w.budgetMax!, RENT_BUCKETS)}`)),
+    ...tally(buy.filter((w) => w.budgetMax).map((w) => `Comprar ${bucketOf(w.budgetMax!, BUY_BUCKETS)}`)),
+  ].sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const rooms = tally(wishes.filter((w) => w.bedrooms).map((w) => `${w.bedrooms! >= 4 ? "4 o más" : w.bedrooms} rec.`));
+  const tags = tally(wishes.flatMap((w) => w.tags)).slice(0, 6);
+  // Activas a las que ninguna casa publicada les queda arriba del 50%.
+  const unmet = wishes.filter((w) => w.status === "active" && (w.matches[0]?.score ?? 0) < 50);
+
+  const Row = ({ label, items }: { label: string; items: Array<[string, number]> }) =>
+    items.length ? (
+      <div>
+        <p className="text-xs font-black uppercase tracking-wide text-muted">{label}</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {items.map(([k, n]) => (
+            <span key={k} className="rounded-full bg-space-2 px-2.5 py-1 text-xs">
+              {k} <b className="text-casas">{n}</b>
+            </span>
+          ))}
+        </div>
+      </div>
+    ) : null;
+
+  return (
+    <section className="rounded-3xl border border-casas/40 bg-panel p-4">
+      <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between text-left">
+        <span className="font-black">Qué está buscando la gente</span>
+        <span className="text-xs text-muted">{wishes.length} búsquedas · {open ? "ocultar" : "ver"}</span>
+      </button>
+      {open && (
+        <div className="mt-3 space-y-3 text-sm">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[
+              ["Rentar", rent.length],
+              ["Comprar", buy.length],
+              ["Sin decir", wishes.length - rent.length - buy.length],
+            ].map(([k, n]) => (
+              <div key={k} className="rounded-2xl bg-space-2/70 py-2">
+                <p className="text-xl font-black text-casas">{n}</p>
+                <p className="text-xs text-muted">{k}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted">
+            {residents} ya viven en Villas · {wishes.length - residents} quieren llegar
+          </p>
+          <Row label="Presupuesto" items={budgets} />
+          <Row label="Recámaras" items={rooms} />
+          <Row label="Lo que más piden" items={tags} />
+          {unmet.length > 0 && (
+            <div className="rounded-2xl bg-alert/10 p-3">
+              <p className="text-xs font-black uppercase tracking-wide text-alert">Sin casa que les quede · {unmet.length}</p>
+              <p className="mt-0.5 text-xs text-muted">Ninguna casa publicada les queda arriba del 50%. Esto es lo que conviene conseguir.</p>
+              <ul className="mt-2 space-y-1 text-xs">
+                {unmet.slice(0, 5).map((w) => (
+                  <li key={w.id} className="line-clamp-1">
+                    · {[w.operation === "renta" ? "Rentar" : w.operation === "venta" ? "Comprar" : null, w.bedrooms ? `${w.bedrooms} rec.` : null, w.budgetMax ? `hasta ${money(w.budgetMax)}` : null, ...w.tags].filter(Boolean).join(" · ") || w.publicText.slice(0, 80)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

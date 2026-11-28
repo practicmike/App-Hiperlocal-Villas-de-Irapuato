@@ -1351,6 +1351,20 @@ export interface MyHomeOffer {
   createdAt: string;
 }
 
+export interface HomeSuggestion {
+  placeId: string;
+  placeName: string;
+  /** @nullable */
+  priceLabel: string | null;
+  /** @nullable */
+  operation: string | null;
+  /** @nullable */
+  zone: string | null;
+  /** @nullable */
+  imageUrl: string | null;
+  match: HomeMatch;
+}
+
 export type MyHomeWish = HomeWishFacts & {
   id: string;
   text: string;
@@ -1363,6 +1377,8 @@ export type MyHomeWish = HomeWishFacts & {
   liveOffers: number;
   maxLiveOffers: number;
   offers: MyHomeOffer[];
+  /** Casas ya publicadas que le quedan, sin esperar a que alguien se las ofrezca */
+  suggestions: HomeSuggestion[];
 };
 
 export interface MyHomeWishState {
