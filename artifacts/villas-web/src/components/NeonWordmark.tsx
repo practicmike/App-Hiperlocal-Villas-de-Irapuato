@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Moon, Sun } from "lucide-react";
 import { store } from "@/lib/storage";
 
 /**
  * «OrbiTú» como en los carteles de Villas: letras verde fluorescente que brillan de noche.
- * De noche se prenden solas (7 pm a 7 am); el botón de sol y luna las prende o apaga a mano.
+ * De noche se prenden solas (7 pm a 7 am). Tocar el nombre lo prende o apaga: no se anuncia,
+ * se descubre.
  */
 const KEY = "orbitu_neon";
 const nightNow = () => {
@@ -25,25 +25,18 @@ export function NeonWordmark() {
     if (next) setFlick((n) => n + 1);
   };
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 overflow-visible">
-      <p className="whitespace-nowrap text-[22px] font-black leading-none">
-        <span key={flick} className={on ? "neon-on" : "neon-off"}>
-          OrbiTú
-        </span>{" "}
-        <span className="text-base font-normal text-muted">Villas</span>
-      </p>
+    <p className="min-w-0 flex-1 whitespace-nowrap text-[22px] font-black leading-none">
       <button
         onClick={toggle}
         aria-pressed={on}
-        aria-label={on ? "Apagar el neón" : "Prender el neón"}
-        className={`relative flex h-8 w-14 shrink-0 items-center rounded-full border transition-colors ${on ? "border-[#39ff14]/60 bg-[#0d2a0d]" : "border-white/15 bg-panel/80"}`}
+        aria-label="OrbiTú"
+        className="-m-2 p-2 [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-[#39ff14]/50"
       >
-        <span
-          className={`absolute grid h-6 w-6 place-items-center rounded-full transition-all duration-300 ${on ? "left-[26px] bg-[#39ff14] text-space shadow-[0_0_10px_#39ff14]" : "left-1 bg-casas text-space"}`}
-        >
-          {on ? <Moon size={14} aria-hidden /> : <Sun size={14} aria-hidden />}
+        <span key={flick} className={on ? "neon-on" : "neon-off"}>
+          OrbiTú
         </span>
-      </button>
-    </div>
+      </button>{" "}
+      <span className="text-base font-normal text-muted">Villas</span>
+    </p>
   );
 }
