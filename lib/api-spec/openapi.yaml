@@ -3607,7 +3607,22 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/OffererHome"
-      required: [wishes, homes]
+        offerers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminHomeOfferer"
+      required: [wishes, homes, offerers]
+    AdminHomeOfferer:
+      type: object
+      properties:
+        placeId:
+          type: string
+          format: uuid
+        contactName:
+          type: [string, "null"]
+        whatsapp:
+          type: string
+      required: [placeId, contactName, whatsapp]
     AdminHomeWishUpdate:
       type: object
       properties:

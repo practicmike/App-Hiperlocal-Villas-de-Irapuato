@@ -2786,6 +2786,11 @@ export const AdminListHomesResponse = zod.object({
   "priceLabel": zod.string().nullable(),
   "bedrooms": zod.number().int().nullable(),
   "description": zod.string()
+})),
+  "offerers": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "contactName": zod.string().nullable(),
+  "whatsapp": zod.string()
 }))
 })
 

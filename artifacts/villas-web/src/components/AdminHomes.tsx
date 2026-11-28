@@ -13,8 +13,9 @@ import {
   useAdminOfferHome,
   type AdminHomeWish,
   type OffererHome,
+  type AdminHomeOfferer,
 } from "@workspace/api-client-react";
-import { EyeOff, Eye, MessageCircle, Send } from "lucide-react";
+import { BellRing, EyeOff, Eye, MessageCircle, Send } from "lucide-react";
 import { errorMessage } from "@/pages/AccessPages";
 import { money, waLink } from "@/lib/vivir";
 
@@ -67,7 +68,7 @@ export function AdminHomes() {
       <ul className="space-y-3">
         {list.map((w) => (
           <li key={w.id}>
-            <WishAdmin wish={w} homes={data.homes} />
+            <WishAdmin wish={w} homes={data.homes} offerers={data.offerers} />
           </li>
         ))}
       </ul>
@@ -75,7 +76,7 @@ export function AdminHomes() {
   );
 }
 
-function WishAdmin({ wish, homes }: { wish: AdminHomeWish; homes: OffererHome[] }) {
+function WishAdmin({ wish, homes, offerers }: { wish: AdminHomeWish; homes: OffererHome[]; offerers: AdminHomeOfferer[] }) {
   const qc = useQueryClient();
   const refresh = () => void qc.invalidateQueries({ queryKey: getAdminListHomesQueryKey() });
   const [publicText, setPublicText] = useState(wish.publicText);
@@ -84,6 +85,19 @@ function WishAdmin({ wish, homes }: { wish: AdminHomeWish; homes: OffererHome[] 
   const offer = useAdminOfferHome({ mutation: { onSuccess: refresh } });
   const offered = new Set(wish.offers.map((o) => o.placeName));
   const nameOf = (id: string) => homes.find((h) => h.placeId === id)?.name ?? "Casa";
+  /** Quien ofrece la casa no recibe avisos de OrbiTú: se lo dices tú por WhatsApp, ya escrito. */
+  const notifyLink = (placeId: string, score: number) => {
+    const o = offerers.find((x) => x.placeId === placeId);
+    if (!o) return null;
+    // «Sr. Mendoza» completo; «Ana López» solo el nombre.
+    const first = o.contactName?.split(" ")[0] ?? "";
+    const hi = o.contactName ? `Hola ${first.endsWith(".") ? o.contactName : first}` : "Hola";
+    const want = wish.publicText.length > 160 ? `${wish.publicText.slice(0, 160).trim()}…` : wish.publicText;
+    return waLink(
+      o.whatsapp,
+      `${hi}, soy Mike de OrbiTú Villas. Alguien busca casa en Villas y «${nameOf(placeId)}» le queda en un ${score}%. Esto es lo que busca: «${want}». Abre tu link de OrbiTú, en «Buscan», y ofrécesela si te late.`,
+    );
+  };
   const facts = [
     wish.operation === "renta" ? "Renta" : wish.operation === "venta" ? "Compra" : "¿Renta o compra?",
     wish.bedrooms ? `${wish.bedrooms}+ rec.` : null,
@@ -158,6 +172,7 @@ function WishAdmin({ wish, homes }: { wish: AdminHomeWish; homes: OffererHome[] 
       {wish.status === "active" && wish.matches.length > 0 && (
         <div className="mt-4">
           <p className="text-xs font-black uppercase tracking-wide text-muted">Le quedan</p>
+          <p className="text-xs text-muted">«Avisar» le escribe por WhatsApp a quien ofrece la casa; «Ofrecer» se la ofreces tú.</p>
           <ul className="mt-2 space-y-1.5">
             {wish.matches.map((m) => (
               <li key={m.placeId} className="flex items-center justify-between gap-2 text-sm">
@@ -169,6 +184,18 @@ function WishAdmin({ wish, homes }: { wish: AdminHomeWish; homes: OffererHome[] 
                 {offered.has(nameOf(m.placeId)) ? (
                   <span className="shrink-0 text-xs text-muted">Ofrecida</span>
                 ) : (
+                  <span className="flex shrink-0 gap-1.5">
+                  {notifyLink(m.placeId, m.score) && (
+                    <a
+                      href={notifyLink(m.placeId, m.score)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Avisarle a quien la ofrece"
+                      className="flex items-center gap-1 rounded-lg border border-[#25D366]/60 px-2.5 py-1.5 text-xs font-bold text-[#25D366]"
+                    >
+                      <BellRing size={12} /> Avisar
+                    </a>
+                  )}
                   <button
                     disabled={offer.isPending}
                     onClick={() => offer.mutate({ data: { wishId: wish.id, placeId: m.placeId, message: null } })}
@@ -176,6 +203,7 @@ function WishAdmin({ wish, homes }: { wish: AdminHomeWish; homes: OffererHome[] 
                   >
                     <Send size={12} /> Ofrecer
                   </button>
+                  </span>
                 )}
               </li>
             ))}

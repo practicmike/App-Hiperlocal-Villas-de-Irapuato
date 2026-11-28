@@ -10,6 +10,7 @@ export * from './accessKey';
 export * from './adminComplaint';
 export * from './adminConstellation';
 export * from './adminHomeOffer';
+export * from './adminHomeOfferer';
 export * from './adminHomeOfferSentBy';
 export * from './adminHomes';
 export * from './adminHomeWish';
