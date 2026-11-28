@@ -331,8 +331,23 @@ body {
   24% { opacity: 0.5; }
   32%, 100% { opacity: 1; }
 }
+/* Como letrero real: de vez en cuando «pierde energía» un instante y vuelve. */
+.neon-on.neon-sputter {
+  animation: neon-sputter 1.1s linear 1 both;
+}
+@keyframes neon-sputter {
+  0% { opacity: 1; }
+  6% { opacity: 0.25; text-shadow: none; }
+  10% { opacity: 1; }
+  16% { opacity: 0.45; text-shadow: 0 0 2px #39ff14; }
+  22% { opacity: 1; }
+  48% { opacity: 1; }
+  52% { opacity: 0.6; text-shadow: 0 0 3px #39ff14; }
+  60%, 100% { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .neon-on { animation: none; }
+  .neon-on,
+  .neon-on.neon-sputter { animation: none; }
 }
 
 /* Estrellas que se prenden con el neón. */
@@ -345,15 +360,18 @@ body {
 }
 .neon-star-on {
   box-shadow: 0 0 4px #fff, 0 0 9px #39ff14, 0 0 16px rgba(57, 255, 20, 0.6);
-  animation: star-on 0.7s ease-out both, star-twinkle 3.2s ease-in-out infinite alternate;
+  /* Cada estrella con su propio ritmo (duración por estrella en --tw): se atenúan y vuelven a brillar. */
+  animation: star-on 0.7s ease-out backwards, star-twinkle var(--tw, 3.5s) ease-in-out infinite;
 }
 @keyframes star-on {
   from { opacity: 0; transform: scale(0.3); }
   to { opacity: 0.95; transform: scale(1); }
 }
 @keyframes star-twinkle {
-  0%, 100% { opacity: 0.95; }
-  50% { opacity: 0.55; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  40% { opacity: 0.15; transform: scale(0.6); }
+  55% { opacity: 0.2; transform: scale(0.65); }
+  80% { opacity: 0.9; transform: scale(1.1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .neon-star-on { animation: none; opacity: 0.9; }
