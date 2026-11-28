@@ -29,6 +29,8 @@ import { ArrowRightLeft, Camera, Check, Gift, Handshake, Store, Star } from "luc
 import { Shell, errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { HomesOfferer } from "@/components/HomesOfferer";
+import { CatalogEditor } from "@/components/CatalogEditor";
+import { MerchantPhotos } from "@/components/MerchantPhotos";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("es-MX", { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -137,6 +139,14 @@ export function MerchantHomePage() {
           }}
           examples={m.kind === "oficio" ? "Esta semana tengo espacio el jueves · Promoción en mantenimiento" : undefined}
         />
+      </div>
+
+      <div className="mb-4">
+        <CatalogEditor />
+      </div>
+
+      <div className="mb-4">
+        <MerchantPhotos creatorName={creator.data?.name ?? "Mike"} />
       </div>
 
       {m.slug && (

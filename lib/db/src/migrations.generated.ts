@@ -201,5 +201,14 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
       "CREATE INDEX \"home_wishes_resident_idx\" ON \"home_wishes\" USING btree (\"resident_id\");",
       "CREATE INDEX \"home_wishes_status_idx\" ON \"home_wishes\" USING btree (\"status\");"
     ]
+  },
+  {
+    "tag": "0017_catalogo",
+    "statements": [
+      "CREATE TABLE \"catalog_items\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"place_id\" uuid NOT NULL,\n\t\"section\" text DEFAULT '' NOT NULL,\n\t\"name\" text NOT NULL,\n\t\"description\" text DEFAULT '' NOT NULL,\n\t\"price\" integer,\n\t\"available\" boolean DEFAULT true NOT NULL,\n\t\"position\" integer DEFAULT 0 NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"updated_at\" timestamp with time zone DEFAULT now() NOT NULL\n);",
+      "ALTER TABLE \"place_photos\" ADD COLUMN \"uploaded_by\" text DEFAULT 'creador' NOT NULL;",
+      "ALTER TABLE \"catalog_items\" ADD CONSTRAINT \"catalog_items_place_id_places_id_fk\" FOREIGN KEY (\"place_id\") REFERENCES \"public\".\"places\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+      "CREATE INDEX \"catalog_items_place_idx\" ON \"catalog_items\" USING btree (\"place_id\",\"position\");"
+    ]
   }
 ];

@@ -17,6 +17,7 @@ export const PUSH_KINDS = [
   { id: "vivir", label: "Alguien busca casa en Villas", hint: "Revisa que no traiga datos personales", ignoresQuiet: false },
   { id: "aviso_auto", label: "Aviso publicado solo", hint: "3 vecinos reportaron lo mismo y ya está público sin confirmar", ignoresQuiet: false },
   { id: "reporte", label: "Primer reporte de un vecino", hint: "Agua, luz, calle cerrada… para que no esperen a 3", ignoresQuiet: false },
+  { id: "foto", label: "Foto nueva de un negocio", hint: "Revisa que se vea bien; la portada la decides tú", ignoresQuiet: false },
   { id: "queja", label: "Queja de un vecino", hint: "Privada, sobre un negocio", ignoresQuiet: false },
   { id: "solicitud", label: "Alguien pide entrar", hint: "Vecino nuevo esperando aprobación", ignoresQuiet: false },
   { id: "recomendacion", label: "Recomendación o propuesta", hint: "Un vecino no encontró algo y te dejó una idea", ignoresQuiet: false },

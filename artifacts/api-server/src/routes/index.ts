@@ -8,6 +8,7 @@ import merchantRouter from "./merchant";
 import noticesRouter from "./notices";
 import pushRouter from "./push";
 import homesRouter from "./homes";
+import catalogRouter from "./catalog";
 
 const router: IRouter = Router();
 
@@ -19,6 +20,7 @@ router.use(merchantRouter);
 router.use(pushRouter);
 router.use(noticesRouter);
 router.use(homesRouter);
+router.use(catalogRouter);
 router.use(universeRouter);
 router.use(adminRouter);
 

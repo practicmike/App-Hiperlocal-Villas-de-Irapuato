@@ -230,6 +230,8 @@ export const placePhotosTable = pgTable(
     width: integer("width").notNull(),
     height: integer("height").notNull(),
     data: bytea("data").notNull(),
+    /** Quién la subió: el creador decide la portada; el negocio solo agrega o borra las suyas. */
+    uploadedBy: text("uploaded_by", { enum: ["creador", "comercio"] }).notNull().default("creador"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("place_photos_place_idx").on(t.placeId, t.position)],

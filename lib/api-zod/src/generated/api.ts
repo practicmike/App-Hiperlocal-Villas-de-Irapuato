@@ -435,6 +435,165 @@ export const MerchantNewsPhotoResponse = zod.object({
 })
 
 
+/**
+ * @summary El catálogo del negocio (solo negocios con servicio a domicilio dentro de Villas)
+ */
+export const MerchantGetCatalogResponse = zod.object({
+  "enabled": zod.boolean().describe('Solo negocios con servicio a domicilio dentro de Villas'),
+  "aiEnabled": zod.boolean(),
+  "max": zod.number().int(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "section": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number().int().nullable(),
+  "available": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Agrega productos (uno a mano o varios leídos de la foto del menú)
+ */
+export const merchantAddCatalogItemsBodyItemsItemSectionMax = 60;
+
+export const merchantAddCatalogItemsBodyItemsItemNameMax = 80;
+
+export const merchantAddCatalogItemsBodyItemsItemDescriptionMax = 200;
+
+export const merchantAddCatalogItemsBodyItemsItemPriceMin = 0;
+export const merchantAddCatalogItemsBodyItemsItemPriceMax = 100000;
+
+export const merchantAddCatalogItemsBodyItemsMax = 120;
+
+
+
+export const MerchantAddCatalogItemsBody = zod.object({
+  "items": zod.array(zod.object({
+  "section": zod.string().max(merchantAddCatalogItemsBodyItemsItemSectionMax).optional(),
+  "name": zod.string().min(1).max(merchantAddCatalogItemsBodyItemsItemNameMax),
+  "description": zod.string().max(merchantAddCatalogItemsBodyItemsItemDescriptionMax).optional(),
+  "price": zod.number().int().min(merchantAddCatalogItemsBodyItemsItemPriceMin).max(merchantAddCatalogItemsBodyItemsItemPriceMax).nullable(),
+  "available": zod.boolean().optional()
+})).max(merchantAddCatalogItemsBodyItemsMax)
+})
+
+export const MerchantAddCatalogItemsResponse = zod.object({
+  "enabled": zod.boolean().describe('Solo negocios con servicio a domicilio dentro de Villas'),
+  "aiEnabled": zod.boolean(),
+  "max": zod.number().int(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "section": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number().int().nullable(),
+  "available": zod.boolean()
+}))
+})
+
+
+export const MerchantUpdateCatalogItemParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const merchantUpdateCatalogItemBodySectionMax = 60;
+
+export const merchantUpdateCatalogItemBodyNameMax = 80;
+
+export const merchantUpdateCatalogItemBodyDescriptionMax = 200;
+
+export const merchantUpdateCatalogItemBodyPriceMin = 0;
+export const merchantUpdateCatalogItemBodyPriceMax = 100000;
+
+
+
+export const MerchantUpdateCatalogItemBody = zod.object({
+  "section": zod.string().max(merchantUpdateCatalogItemBodySectionMax).optional(),
+  "name": zod.string().min(1).max(merchantUpdateCatalogItemBodyNameMax),
+  "description": zod.string().max(merchantUpdateCatalogItemBodyDescriptionMax).optional(),
+  "price": zod.number().int().min(merchantUpdateCatalogItemBodyPriceMin).max(merchantUpdateCatalogItemBodyPriceMax).nullable(),
+  "available": zod.boolean().optional()
+})
+
+export const MerchantUpdateCatalogItemResponse = zod.object({
+  "id": zod.string(),
+  "section": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number().int().nullable(),
+  "available": zod.boolean()
+})
+
+
+export const MerchantDeleteCatalogItemParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const MerchantDeleteCatalogItemResponse = zod.void()
+
+
+/**
+ * @summary La IA lee la foto del menú y devuelve productos para revisar (no guarda nada)
+ */
+export const merchantScanCatalogResponseItemsItemSectionMax = 60;
+
+export const merchantScanCatalogResponseItemsItemNameMax = 80;
+
+export const merchantScanCatalogResponseItemsItemDescriptionMax = 200;
+
+export const merchantScanCatalogResponseItemsItemPriceMin = 0;
+export const merchantScanCatalogResponseItemsItemPriceMax = 100000;
+
+export const merchantScanCatalogResponseItemsMax = 120;
+
+
+
+export const MerchantScanCatalogResponse = zod.object({
+  "items": zod.array(zod.object({
+  "section": zod.string().max(merchantScanCatalogResponseItemsItemSectionMax).optional(),
+  "name": zod.string().min(1).max(merchantScanCatalogResponseItemsItemNameMax),
+  "description": zod.string().max(merchantScanCatalogResponseItemsItemDescriptionMax).optional(),
+  "price": zod.number().int().min(merchantScanCatalogResponseItemsItemPriceMin).max(merchantScanCatalogResponseItemsItemPriceMax).nullable(),
+  "available": zod.boolean().optional()
+})).max(merchantScanCatalogResponseItemsMax)
+})
+
+
+export const MerchantGetPhotosResponse = zod.object({
+  "max": zod.number().int(),
+  "photos": zod.array(zod.object({
+  "id": zod.string(),
+  "url": zod.string(),
+  "width": zod.number().int(),
+  "height": zod.number().int(),
+  "mine": zod.boolean().describe('La subió el negocio (la puede borrar)')
+}))
+})
+
+
+/**
+ * @summary El negocio sube una foto de su lugar (la portada la decide el creador)
+ */
+export const MerchantUploadPhotoResponse = zod.object({
+  "id": zod.string(),
+  "url": zod.string(),
+  "width": zod.number().int(),
+  "height": zod.number().int()
+})
+
+
+/**
+ * @summary Borra una foto que subió el propio negocio
+ */
+export const MerchantDeletePhotoParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const MerchantDeletePhotoResponse = zod.void()
+
+
 export const AdminListNewsResponseItem = zod.object({
   "id": zod.string(),
   "placeId": zod.string(),
@@ -526,6 +685,7 @@ export const getSharedPlaceResponseParkingMax = 50;
 
 
 export const GetSharedPlaceResponse = zod.object({
+  "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
   "name": zod.string(),
@@ -661,6 +821,7 @@ export const getPlaceResponseParkingMax = 50;
 
 
 export const GetPlaceResponse = zod.object({
+  "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
   "name": zod.string(),
@@ -723,6 +884,25 @@ export const GetPlaceResponse = zod.object({
 
 
 /**
+ * @summary Catálogo para armar un pedido por WhatsApp (solo vecinos)
+ */
+export const GetPlaceCatalogParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const GetPlaceCatalogResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "section": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number().int().nullable(),
+  "available": zod.boolean()
+}))
+})
+
+
+/**
  * @summary Lo recomiendo
  */
 export const EndorsePlaceParams = zod.object({
@@ -756,6 +936,7 @@ export const endorsePlaceResponseParkingMax = 50;
 
 
 export const EndorsePlaceResponse = zod.object({
+  "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
   "name": zod.string(),
@@ -844,6 +1025,7 @@ export const removeEndorsementResponseParkingMax = 50;
 
 
 export const RemoveEndorsementResponse = zod.object({
+  "hasCatalog": zod.boolean().describe('Tiene catálogo para pedir por WhatsApp (solo vecinos lo ven)'),
   "id": zod.string(),
   "constellation": zod.string().describe('Id de la constelación (hogar, resolver, …)'),
   "name": zod.string(),

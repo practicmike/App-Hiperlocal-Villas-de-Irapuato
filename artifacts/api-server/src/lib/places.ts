@@ -8,6 +8,8 @@ import { activeNews } from "./news";
 import { placeEmbeddingText } from "./search-core";
 import { logger } from "./logger";
 import { livePassTo } from "./passes";
+import { canHaveCatalog } from "./catalog-core";
+import { catalogItemsTable } from "@workspace/db";
 
 /** Conteo de recomendaciones por lugar, en una sola consulta. */
 export async function endorsementCounts(): Promise<Map<string, number>> {
@@ -93,6 +95,8 @@ export async function placeDetail(place: Place, viewerId: string | null, opts: {
     bathrooms: place.bathrooms,
     parking: place.parking,
     photos: (await photosByPlace([place.id])).get(place.id) ?? [],
+    // El catálogo es para pedir: solo vecinos con cuenta lo ven.
+    hasCatalog: viewerId !== null && canHaveCatalog(place) && (await hasItems(place.id)),
   };
   // Casas y depas: su ubicación no sale del servidor (ni radar ni «Cómo llegar»).
   if (isProperty) Object.assign(full, { lat: null, lng: null });
@@ -115,6 +119,15 @@ export async function placeDetail(place: Place, viewerId: string | null, opts: {
     endorserNames: [],
     locked: true,
   };
+}
+
+async function hasItems(placeId: string) {
+  const [row] = await db
+    .select({ id: catalogItemsTable.id })
+    .from(catalogItemsTable)
+    .where(eq(catalogItemsTable.placeId, placeId))
+    .limit(1);
+  return !!row;
 }
 
 export async function getActivePlace(id: string) {
