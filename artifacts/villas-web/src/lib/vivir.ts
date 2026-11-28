@@ -20,15 +20,21 @@ export function liveDetail(text: string): number {
 
 export const detailLabel = (n: number) => (n < 35 ? "Poco" : n < 70 ? "Bien" : "Muy bien");
 
-/** Frases para empezar a dar detalle: se agregan al final y la persona las termina. */
-export const DETAIL_HINTS: Array<{ label: string; starter: string }> = [
-  { label: "Presupuesto", starter: "Podemos pagar hasta $" },
-  { label: "Recámaras", starter: "Recámaras que necesitamos: " },
-  { label: "Cuándo", starter: "Nos gustaría mudarnos en " },
-  { label: "Quiénes son", starter: "Somos " },
-  { label: "Qué haces en el día", starter: "Entre semana " },
-  { label: "Qué quieres cerca", starter: "Nos gustaría estar cerca de " },
-  { label: "Qué no quieres", starter: "Preferimos que no " },
+const plain = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+const has = (re: RegExp) => ({ test: (t: string) => re.test(plain(t)) });
+
+/** Lo que más ayuda al match: se va palomeando solo mientras escribe o dicta. */
+export const DETAIL_CHECKS: Array<{ label: string; test: (t: string) => boolean }> = [
+  { label: "Rentar o comprar", ...has(/\b(rent|alquil|compr|credito|infonavit|fovissste)/) },
+  { label: "Presupuesto", ...has(/(\$\s?\d|\d\s?mil\b|\d+\s?millon|\d{1,3},\d{3}|hasta \d)/) },
+  { label: "Recámaras", ...has(/\b(\d|una|dos|tres|cuatro|cinco)\s+(recamaras?|cuartos?|habitaciones?)/) },
+  { label: "Quiénes son", ...has(/\b(somos|soy|vivo con|mi esposa|mi esposo|mi pareja|hijos?|bebe|mascota|perr|gat)/) },
+  { label: "Cuándo", ...has(/\b(ya|urgente|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|meses|semanas|sin prisa)\b/) },
+  { label: "Qué quieres cerca", ...has(/\bcerca de|escuela|primaria|kinder|colegio|parque|caseta|trabajo|oficina\b/) },
 ];
 
 export const money = (n: number) => `$${n.toLocaleString("es-MX")}`;

@@ -33,7 +33,7 @@ import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { FALLBACK, byId, placeConstellations } from "@/lib/constellations";
 import { useBackLayers } from "@/lib/back-stack";
 import { errorMessage } from "@/pages/AccessPages";
-import { DETAIL_HINTS, detailLabel, liveDetail, money, waLink } from "@/lib/vivir";
+import { DETAIL_CHECKS, detailLabel, liveDetail, money, waLink } from "@/lib/vivir";
 
 const CASAS = "#E6C882";
 
@@ -131,7 +131,7 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
       />
     );
   } else if (wish) {
-    body = <MyWish wish={wish} onEdit={() => setComposing(true)} onOpenOffer={setOpenOfferId} onChanged={refresh} />;
+    body = <MyWish wish={wish} onEdit={() => setComposing(true)} onOpenOffer={setOpenOfferId} onOpenHome={setPlaceId} onChanged={refresh} />;
   } else {
     body = (
       <Intro
@@ -360,6 +360,7 @@ function Compose({
   const needsContact = !isResident && !isEdit;
   const canSend = text.trim().length >= 20 && (!needsContact || (name.trim().length >= 2 && phone.replace(/\D/g, "").length >= 10));
 
+  /** El dictado se suma a lo ya escrito. */
   const append = (more: string) => {
     setText((t) => (t.trim() ? `${t.trim()} ${more}` : more));
     setTimeout(() => {
@@ -391,8 +392,8 @@ function Compose({
           placeholder={listening ? "Te escucho…" : EXAMPLE}
           className="w-full resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-muted/70"
         />
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <span className="text-xs text-muted">{listening ? "Te escucho… toca para terminar" : hasVoice ? "o díctalo" : ""}</span>
+        <div className="mt-2 flex items-center justify-end gap-2">
+          <span className="text-sm font-bold text-casas">{listening ? "Te escucho… toca para terminar" : hasVoice ? "o díctalo" : ""}</span>
           {hasVoice && (
             <VoiceButton
               serverAi={creator.aiEnabled}
@@ -421,19 +422,23 @@ function Compose({
       </div>
 
       <div className="mt-5">
-        <p className="text-xs text-muted">Puedes contar</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {DETAIL_HINTS.map((h) => (
-            <button
-              key={h.label}
-              type="button"
-              onClick={() => append(h.starter)}
-              className="min-h-10 rounded-full border border-white/15 bg-space-2/80 px-3 text-[13px]"
-            >
-              + {h.label}
-            </button>
-          ))}
-        </div>
+        <p className="text-xs text-muted">Lo que ayuda a encontrarla</p>
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {DETAIL_CHECKS.map((c) => {
+            const done = c.test(text);
+            return (
+              <li
+                key={c.label}
+                className={`flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] ${
+                  done ? "bg-confianza/15 font-bold text-confianza" : "border border-white/15 text-muted"
+                }`}
+              >
+                {done ? <Check size={14} aria-hidden /> : null}
+                {c.label}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       {needsContact && (
@@ -504,11 +509,13 @@ function MyWish({
   wish,
   onEdit,
   onOpenOffer,
+  onOpenHome,
   onChanged,
 }: {
   wish: MyHomeWish;
   onEdit: () => void;
   onOpenOffer: (id: string) => void;
+  onOpenHome: (placeId: string) => void;
   onChanged: (w?: MyHomeWish) => void;
 }) {
   const update = useUpdateMyHomeWish({ mutation: { onSuccess: (w) => onChanged(w) } });
@@ -614,11 +621,39 @@ function MyWish({
         {update.isError && <p className="mt-2 text-sm text-alert">{errorMessage(update.error, "No pude guardar. Revisa tu conexión.")}</p>}
       </section>
 
+      {wish.suggestions.length > 0 && (
+        <>
+          <h2 className="mt-6 text-base font-black">Ya publicadas que te quedan</h2>
+          <ul className="mt-3 flex flex-col gap-3">
+            {wish.suggestions.map((h) => (
+              <li key={h.placeId}>
+                <button
+                  type="button"
+                  onClick={() => onOpenHome(h.placeId)}
+                  className="flex w-full items-center gap-3 rounded-2xl bg-panel/90 p-3 text-left active:scale-[0.99]"
+                >
+                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-casas/70 bg-space-2 text-2xl">
+                    {h.imageUrl ? <img src={h.imageUrl} alt="" className="h-full w-full object-cover" /> : "🏠"}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-xs font-bold ${h.match.score >= 75 ? "text-confianza" : "text-casas"}`}>{h.match.score}% contigo</span>
+                    <span className="line-clamp-1 block text-[15px] font-bold">{h.placeName}</span>
+                    {h.match.ok[0] && <span className="line-clamp-1 block text-xs text-ink/80">{h.match.ok[0]}</span>}
+                    <span className="block text-xs text-muted">{[h.priceLabel, h.zone].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <h2 className="mt-6 text-base font-black">Te ofrecieron</h2>
 
       {wish.offers.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-panel/60 p-4 text-sm leading-relaxed text-muted">
-          Aún nada. Aquí vas a ver cada casa que te ofrezcan.
+          Aún nada. Quien ofrece casas ya puede ver lo que buscas; si alguien te ofrece una, aparece aquí.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">

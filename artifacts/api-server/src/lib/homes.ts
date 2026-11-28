@@ -194,9 +194,20 @@ export async function offersOf(wishIds: string[]) {
 export const liveOffers = (offers: HomeOffer[], now = new Date()) => offers.filter((o) => offerStatus(o, now) === "sent").length;
 
 /** Lo que ve el prospecto de su búsqueda. */
+/** Arriba de esto, una casa publicada se le sugiere sola a quien busca. */
+const SUGGEST_MIN = 0.45;
+
 export async function myWishDto(wish: HomeWish) {
   const rows = await offersOf([wish.id]);
-  const photos = await photosByPlace(rows.map((r) => r.place.id));
+  // Lo publicado que ya le queda: no tiene que esperar a que alguien se lo ofrezca.
+  const offeredIds = new Set(rows.map((r) => r.place.id));
+  const suggested = (await activeHomes())
+    .filter((h) => !offeredIds.has(h.id))
+    .map((h) => ({ h, m: matchHome(wish, h) }))
+    .filter((x): x is { h: Place; m: NonNullable<typeof x.m> } => !!x.m && x.m.score >= SUGGEST_MIN)
+    .sort((a, b) => b.m.score - a.m.score)
+    .slice(0, 4);
+  const photos = await photosByPlace([...rows.map((r) => r.place.id), ...suggested.map((x) => x.h.id)]);
   const now = new Date();
   const offers = rows
     .filter((r) => offerStatus(r.offer, now) !== "declined")
@@ -235,6 +246,18 @@ export async function myWishDto(wish: HomeWish) {
     liveOffers: liveOffers(rows.map((r) => r.offer), now),
     maxLiveOffers: MAX_LIVE_OFFERS,
     offers,
+    suggestions:
+      wish.status === "active"
+        ? suggested.map(({ h, m }) => ({
+            placeId: h.id,
+            placeName: h.name,
+            priceLabel: h.priceLabel,
+            operation: h.operation,
+            zone: h.zone,
+            imageUrl: photos.get(h.id)?.[0]?.url ?? h.imageUrl,
+            match: matchDto(m),
+          }))
+        : [],
   };
 }
 

@@ -5,6 +5,7 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { HomeSuggestion } from './homeSuggestion';
 import type { HomeWishFacts } from './homeWishFacts';
 import type { HomeWishStatus } from './homeWishStatus';
 import type { MyHomeOffer } from './myHomeOffer';
@@ -21,4 +22,6 @@ export type MyHomeWish = HomeWishFacts & {
   liveOffers: number;
   maxLiveOffers: number;
   offers: MyHomeOffer[];
+  /** Casas ya publicadas que le quedan, sin esperar a que alguien se las ofrezca */
+  suggestions: HomeSuggestion[];
 };

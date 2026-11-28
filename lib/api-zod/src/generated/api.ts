@@ -2466,7 +2466,22 @@ export const GetMyHomeWishResponse = zod.object({
   "whatsapp": zod.string().nullable().describe('Solo si aceptó y el contacto es directo'),
   "isNew": zod.boolean(),
   "createdAt": zod.coerce.date()
-}))
+})),
+  "suggestions": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "placeName": zod.string(),
+  "priceLabel": zod.string().nullable(),
+  "operation": zod.string().nullable(),
+  "zone": zod.string().nullable(),
+  "imageUrl": zod.string().nullable(),
+  "match": zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
+})
+})).describe('Casas ya publicadas que le quedan, sin esperar a que alguien se las ofrezca')
 })),zod.null()]),
   "isResident": zod.boolean().describe('Vecino con sesión (se quiere mudar dentro de Villas)')
 })
@@ -2530,7 +2545,22 @@ export const SaveMyHomeWishResponse = zod.object({
   "whatsapp": zod.string().nullable().describe('Solo si aceptó y el contacto es directo'),
   "isNew": zod.boolean(),
   "createdAt": zod.coerce.date()
-}))
+})),
+  "suggestions": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "placeName": zod.string(),
+  "priceLabel": zod.string().nullable(),
+  "operation": zod.string().nullable(),
+  "zone": zod.string().nullable(),
+  "imageUrl": zod.string().nullable(),
+  "match": zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
+})
+})).describe('Casas ya publicadas que le quedan, sin esperar a que alguien se las ofrezca')
 }))
 
 
@@ -2593,7 +2623,22 @@ export const UpdateMyHomeWishResponse = zod.object({
   "whatsapp": zod.string().nullable().describe('Solo si aceptó y el contacto es directo'),
   "isNew": zod.boolean(),
   "createdAt": zod.coerce.date()
-}))
+})),
+  "suggestions": zod.array(zod.object({
+  "placeId": zod.string().uuid(),
+  "placeName": zod.string(),
+  "priceLabel": zod.string().nullable(),
+  "operation": zod.string().nullable(),
+  "zone": zod.string().nullable(),
+  "imageUrl": zod.string().nullable(),
+  "match": zod.object({
+  "placeId": zod.string().uuid(),
+  "score": zod.number().int().describe('0 a 100'),
+  "ok": zod.array(zod.string()),
+  "partial": zod.array(zod.string()),
+  "common": zod.array(zod.string()).describe('Palabras que aparecen en las dos descripciones')
+})
+})).describe('Casas ya publicadas que le quedan, sin esperar a que alguien se las ofrezca')
 }))
 
 
