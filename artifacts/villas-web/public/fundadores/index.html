@@ -125,6 +125,7 @@ input.t:focus,textarea.t:focus{border-color:var(--gold);outline:none}
 .ffoot{padding:12px max(5vw,16px) calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;border-top:1px solid #ffffff12}
 .ffoot .btn{flex:1;max-width:400px}
 .err{color:var(--red);font-size:14px;min-height:20px}
+.next{display:grid;gap:12px}.next>b{font-size:17px}
 /* credencial */
 .cred{position:relative;border-radius:28px;padding:26px;background:linear-gradient(135deg,#1d2366,#0f1238);border:1.5px solid #39ff1455;box-shadow:0 0 40px #39ff1422,0 30px 60px #0008;overflow:hidden}
 .cred .word{font-size:46px}
@@ -452,6 +453,32 @@ const message = () => [
   `Soy ${d.tuNombre.trim()} · WhatsApp ${d.wa.replace(/\D/g, "")}`,
 ].filter(Boolean).join("\n");
 
+// En la app (villas-web/fundadores) el registro también te deja como vecino pendiente:
+// Mike lo aprueba en su panel y te manda tu llave, como a cualquier vecino.
+const ON_APP = location.pathname.startsWith("/fundadores");
+const APP = ON_APP ? "" : "https://villas-web.vercel.app";
+const requestAccess = async () => {
+  const state = document.getElementById("reqstate");
+  if (!ON_APP || !state) return;
+  const key = `${KEY}_vecino_${d.wa.replace(/\D/g, "")}`;
+  try { if (localStorage.getItem(key)) { state.textContent = "Ya estás en mi lista de vecinos por aprobar."; return; } } catch {}
+  try {
+    const r = await fetch("/api/auth/request", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ name: d.tuNombre.trim(), phone: d.wa, zone: `Fundador · ${d.nombre.trim()}`.slice(0, 80) }),
+    });
+    if (r.ok) {
+      state.textContent = "Ya estás en mi lista de vecinos por aprobar.";
+      try { localStorage.setItem(key, "1"); } catch {}
+    } else {
+      const m = (await r.json().catch(() => null))?.message;
+      state.textContent = m && /registrado/.test(m) ? "Tu WhatsApp ya es de un vecino de OrbiTú: entra con tu llave de siempre." : m || "";
+    }
+  } catch { /* sin señal: igual te llega todo por WhatsApp */ }
+};
+
 const final = () => {
   const today = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
   const wa = MIKE_WA ? `https://wa.me/52${MIKE_WA}?text=${encodeURIComponent(message())}` : "";
@@ -462,7 +489,18 @@ const final = () => {
       <dl><dt>Negocio</dt><dd>${esc(d.nombre)}</dd><dt>Giro</dt><dd>${esc(d.giro)}</dd><dt>Desde</dt><dd>${today}</dd>${d.regalo.trim() ? `<dt>Regalo</dt><dd>${esc(d.regalo)}</dd>` : ""}</dl>
     </div>
     <p class="lead">Mándame tu registro y te escribo para dejarlo listo juntos. Gracias por estar desde el principio.</p>
+    <div class="card next">
+      <b>Lo que sigue</b>
+      <ol class="flowlist">
+        <li>Me mandas tu registro con el botón de abajo.</li>
+        <li>Te mando tu llave de vecino por WhatsApp.</li>
+        <li>La abres: entras a OrbiTú como vecino y te sale el botón para instalarla en tu celular.</li>
+      </ol>
+      <p class="hint" id="reqstate"></p>
+      <a class="btn ghost" href="${APP}/" target="_top" rel="noopener">Échale un ojo a OrbiTú</a>
+    </div>
     <p class="done" id="done" hidden>Listo. Ahorita te escribo.</p>`;
+  requestAccess();
   ffoot.innerHTML = (wa ? `<a class="btn neon" id="send" href="${wa}" target="_blank" rel="noopener">Mandárselo a Mike</a>` : "") +
     `<button class="btn ${wa ? "ghost" : "neon"}" id="copy">Copiar mensaje</button>`;
   const done = () => (document.getElementById("done").hidden = false);
