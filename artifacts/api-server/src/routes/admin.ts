@@ -478,6 +478,7 @@ const toAdminPlace = (
   endorsementCount: counts.get(p.id) ?? 0,
   hasEmbedding: Array.isArray(p.embedding) && p.embedding.length > 0,
   isDemo: p.whatsapp.startsWith(DEMO_WHATSAPP_PREFIX),
+  pendingReview: p.pendingReview,
   welcomeOffer: p.welcomeOffer,
   visitCount: visits.get(p.id) ?? 0,
   hasMerchantKey: p.merchantKeyHash !== null,
@@ -544,6 +545,8 @@ function cleanPlaceInput(body: ReturnType<typeof AdminCreatePlaceBody.parse>, is
     floors: isProperty ? (body.floors ?? null) : null,
     verified: body.verified,
     active: body.active,
+    // Publicarlo (visible) quita el «Por revisar» del registro de fundador.
+    ...(body.active ? { pendingReview: false } : {}),
   };
 }
 

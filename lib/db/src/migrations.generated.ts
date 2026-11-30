@@ -217,5 +217,14 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
       "ALTER TABLE \"places\" ADD COLUMN \"garden\" boolean;",
       "ALTER TABLE \"places\" ADD COLUMN \"floors\" integer;"
     ]
+  },
+  {
+    "tag": "0019_negocio_propio",
+    "statements": [
+      "CREATE TABLE \"place_changes\" (\n\t\"id\" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,\n\t\"place_id\" uuid NOT NULL,\n\t\"before\" jsonb NOT NULL,\n\t\"after\" jsonb NOT NULL,\n\t\"reverted_at\" timestamp with time zone,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL\n);",
+      "ALTER TABLE \"places\" ADD COLUMN \"pending_review\" boolean DEFAULT false NOT NULL;",
+      "ALTER TABLE \"place_changes\" ADD CONSTRAINT \"place_changes_place_id_places_id_fk\" FOREIGN KEY (\"place_id\") REFERENCES \"public\".\"places\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+      "CREATE INDEX \"place_changes_place_idx\" ON \"place_changes\" USING btree (\"place_id\",\"created_at\");"
+    ]
   }
 ];

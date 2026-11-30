@@ -30,6 +30,7 @@ import { Shell, errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { HomesOfferer } from "@/components/HomesOfferer";
 import { CatalogEditor } from "@/components/CatalogEditor";
+import { MerchantProfile } from "@/components/MerchantProfile";
 import { MerchantPhotos } from "@/components/MerchantPhotos";
 
 const fmtTime = (iso: string) =>
@@ -139,6 +140,10 @@ export function MerchantHomePage() {
           }}
           examples={m.kind === "oficio" ? "Esta semana tengo espacio el jueves · Promoción en mantenimiento" : undefined}
         />
+      </div>
+
+      <div className="mb-4">
+        <MerchantProfile creatorName={creator.data?.name ?? "Mike"} aiEnabled={!!creator.data?.aiEnabled} />
       </div>
 
       <div className="mb-4">

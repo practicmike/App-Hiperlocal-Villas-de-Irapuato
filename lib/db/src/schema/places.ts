@@ -107,6 +107,8 @@ export const placesTable = pgTable(
     /** El creador lo conoce y lo verificó en persona. */
     verified: boolean("verified").notNull().default(true),
     active: boolean("active").notNull().default(true),
+    /** Lo llenó un fundador desde /fundadores: oculto hasta que el creador lo revise y lo publique. */
+    pendingReview: boolean("pending_review").notNull().default(false),
     /**
      * Impulso pagado (futuro). Va separado de la relevancia y el ranking
      * lo limita para que nunca tape un resultado mucho más relevante.
