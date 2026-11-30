@@ -27,6 +27,23 @@ export function coordsFromMapsUrl(raw: string): { lat: number; lng: number } | n
   return null;
 }
 
+/**
+ * Cuando el link corto lleva a una página sin coordenadas en la dirección
+ * (solo el nombre del lugar), la página de Google sí las trae dentro:
+ * el pin (!3d…!4d…), el mapa de vista previa (center=lat%2Clng) o el estado
+ * inicial del mapa ([[[distancia, lng, lat]…, en ese orden).
+ */
+export function coordsFromMapsPage(html: string): { lat: number; lng: number } | null {
+  const fromUrl = coordsFromMapsUrl(html.slice(0, 400_000));
+  if (fromUrl) return fromUrl;
+  const num = "(-?\\d{1,3}\\.\\d+)";
+  const center = html.match(new RegExp(`(?:center|markers)=${num}(?:%2C|,)${num}`));
+  if (center && ok(Number(center[1]), Number(center[2]))) return { lat: round(Number(center[1])), lng: round(Number(center[2])) };
+  const state = html.match(new RegExp(`APP_INITIALIZATION_STATE=\\[\\[\\[-?\\d+(?:\\.\\d+)?,${num},${num}\\]`));
+  if (state && ok(Number(state[2]), Number(state[1]))) return { lat: round(Number(state[2])), lng: round(Number(state[1])) };
+  return null;
+}
+
 /** Solo links de Google Maps: el servidor no sigue redirecciones a cualquier sitio. */
 export function isMapsHost(url: string): boolean {
   try {

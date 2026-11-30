@@ -61,7 +61,7 @@ import {
   AdminResolveMapsLinkBody,
 } from "@workspace/api-zod";
 import { requireAdmin, issueAccessKey, normalizePhone } from "../lib/auth";
-import { coordsFromMapsUrl, isMapsHost } from "../lib/maps-core";
+import { coordsFromMapsPage, coordsFromMapsUrl, isMapsHost } from "../lib/maps-core";
 import { endorsementCounts, refreshEmbedding } from "../lib/places";
 import { issueMerchantKey } from "../lib/merchant";
 import { photosByPlace, photoUrl, sniffImage, type PhotoRef } from "../lib/photos";
@@ -91,7 +91,11 @@ router.post("/admin/maps/resolve", async (req, res) => {
   let current = url.trim();
   try {
     for (let hop = 0; hop < 6 && isMapsHost(current); hop++) {
-      const r = await fetch(current, { redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0" } });
+      const r = await fetch(current, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(6000),
+        headers: { "user-agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Mobile Safari/537.36", "accept-language": "es-MX,es;q=0.9" },
+      });
       const next = r.headers.get("location");
       if (next) {
         current = new URL(next, current).toString();
@@ -102,7 +106,7 @@ router.post("/admin/maps/resolve", async (req, res) => {
         }
         continue;
       }
-      const found = coordsFromMapsUrl((await r.text()).slice(0, 400_000));
+      const found = coordsFromMapsPage(await r.text());
       if (found) {
         res.json(found);
         return;
@@ -112,7 +116,9 @@ router.post("/admin/maps/resolve", async (req, res) => {
   } catch {
     /* sin red o link raro: abajo se avisa */
   }
-  res.status(422).json({ message: "No encontré la ubicación en ese link. Abre el lugar en Google Maps y copia el link de «Compartir»." });
+  res.status(422).json({
+    message: "Ese link no trae la ubicación exacta. En Google Maps deja presionado el punto del local: arriba salen sus coordenadas (20.66…, -101.34…); cópialas y pégalas aquí.",
+  });
 });
 
 const inviter = alias(residentsTable, "inviter");

@@ -846,7 +846,8 @@ const toInput = (p: AdminPlace): PlaceInput => ({
   category: p.category,
   description: p.description,
   contactName: p.contactName,
-  whatsapp: p.whatsapp,
+  // Se guarda con 52; en el campo de 10 dígitos se muestra sin él.
+  whatsapp: p.whatsapp.replace(/^52(?=\d{10}$)/, ""),
   zone: p.zone,
   lat: p.lat ?? null,
   lng: p.lng ?? null,
