@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
+import { errorMessage } from "@/pages/AccessPages";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import {
@@ -62,6 +63,7 @@ import {
   type AdminPlace,
   type PlaceInput,
   type Creator,
+  useAdminResolveMapsLink,
 } from "@workspace/api-client-react";
 import { ArrowLeft, Copy, Eye, MessageCircle, UserPlus } from "lucide-react";
 import { startPreview } from "@/lib/preview";
@@ -736,8 +738,8 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
 }
 
 /**
- * Ubicación para el radar. Lo más fácil: parado en el local, "Usar mi ubicación".
- * También acepta pegar las coordenadas de Google Maps ("20.6767, -101.3563").
+ * Ubicación: pega el link de Google Maps (también los cortos de «Compartir»),
+ * las coordenadas, o parado en el local toca «Usar mi ubicación».
  */
 function LocationField({
   lat,
@@ -750,17 +752,37 @@ function LocationField({
 }) {
   const [text, setText] = useState(lat !== null && lng !== null ? `${lat}, ${lng}` : "");
   const [status, setStatus] = useState<string | null>(null);
+  const resolve = useAdminResolveMapsLink();
+  const set = (la: number, ln: number, msg: string | null) => {
+    setText(`${la}, ${ln}`);
+    onChange(la, ln);
+    setStatus(msg);
+  };
   const parse = (v: string) => {
     setText(v);
-    const m = v.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
-    if (!v.trim()) {
+    const t = v.trim();
+    if (!t) {
       onChange(null, null);
       setStatus(null);
-    } else if (m && Math.abs(Number(m[1])) <= 90 && Math.abs(Number(m[2])) <= 180) {
+      return;
+    }
+    if (/^https?:\/\//i.test(t)) {
+      setStatus("Leyendo el link…");
+      resolve.mutate(
+        { data: { url: t } },
+        {
+          onSuccess: (c) => set(c.lat, c.lng, "Listo: ubicación tomada del link de Google Maps."),
+          onError: (e) => setStatus(errorMessage(e, "No pude leer ese link.")),
+        },
+      );
+      return;
+    }
+    const m = t.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+    if (m && Math.abs(Number(m[1])) <= 90 && Math.abs(Number(m[2])) <= 180) {
       onChange(Number(m[1]), Number(m[2]));
       setStatus(null);
     } else {
-      setStatus("Formato: 20.6767, -101.3563");
+      setStatus("Pega el link de Google Maps o coordenadas como 20.6767, -101.3563");
     }
   };
   const locate = () => {
@@ -770,24 +792,21 @@ function LocationField({
       (pos) => {
         const la = Math.round(pos.coords.latitude * 1e6) / 1e6;
         const ln = Math.round(pos.coords.longitude * 1e6) / 1e6;
-        setText(`${la}, ${ln}`);
-        onChange(la, ln);
-        setStatus(`Listo · precisión ±${Math.round(pos.coords.accuracy)} m`);
+        set(la, ln, `Listo · precisión ±${Math.round(pos.coords.accuracy)} m`);
       },
-      () => setStatus("No pude obtenerla. Revisa el permiso de ubicación o pega las coordenadas."),
+      () => setStatus("No pude obtenerla. Revisa el permiso de ubicación o pega el link de Google Maps."),
       { enableHighAccuracy: true, timeout: 15_000 },
     );
   };
   return (
     <div className="block">
-      <span className="mb-1 block text-xs font-bold text-muted">Ubicación en el radar</span>
+      <span className="mb-1 block text-xs font-bold text-muted">Ubicación</span>
       <div className="flex gap-2">
         <input
           value={text}
           onChange={(e) => parse(e.target.value)}
-          placeholder="Sin ubicación"
-          inputMode="decimal"
-          aria-label="Coordenadas"
+          placeholder="Pega el link de Google Maps"
+          aria-label="Link de Google Maps o coordenadas"
           className="min-w-0 flex-1 rounded-xl border border-white/15 bg-space-2 px-3 py-2 text-sm outline-none focus:border-primary"
         />
         <button type="button" onClick={locate} className="shrink-0 rounded-xl border border-primary/50 px-3 text-sm font-bold text-primary">
@@ -795,7 +814,14 @@ function LocationField({
         </button>
       </div>
       <span className="mt-1 block text-[11px] text-muted">
-        {status ?? "Párate en el local y toca «Usar mi ubicación», o pega las coordenadas de Google Maps. Vacío = no aparece en el radar."}
+        {status ??
+          (lat !== null && lng !== null ? (
+            <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className="font-bold text-primary">
+              Ver en Google Maps
+            </a>
+          ) : (
+            "En Google Maps: abre el lugar, «Compartir» y pega aquí el link. O párate en el local y toca «Usar mi ubicación»."
+          ))}
       </span>
     </div>
   );

@@ -45,6 +45,7 @@ import type {
   ComplaintRequest,
   ConstellationInput,
   ContactRequest,
+  Coords,
   CreateInviteRequest,
   Creator,
   DemoResult,
@@ -64,6 +65,7 @@ import type {
   JoinResult,
   KeyLoginRequest,
   LeadRequest,
+  MapsLinkInput,
   Me,
   MemberLookup,
   MerchantCatalog,
@@ -6185,6 +6187,94 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getAdminCreateInviteMutationOptions(options));
+    }
+
+export const getAdminResolveMapsLinkUrl = () => {
+
+
+
+
+  return `/api/admin/maps/resolve`
+}
+
+/**
+ * @summary Coordenadas a partir de un link de Google Maps (también los cortos maps.app.goo.gl)
+ */
+export const adminResolveMapsLink = async (mapsLinkInput: MapsLinkInput, options?: Parameters<typeof customFetch>[1]): Promise<Coords> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Coords>(getAdminResolveMapsLinkUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mapsLinkInput)
+  }
+);}
+
+
+
+
+
+export const getAdminResolveMapsLinkMutationKey = () => ['adminResolveMapsLink'] as const;
+
+export const getAdminResolveMapsLinkMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminResolveMapsLink>>, TError,AdminResolveMapsLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminResolveMapsLink>>, TError,AdminResolveMapsLinkMutationVariables, TContext> => {
+
+const mutationKey = getAdminResolveMapsLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminResolveMapsLink>>, AdminResolveMapsLinkMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminResolveMapsLink(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminResolveMapsLinkMutationResult = NonNullable<Awaited<ReturnType<typeof adminResolveMapsLink>>>
+    export type AdminResolveMapsLinkMutationBody = BodyType<MapsLinkInput>
+    export type AdminResolveMapsLinkMutationError = ErrorType<ErrorResponse>
+    export type AdminResolveMapsLinkMutationVariables = {data: BodyType<MapsLinkInput>}
+
+    /**
+ * @summary Coordenadas a partir de un link de Google Maps (también los cortos maps.app.goo.gl)
+ */
+export const useAdminResolveMapsLink = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminResolveMapsLink>>, TError,AdminResolveMapsLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminResolveMapsLink>>,
+        TError,
+        AdminResolveMapsLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminResolveMapsLinkMutationOptions(options));
     }
 
 export const getAdminListPlacesUrl = () => {
