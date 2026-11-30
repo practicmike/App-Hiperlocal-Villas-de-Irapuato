@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coordsFromMapsUrl, isMapsHost } from "./maps-core";
+import { coordsFromMapsPage, coordsFromMapsUrl, isMapsHost } from "./maps-core";
 
 test("lee coordenadas de los links de Google Maps", () => {
   assert.deepEqual(
@@ -19,4 +19,13 @@ test("solo sigue links de Google", () => {
   assert.equal(isMapsHost("https://www.google.com.mx/maps/place/x"), true);
   assert.equal(isMapsHost("https://evil.com/?u=google.com"), false);
   assert.equal(isMapsHost("no es link"), false);
+});
+
+test("lee coordenadas de la página cuando el link no las trae", () => {
+  assert.deepEqual(
+    coordsFromMapsPage('<meta content="https://maps.google.com/maps/api/staticmap?center=20.6612%2C-101.3411&amp;zoom=15" property="og:image">'),
+    { lat: 20.6612, lng: -101.3411 },
+  );
+  assert.deepEqual(coordsFromMapsPage("window.APP_INITIALIZATION_STATE=[[[3542.1,-101.3411,20.6612],[0,0,0]"), { lat: 20.6612, lng: -101.3411 });
+  assert.equal(coordsFromMapsPage("<html>nada</html>"), null);
 });
