@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/constellations";
 /**
  * «Busco ser vecino de Villas»: lo que el celular calcula solo, sin esperar al servidor.
  */
@@ -40,7 +41,7 @@ export const DETAIL_CHECKS: Array<{ label: string; test: (t: string) => boolean 
 export const money = (n: number) => `$${n.toLocaleString("es-MX")}`;
 
 /** Link de WhatsApp con un primer mensaje ya escrito. */
-export const waLink = (phone: string, text: string) => `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+export const waLink = (phone: string, text: string) => `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`;
 
 /** El vecino escribió algo de mudarse: buscar casa le abre la puerta al módulo. */
 export const MOVING_QUERY = /\b(casas?|rentas?|rento|renta[rn]?|ventas?|vend[oe]n?|depa|departamentos?|mudar(me|nos)?|mudanza)\b/i;
