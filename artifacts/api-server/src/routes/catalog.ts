@@ -27,7 +27,7 @@ import { notifyCreator } from "../lib/push";
 
 const router: IRouter = Router();
 
-const NO_CATALOG = "El catálogo es para negocios que llevan a domicilio dentro de Villas.";
+const NO_CATALOG = "El catálogo es para negocios que llevan a domicilio a Villas.";
 
 async function merchantCatalog(place: { id: string; kind: "comercio" | "oficio"; delivers: boolean; outsideVillas: boolean }) {
   return {

@@ -29,9 +29,9 @@ test("lo leído de la foto se limpia: sin vacíos ni repetidos", () => {
   assert.equal(cleanDrafts(many, 3).length, 3);
 });
 
-test("catálogo solo para comercios con domicilio dentro de Villas", () => {
+test("catálogo para comercios que llevan a domicilio a Villas (dentro o fuera)", () => {
   assert.equal(canHaveCatalog({ kind: "comercio", delivers: true, outsideVillas: false }), true);
   assert.equal(canHaveCatalog({ kind: "comercio", delivers: false, outsideVillas: false }), false);
-  assert.equal(canHaveCatalog({ kind: "comercio", delivers: true, outsideVillas: true }), false);
+  assert.equal(canHaveCatalog({ kind: "comercio", delivers: true, outsideVillas: true }), true);
   assert.equal(canHaveCatalog({ kind: "oficio", delivers: true, outsideVillas: false }), false);
 });
