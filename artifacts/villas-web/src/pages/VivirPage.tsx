@@ -249,8 +249,8 @@ function Intro({
       </p>
 
       {homes.length > 0 && (
-        <section className="mt-8" aria-label="Casas en Villas">
-          <h2 className="text-lg font-black">Casas en Villas</h2>
+        <section className="mt-8" aria-label="Disponibles en Villas">
+          <h2 className="text-lg font-black">Disponibles en Villas</h2>
           <div className="mt-3 flex gap-2" role="group" aria-label="Filtrar casas">
             {(
               [

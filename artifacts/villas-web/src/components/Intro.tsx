@@ -55,7 +55,7 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
       title: guest ? "Busco ser vecino de Villas" : "¿Te quieres mudar dentro de Villas?",
       text: guest
         ? `Mira las casas en renta y venta, o cuéntanos cómo te imaginas tu vida aquí y te llegan las que van contigo. ${first} te presenta. No necesitas cuenta.`
-        : "En tu credencial, «Casas en Villas»: cuéntanos cómo la quieres y te llegan las que van contigo.",
+        : "En tu credencial, «Tu lugar en Villas»: cuéntanos qué buscas y te aparecen los que van contigo.",
       since: 3,
     },
     {
