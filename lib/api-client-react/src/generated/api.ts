@@ -2433,7 +2433,7 @@ export const getMerchantUploadPhotoUrl = () => {
 }
 
 /**
- * @summary El negocio sube una foto de su lugar (la portada la decide el creador)
+ * @summary El negocio sube una foto de su lugar
  */
 export const merchantUploadPhoto = async (merchantUploadPhotoBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<PhotoRef> => {
 
@@ -2499,7 +2499,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type MerchantUploadPhotoMutationVariables = {data: BodyType<Blob>}
 
     /**
- * @summary El negocio sube una foto de su lugar (la portada la decide el creador)
+ * @summary El negocio sube una foto de su lugar
  */
 export const useMerchantUploadPhoto = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantUploadPhoto>>, TError,MerchantUploadPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -2521,7 +2521,7 @@ export const getMerchantDeletePhotoUrl = (id: string,) => {
 }
 
 /**
- * @summary Borra una foto que subió el propio negocio
+ * @summary Borra una foto de su negocio
  */
 export const merchantDeletePhoto = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
@@ -2573,7 +2573,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type MerchantDeletePhotoMutationVariables = {id: string}
 
     /**
- * @summary Borra una foto que subió el propio negocio
+ * @summary Borra una foto de su negocio
  */
 export const useMerchantDeletePhoto = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantDeletePhoto>>, TError,MerchantDeletePhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -2584,6 +2584,80 @@ export const useMerchantDeletePhoto = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getMerchantDeletePhotoMutationOptions(options));
+    }
+
+export const getMerchantSetCoverPhotoUrl = (id: string,) => {
+
+
+
+
+  return `/api/merchant/photos/${id}/cover`
+}
+
+/**
+ * @summary El negocio elige su foto de portada
+ */
+export const merchantSetCoverPhoto = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MerchantPhotos> => {
+
+  return customFetch<MerchantPhotos>(getMerchantSetCoverPhotoUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantSetCoverPhotoMutationKey = () => ['merchantSetCoverPhoto'] as const;
+
+export const getMerchantSetCoverPhotoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantSetCoverPhoto>>, TError,MerchantSetCoverPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantSetCoverPhoto>>, TError,MerchantSetCoverPhotoMutationVariables, TContext> => {
+
+const mutationKey = getMerchantSetCoverPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantSetCoverPhoto>>, MerchantSetCoverPhotoMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  merchantSetCoverPhoto(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantSetCoverPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof merchantSetCoverPhoto>>>
+
+    export type MerchantSetCoverPhotoMutationError = ErrorType<unknown>
+    export type MerchantSetCoverPhotoMutationVariables = {id: string}
+
+    /**
+ * @summary El negocio elige su foto de portada
+ */
+export const useMerchantSetCoverPhoto = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantSetCoverPhoto>>, TError,MerchantSetCoverPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantSetCoverPhoto>>,
+        TError,
+        MerchantSetCoverPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantSetCoverPhotoMutationOptions(options));
     }
 
 export const getAdminListNewsUrl = () => {

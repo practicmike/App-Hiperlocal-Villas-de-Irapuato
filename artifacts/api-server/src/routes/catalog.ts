@@ -12,6 +12,7 @@ import {
   MerchantUpdateCatalogItemBody,
   MerchantDeleteCatalogItemParams,
   MerchantDeletePhotoParams,
+  MerchantSetCoverPhotoParams,
   GetPlaceCatalogParams,
 } from "@workspace/api-zod";
 import { requireMerchant } from "../lib/merchant";
@@ -203,7 +204,7 @@ router.post(
       .insert(placePhotosTable)
       .values({
         placeId: p.id,
-        // Siempre al final: la portada la decide el creador.
+        // Al final; el negocio elige su portada con «Poner de portada».
         position: (count?.maxPos ?? -1) + 1,
         mime,
         width: dim(req.header("x-width")),
@@ -222,23 +223,32 @@ router.post(
   },
 );
 
-router.delete("/merchant/photos/:id", requireMerchant, async (req, res) => {
+router.delete("/merchant/photos/:id", requireMerchant, notHome, async (req, res) => {
   const { id } = MerchantDeletePhotoParams.parse(req.params);
-  const [gone] = await db
-    .delete(placePhotosTable)
-    .where(
-      and(
-        eq(placePhotosTable.id, id),
-        eq(placePhotosTable.placeId, req.merchantPlace!.id),
-        eq(placePhotosTable.uploadedBy, "comercio"),
-      ),
-    )
-    .returning({ id: placePhotosTable.id });
-  if (!gone) {
-    res.status(403).json({ message: `Esa foto la subió ${config.creator.name}. Pídele que la cambie.` });
+  await db.delete(placePhotosTable).where(and(eq(placePhotosTable.id, id), eq(placePhotosTable.placeId, req.merchantPlace!.id)));
+  res.status(204).end();
+});
+
+/** Cada negocio elige su portada: la foto elegida pasa al primer lugar y las demás conservan su orden. */
+router.post("/merchant/photos/:id/cover", requireMerchant, notHome, async (req, res) => {
+  const { id } = MerchantSetCoverPhotoParams.parse(req.params);
+  const placeId = req.merchantPlace!.id;
+  const rows = await db
+    .select({ id: placePhotosTable.id })
+    .from(placePhotosTable)
+    .where(eq(placePhotosTable.placeId, placeId))
+    .orderBy(asc(placePhotosTable.position), asc(placePhotosTable.createdAt));
+  if (!rows.some((r) => r.id === id)) {
+    res.status(404).json({ message: "Esa foto ya no está." });
     return;
   }
-  res.status(204).end();
+  const order = [id, ...rows.map((r) => r.id).filter((x) => x !== id)];
+  await db.transaction(async (tx) => {
+    for (const [position, pid] of order.entries()) {
+      await tx.update(placePhotosTable).set({ position }).where(eq(placePhotosTable.id, pid));
+    }
+  });
+  res.json(await photosOf(placeId));
 });
 
 export default router;

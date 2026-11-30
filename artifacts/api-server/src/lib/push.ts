@@ -19,7 +19,7 @@ export const PUSH_KINDS = [
   { id: "reporte", label: "Primer reporte de un vecino", hint: "Agua, luz, calle cerrada… para que no esperen a 3", ignoresQuiet: false },
   { id: "fundador", label: "Registro de fundador", hint: "Su negocio queda oculto hasta que lo revises", ignoresQuiet: false },
   { id: "cambio", label: "Un negocio cambió su información", hint: "Lo puedes deshacer desde su ficha", ignoresQuiet: false },
-  { id: "foto", label: "Foto nueva de un negocio", hint: "Revisa que se vea bien; la portada la decides tú", ignoresQuiet: false },
+  { id: "foto", label: "Foto nueva de un negocio", hint: "Revisa que se vea bien", ignoresQuiet: false },
   { id: "queja", label: "Queja de un vecino", hint: "Privada, sobre un negocio", ignoresQuiet: false },
   { id: "solicitud", label: "Alguien pide entrar", hint: "Vecino nuevo esperando aprobación", ignoresQuiet: false },
   { id: "recomendacion", label: "Recomendación o propuesta", hint: "Un vecino no encontró algo y te dejó una idea", ignoresQuiet: false },

@@ -569,13 +569,13 @@ export const MerchantGetPhotosResponse = zod.object({
   "url": zod.string(),
   "width": zod.number().int(),
   "height": zod.number().int(),
-  "mine": zod.boolean().describe('La subió el negocio (la puede borrar)')
+  "mine": zod.boolean().describe('La subió el negocio (si no, la subió el creador)')
 }))
 })
 
 
 /**
- * @summary El negocio sube una foto de su lugar (la portada la decide el creador)
+ * @summary El negocio sube una foto de su lugar
  */
 export const MerchantUploadPhotoResponse = zod.object({
   "id": zod.string(),
@@ -586,13 +586,32 @@ export const MerchantUploadPhotoResponse = zod.object({
 
 
 /**
- * @summary Borra una foto que subió el propio negocio
+ * @summary Borra una foto de su negocio
  */
 export const MerchantDeletePhotoParams = zod.object({
   "id": zod.coerce.string().uuid()
 })
 
 export const MerchantDeletePhotoResponse = zod.void()
+
+
+/**
+ * @summary El negocio elige su foto de portada
+ */
+export const MerchantSetCoverPhotoParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const MerchantSetCoverPhotoResponse = zod.object({
+  "max": zod.number().int(),
+  "photos": zod.array(zod.object({
+  "id": zod.string(),
+  "url": zod.string(),
+  "width": zod.number().int(),
+  "height": zod.number().int(),
+  "mine": zod.boolean().describe('La subió el negocio (si no, la subió el creador)')
+}))
+})
 
 
 export const AdminListNewsResponseItem = zod.object({

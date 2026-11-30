@@ -11,6 +11,6 @@ export interface MerchantPhoto {
   url: string;
   width: number;
   height: number;
-  /** La subió el negocio (la puede borrar) */
+  /** La subió el negocio (si no, la subió el creador) */
   mine: boolean;
 }
