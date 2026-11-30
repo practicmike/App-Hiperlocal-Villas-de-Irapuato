@@ -139,200 +139,126 @@ input.t:focus,textarea.t:focus{border-color:var(--gold);outline:none}
 <div class="sky" id="sky"></div>
 
 <main class="deck" id="deck" aria-label="Presentación OrbiTú Villas">
-  <!-- 1 -->
   <section class="slide" aria-label="Portada">
     <div class="in" style="justify-items:start">
       <p><button class="word" id="w1" aria-label="OrbiTú">OrbiTú</button><span class="sub">Villas</span></p>
-      <h2>Todo Villas,<br>a una pregunta.</h2>
-      <p class="lead">Una invitación para los primeros negocios que van a encender a Villas.</p>
-      <button class="btn" data-go="1">Empezar</button>
-      <p class="hint">Desliza, usa las flechas o toca el letrero.</p>
+      <h2>Esto empezó como una idea mía.<br><span class="k">Quiero arrancarla contigo.</span></h2>
+      <p class="lead">Para mis amigos, los primeros de OrbiTú.</p>
+      <button class="btn" data-go="1">Te cuento</button>
+      <p class="hint">Desliza o usa las flechas. Y toca el letrero.</p>
     </div>
   </section>
 
-  <!-- 2 -->
-  <section class="slide" aria-label="El problema">
+  <section class="slide" aria-label="Vivimos cerca">
     <div class="in two">
       <div style="display:grid;gap:18px">
-        <h2>En Villas hay de todo.<br><span class="k">Nadie sabe dónde.</span></h2>
-        <p class="lead">Preguntas en el grupo de WhatsApp quién hace pasteles o quién arregla una fuga. Te contestan tarde, con un número viejo, o nadie contesta. Y tu mensaje se pierde entre fotos, stickers y avisos.</p>
+        <h2>Vivimos cerca.<br><span class="k">Nos conocemos poco.</span></h2>
+        <p class="lead">En Villas hay gente que hace cosas increíbles a dos calles de tu casa, y nos enteramos tarde o nunca. Preguntamos en el grupo, alguien manda un número de hace años, y terminamos comprando lejos lo que teníamos aquí.</p>
       </div>
       <div class="card chat" id="chat">
-        <div class="msg me" style="--i:0"><b>Tú</b>¿Alguien conoce un plomero de confianza? 🙏</div>
-        <div class="msg" style="--i:1"><b>Vecina Sección Sur</b>¿Quién vende tamales los domingos?</div>
-        <div class="msg" style="--i:2"><b>Vecino Privada Cedro</b>Se fue la luz en mi calle, ¿a alguien más?</div>
-        <div class="msg lost" style="--i:3"><b>Alguien</b>Yo tenía el de uno… a ver si lo encuentro</div>
-        <div class="msg" style="--i:4"><b>Grupo Villas</b>📷 Foto · 📷 Foto · Sticker</div>
-        <div class="msg lost" style="--i:5"><b>Tú</b>¿…alguien? 😅</div>
+        <div class="msg me" style="--i:0"><b>Tú</b>¿Alguien sabe quién hace pasteles por aquí?</div>
+        <div class="msg" style="--i:1"><b>Vecina</b>Se fue el agua en la Sección Sur, ¿a alguien más?</div>
+        <div class="msg" style="--i:2"><b>Vecino</b>¿Quién recomienda un kínder?</div>
+        <div class="msg lost" style="--i:3"><b>Alguien</b>Yo tenía el teléfono de una señora… a ver si lo encuentro</div>
+        <div class="msg" style="--i:4"><b>Grupo Villas</b>Foto · Foto · Sticker</div>
+        <div class="msg lost" style="--i:5"><b>Tú</b>¿…alguien?</div>
       </div>
     </div>
   </section>
 
-  <!-- 3 -->
   <section class="slide" aria-label="Qué es OrbiTú">
     <div class="in two">
       <div style="display:grid;gap:18px">
-        <h2>Preguntas.<br><span class="k">Villas contesta.</span></h2>
-        <p class="lead">Escribes o dictas lo que buscas con tus palabras: «tacos que lleven a domicilio» o «alguien que arregle una fuga hoy». OrbiTú lo busca entre los negocios de Villas y te los muestra en orden: primero el que mejor responde a lo que pediste, con su porcentaje.</p>
+        <h2>OrbiTú es Villas<br><span class="k">encontrándose.</span></h2>
+        <p class="lead">El lugar donde se cruzan el que busca y el que sabe hacerlo. Preguntas con tus palabras y Villas te contesta con vecinos, no con anuncios. Detrás de cada respuesta hay alguien que vive aquí, que conoces o que vas a conocer.</p>
       </div>
       <div class="card" id="demo">
         <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3a8d6" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="typed" id="typed"></span></div>
         <div class="res">
-          <div class="row" style="--i:0"><span class="dot" style="background:var(--pink)">H</span><span>Hot dogs<small>Abierto · dentro de Villas · a domicilio o para sentarte</small><span class="bar"><i style="--w:93%"></i></span></span><span class="pct">93%</span></div>
-          <div class="row" style="--i:1"><span class="dot" style="background:var(--gold)">B</span><span>Barbaqueros<small>Abierto · dentro de Villas · a domicilio</small><span class="bar"><i style="--w:81%"></i></span></span><span class="pct">81%</span></div>
-          <div class="row" style="--i:2"><span class="dot" style="background:var(--aqua)">P</span><span>Pays caseros<small>Dentro de Villas · por pedido</small><span class="bar"><i style="--w:57%"></i></span></span><span class="pct">57%</span></div>
+          <div class="row" style="--i:0"><span class="dot" style="background:var(--pink)"></span><span>Postres hechos en casa<small>A dos calles · por pedido</small><span class="bar"><i style="--w:92%"></i></span></span><span class="pct">92%</span></div>
+          <div class="row" style="--i:1"><span class="dot" style="background:var(--gold)"></span><span>Parrilla de fin de semana<small>Abierto hoy · te lo llevan o te quedas</small><span class="bar"><i style="--w:78%"></i></span></span><span class="pct">78%</span></div>
+          <div class="row" style="--i:2"><span class="dot" style="background:var(--aqua)"></span><span>Bebidas artesanales<small>Pedidos cada semana</small><span class="bar"><i style="--w:61%"></i></span></span><span class="pct">61%</span></div>
         </div>
-        <p class="hint" style="margin-top:12px">Ejemplo con giros de los fundadores.</p>
+        <p class="hint" style="margin-top:12px">Ejemplo.</p>
       </div>
     </div>
   </section>
 
-  <!-- 4 -->
-  <section class="slide" aria-label="Para los vecinos">
-    <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>Para los vecinos,<br><span class="k">todo a la mano.</span></h2>
-        <p class="lead">Funciona desde el navegador del celular: no se descarga nada ni hay contraseñas. Cada vecino recibe de Mike su credencial, un link personal con el que entra directo, y la puede dejar en su pantalla de inicio como una app. No hay anuncios pagados: aparece quien está en Villas.</p>
+  <section class="slide" aria-label="Historias de Villas">
+    <div class="in">
+      <div style="display:grid;gap:14px">
+        <h2>Cada negocio de Villas<br><span class="k">es la historia de un vecino.</span></h2>
+        <p class="lead" style="max-width:60ch">OrbiTú está hecho para contarlas.</p>
       </div>
-      <ul class="list">
-        <li><span class="ic" style="color:var(--aqua)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3"/></svg></span><p><b>Lo que hay cerca</b><span>Un radar sobre las calles de Villas, con la distancia en metros.</span></p></li>
-        <li><span class="ic" style="color:var(--red)"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></span><p><b>Avisos de Villas</b><span>Corte de agua, calle cerrada, apagón: lo reportan los vecinos y Mike lo confirma.</span></p></li>
-        <li><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></span><p><b>Tu lugar en Villas</b><span>Casas, locales y terrenos en renta o venta. Cuentan qué buscan y les aparecen los que les quedan.</span></p></li>
-        <li><span class="ic" style="color:var(--violet)"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><p><b>Guardados y novedades</b><span>Sus lugares de siempre y lo nuevo del día, sin buscar en el grupo.</span></p></li>
-      </ul>
+      <div class="fgrid">
+        <div class="fz" style="--c:var(--pink)"><b>Lo que se hornea a dos calles</b><span>Ese olor que sale de una cocina de Villas y que ahora cualquier vecino puede pedir.</span></div>
+        <div class="fz" style="--c:var(--gold)"><b>El fin de semana con sabor</b><span>La comida que se antoja el sábado, para llevar a casa o para sentarse un rato con los vecinos.</span></div>
+        <div class="fz" style="--c:var(--aqua)"><b>Lo que se prepara con calma</b><span>Lo que se hace por tandas, cada semana, para quien ya sabe que lo quiere.</span></div>
+        <div class="fz" style="--c:var(--violet)"><b>El arte que vive en una sala</b><span>Lo que crea un vecino y que merece que lo vea más gente que su familia.</span></div>
+        <div class="fz" style="--c:var(--sky)"><b>Lo que un vecino cuida afuera</b><span>La vista de tu familia, la primera escuela de tus hijos: negocios de gente de Villas, aunque estén fuera.</span></div>
+        <div class="fz" style="--c:var(--neon)"><b>El próximo vecino</b><span>Un lote, una casa: quien llegue a vivir aquí puede llegar por alguien de aquí.</span></div>
+      </div>
     </div>
   </section>
 
-  <!-- 5 -->
-  <section class="slide" aria-label="Para tu negocio">
+  <section class="slide" aria-label="Aquí nadie crece solo">
     <div class="in two">
       <div style="display:grid;gap:18px">
-        <h2>Para tu negocio,<br><span class="k">tu vitrina en Villas.</span></h2>
-        <p class="lead">Lo manejas tú desde un link en tu celular. Sin apps, sin contraseñas.</p>
+        <h2>Aquí nadie<br><span class="k">crece solo.</span></h2>
+        <p class="lead">Cuando un vecino llega contigo, OrbiTú le recomienda otro negocio de Villas, con un regalo para que lo conozca. Y a ti te llegan vecinos que otros te mandan. Los negocios se cuidan entre sí, como una cuadra donde todos se conocen.</p>
       </div>
-      <ul class="list">
-        <li><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span><p><b>Tu historia, no un anuncio</b><span>Cuentas cómo es tu negocio y la IA te ayuda a dejarlo redondo.</span></p></li>
-        <li><span class="ic" style="color:var(--pink)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg></span><p><b>Tu catálogo con una foto</b><span>Tomas foto a tu menú y queda listo. El vecino elige y te llega el pedido por WhatsApp.</span></p></li>
-        <li><span class="ic" style="color:var(--aqua)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><p><b>Respeta tu horario</b><span>Fuera de horario nadie te pide ni te escribe desde OrbiTú.</span></p></li>
-        <li><span class="ic" style="color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span><p><b>Hoy en Villas</b><span>Publicas tu novedad del día: el pan recién salido, la promoción, lo que se acaba.</span></p></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 6 -->
-  <section class="slide" aria-label="Te lo paso">
-    <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>Te lo paso.<br><span class="k">Entre todos se mandan clientes.</span></h2>
-        <ol class="flowlist">
-          <li>Un vecino llega a tu negocio y te enseña su credencial de OrbiTú.</li>
-          <li>Registras su visita desde tu link, con un toque, y le das tu regalo de bienvenida.</li>
-          <li>En ese momento OrbiTú le da un pase para otro negocio de Villas que todavía no conoce, con el regalo de ese negocio.</li>
-          <li>Y al revés: cuando otros negocios registran visitas, a ti te llegan vecinos con pase.</li>
-        </ol>
-        <p class="hint">Los pases se reparten parejo entre todos los negocios que tienen regalo. Nadie escoge a quién mandar.</p>
-      </div>
-      <div class="loop" aria-label="Un vecino va de tu negocio a otro y de vuelta">
+      <div class="loop" aria-label="Un vecino va de un negocio a otro">
         <svg viewBox="0 0 400 400">
           <circle cx="200" cy="200" r="140" fill="none" stroke="#ffffff22" stroke-width="2" stroke-dasharray="6 8"/>
           <g font-family="Lato, system-ui, sans-serif" font-weight="900" text-anchor="middle">
-            <circle cx="200" cy="60" r="44" fill="#E6C882"/><text x="200" y="66" font-size="16" fill="#121531">Tu negocio</text>
-            <circle cx="321" cy="270" r="40" fill="#e38fc1"/><text x="321" y="276" font-size="15" fill="#121531">Pastelería</text>
-            <circle cx="79" cy="270" r="40" fill="#50e3c2"/><text x="79" y="276" font-size="15" fill="#121531">Taquería</text>
+            <circle cx="200" cy="60" r="44" fill="#E6C882"/><text x="200" y="66" font-size="17" fill="#121531">Tú</text>
+            <circle cx="321" cy="270" r="40" fill="#e38fc1"/><text x="321" y="276" font-size="15" fill="#121531">Un amigo</text>
+            <circle cx="79" cy="270" r="40" fill="#50e3c2"/><text x="79" y="276" font-size="15" fill="#121531">Otro amigo</text>
           </g>
           <g class="orb"><circle cx="200" cy="60" r="12" fill="#39ff14" filter="drop-shadow(0 0 8px #39ff14)"/></g>
-          <text x="200" y="210" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="15" fill="#a3a8d6">vecino con regalo</text>
+          <text x="200" y="210" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="15" fill="#a3a8d6">un vecino con regalo</text>
         </svg>
       </div>
     </div>
   </section>
 
-  <!-- 7 -->
-  <section class="slide" aria-label="Tus números">
-    <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>Ves lo que <span class="k">te trae Villas.</span></h2>
-        <p class="lead">En tu link ves cuántos vecinos te visitaron hoy, cuántos vecinos distintos ya te conocen, cuántos te llegaron con pase de otro negocio y a cuántos mandaste tú este mes. Así sabes con datos, no a ojo, si OrbiTú te está trayendo clientes.</p>
-      </div>
-      <div class="card">
-        <div class="kpis">
-          <div class="kpi"><strong class="count" data-to="7" style="color:var(--gold)">0</strong><span>Visitas hoy</span></div>
-          <div class="kpi"><strong class="count" data-to="38" style="color:var(--aqua)">0</strong><span>Vecinos que ya te conocen</span></div>
-          <div class="kpi"><strong class="count" data-to="12" style="color:var(--pink)">0</strong><span>Te pasaron este mes</span></div>
-          <div class="kpi"><strong class="count" data-to="9" style="color:var(--sky)">0</strong><span>Pasaste este mes</span></div>
-        </div>
-        <p class="hint" style="margin-top:12px">Números de ejemplo.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- carteles -->
-  <section class="slide" aria-label="Así se ve afuera">
+  <section class="slide" aria-label="Villas se va a encender">
     <div class="in">
       <div style="display:grid;gap:14px">
-        <h2>Así se ve <span class="k">afuera.</span></h2>
-        <p class="lead" style="max-width:56ch">Carteles por todo Villas con letras verdes que brillan de noche. Cada uno trae un código QR: el vecino lo escanea y llega directo a OrbiTú, a tu negocio o a la casa en renta.</p>
+        <h2>Villas se va <span class="k">a encender.</span></h2>
+        <p class="lead" style="max-width:56ch">Carteles con letras que brillan de noche, en las calles y en la puerta de tu negocio. Que se note que en Villas está pasando algo, y que tú estás desde el principio.</p>
         <div class="chips" role="group" aria-label="Día o noche"><button class="chip" data-dn="dia" aria-pressed="false">De día</button><button class="chip" data-dn="noche" aria-pressed="true">De noche</button></div>
       </div>
       <div class="posters">
-        <figure><img data-p="promo" src="/fundadores/cartel-promo-noche.jpg" alt="Cartel para invitar a OrbiTú"><figcaption>Para invitar a OrbiTú</figcaption></figure>
-        <figure><img data-p="negocio" src="/fundadores/cartel-negocio-noche.jpg" alt="Cartel de un negocio fundador"><figcaption>En la puerta de tu negocio</figcaption></figure>
-        <figure><img data-p="casa" src="/fundadores/cartel-casa-noche.jpg" alt="Cartel de casa en renta"><figcaption>Para una casa o local en renta o venta</figcaption></figure>
-      </div>
-      <p class="hint">Diseños de muestra; el de tu negocio lleva tu nombre y tu QR.</p>
-    </div>
-  </section>
-
-  <!-- fundadores reales -->
-  <section class="slide" aria-label="Los fundadores">
-    <div class="in">
-      <div style="display:grid;gap:14px">
-        <h2>Los primeros <span style="color:var(--neon);text-shadow:0 0 18px #39ff1488">fundadores.</span></h2>
-        <p class="lead" style="max-width:60ch">Negocios de vecinos, dentro y fuera de Villas. Esto es lo que OrbiTú hace por cada uno.</p>
-      </div>
-      <div class="fgrid">
-        <div class="fz" style="--c:var(--gold)"><b>Lotes y casas</b><small>Dentro de Villas</small><span>Sus lotes, casas y locales en «Tu lugar en Villas». Quien busca cuenta qué quiere y le aparecen los que le quedan, con su porcentaje.</span></div>
-        <div class="fz" style="--c:var(--pink)"><b>Hot dogs</b><small>Dentro de Villas · a domicilio y para sentarse</small><span>Su menú con una foto, pedidos por WhatsApp a la hora que abre y el radar que avisa que está abierto y a cuántos metros.</span></div>
-        <div class="fz" style="--c:var(--red)"><b>Barbaqueros</b><small>Dentro de Villas · a domicilio y para sentarse</small><span>Catálogo para pedir, «Hoy en Villas» para avisar cuando ya hay, y su horario respetado.</span></div>
-        <div class="fz" style="--c:var(--aqua)"><b>Pays</b><small>Dentro de Villas</small><span>Su catálogo de sabores con precio y el pedido llega armado a su WhatsApp. «Hoy en Villas: salieron los de nuez».</span></div>
-        <div class="fz" style="--c:var(--sky)"><b>Té en botella</b><small>Pedidos semanales</small><span>Catálogo de sabores y un aviso cada semana en «Hoy en Villas» para abrir pedidos.</span></div>
-        <div class="fz" style="--c:var(--violet)"><b>Arte</b><small>De un vecino</small><span>Su historia y fotos de sus obras; cada obra nueva se anuncia en «Hoy en Villas».</span></div>
-        <div class="fz" style="--c:var(--blue)"><b>Óptica</b><small>Fuera de Villas · de un vecino</small><span>Sale marcada «de un vecino, fuera de Villas». Con su regalo de bienvenida le llegan vecinos con pase.</span></div>
-        <div class="fz" style="--c:var(--neon)"><b>Jardín de niños</b><small>Fuera de Villas · de un vecino</small><span>Las familias de Villas lo encuentran cuando buscan kínder. Inscripciones y avisos en «Hoy en Villas».</span></div>
+        <figure><img data-p="promo" src="/fundadores/cartel-promo-noche.jpg" alt="Cartel para invitar a OrbiTú"><figcaption>En las calles de Villas</figcaption></figure>
+        <figure><img data-p="negocio" src="/fundadores/cartel-negocio-noche.jpg" alt="Cartel en la puerta de un negocio fundador"><figcaption>En la puerta de tu negocio</figcaption></figure>
+        <figure><img data-p="casa" src="/fundadores/cartel-casa-noche.jpg" alt="Cartel de casa en renta"><figcaption>En la casa que espera vecino</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <!-- 8 -->
-  <section class="slide" aria-label="Por qué ser fundador">
+  <section class="slide" aria-label="Por qué tú">
     <div class="in two">
       <div style="display:grid;gap:18px">
-        <h2>¿Por qué ser<br><span style="color:var(--neon);text-shadow:0 0 18px #39ff1488">fundador?</span></h2>
-        <p class="lead">OrbiTú es una aportación a la comunidad de Villas. Los primeros negocios le dan vida y la forman.</p>
+        <h2>¿Por qué<br><span style="color:var(--neon);text-shadow:0 0 18px #39ff1488">tú?</span></h2>
+        <p class="lead">Porque confío en ti y en lo que haces. OrbiTú no arranca con una app, arranca con gente. Quiero que los primeros nombres que encuentren los vecinos sean los de mis amigos.</p>
       </div>
       <ul class="list">
-        <li><span class="ic" style="color:var(--neon)"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></span><p><b>Llegas primero</b><span>Cuando los vecinos empiecen a preguntar, tú ya estás.</span></p></li>
-        <li><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><p><b>Mike te acompaña</b><span>Te da de alta en persona y te ayuda a dejar tu perfil impecable.</span></p></li>
-        <li><span class="ic" style="color:var(--violet)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><p><b>Tu voz decide</b><span>Lo que pidas los fundadores es lo que se construye después.</span></p></li>
-        <li><span class="ic" style="color:var(--aqua)"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span><p><b>Sin costo</b><span>Ni para ti ni para los vecinos.</span></p></li>
+        <li><span class="ic" style="color:var(--neon)"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></span><p><b>Estás desde el día uno</b><span>Cuando Villas empiece a preguntar, tu nombre ya va a estar ahí.</span></p></li>
+        <li><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><p><b>Yo me encargo</b><span>Te doy de alta y dejamos tu lugar listo juntos. Tú sigue haciendo lo tuyo.</span></p></li>
+        <li><span class="ic" style="color:var(--violet)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><p><b>Lo construimos juntos</b><span>Lo que tú veas que falta es lo primero que se hace.</span></p></li>
+        <li><span class="ic" style="color:var(--aqua)"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><p><b>Y te pido una cosa</b><span>Ayúdame a contarlo: a tus clientes, a tus vecinos, en tu puerta. Así se enciende Villas.</span></p></li>
       </ul>
     </div>
   </section>
 
-  <!-- 9 -->
-  <section class="slide" aria-label="Únete">
-    <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>Lo que <span class="k">te toma.</span></h2>
-        <p class="lead">Unos 30 minutos de tu tiempo, repartidos en dos o tres días. Al terminar el registro de aquí abajo ya eres parte del equipo fundador.</p>
-        <p><button class="btn neon" data-open>Quiero ser fundador</button></p>
-      </div>
-      <div class="steps">
-        <div class="step"><p><b>Tu registro · 5 minutos</b><br><span class="hint">Aquí mismo: qué haces, tu horario y tu regalo. Se lo mandas a Mike por WhatsApp.</span></p></div>
-        <div class="step"><p><b>Mike te da de alta · 1 a 2 días</b><br><span class="hint">Te escribe, revisa contigo la descripción y te manda tu link.</span></p></div>
-        <div class="step"><p><b>Tu sitio al 100% · 20 a 30 minutos</b><br><span class="hint">Desde tu link: fotos, catálogo con la foto de tu menú, horario y regalo. Lo puedes hacer en partes.</span></p></div>
-      </div>
-      <p class="hint" style="grid-column:1/-1">Tiempos promedio estimados.</p>
+  <section class="slide" aria-label="Súmate">
+    <div class="in" style="justify-items:start;max-width:720px">
+      <h2>¿Le entras?</h2>
+      <p class="lead" style="max-width:44ch">Te toma 5 minutos, aquí mismo. Me llega tu registro y del resto me encargo yo.</p>
+      <button class="btn neon" data-open>Quiero ser fundador</button>
+      <p class="hint">Sin costo. Solo ganas de que a Villas le vaya bien.</p>
+    </div>
   </section>
 </main>
 
@@ -395,7 +321,7 @@ document.querySelectorAll("[data-dn]").forEach((b) => (b.onclick = () => {
 
 // cada lámina se anima al llegar
 const typed = document.getElementById("typed");
-const phrase = "algo de cenar que me traigan a la casa";
+const phrase = "algo rico para el domingo, hecho aquí en Villas";
 let typing;
 const playSlide = (s) => {
   s.querySelectorAll(".chat,.card,#demo").forEach((el) => el.classList.add("show"));
@@ -462,7 +388,7 @@ const STEPS = [
   },
   {
     t: "Cuéntanos cómo es",
-    lead: "Como se lo contarías a un vecino que nunca ha ido. Mike y la IA te ayudan a pulirlo después.",
+    lead: "Como se lo contarías a un vecino que nunca ha ido. Después lo pulimos juntos.",
     html: () => `<textarea class="t" id="historia" maxlength="1200" placeholder="Hacemos tacos al pastor desde 2015 con la receta de mi papá. La tortilla es hecha a mano y llevamos a domicilio dentro de Villas…">${esc(d.historia)}</textarea>
       <div class="checks" id="checks"></div>`,
     bind: () => {
@@ -491,7 +417,7 @@ const STEPS = [
   },
   {
     t: "Tu regalo de bienvenida",
-    lead: "Lo recibe el vecino que llega a ti por OrbiTú. Con regalo entras a «Te lo paso» y otros negocios te mandan vecinos. Es opcional.",
+    lead: "Un detalle para el vecino que llega a ti por OrbiTú. Con él, otros negocios de Villas también te recomiendan. Es opcional.",
     html: () => `<div class="chips">${REGALOS.map((r) => `<button class="chip" data-reg="${r}" aria-pressed="${d.regalo === r}">${r}</button>`).join("")}</div>
       <label class="f">O escribe el tuyo<input class="t" id="regalo" maxlength="80" value="${esc(d.regalo)}" placeholder="Una concha extra en tu primer pedido"></label>`,
     bind: () => {
@@ -501,8 +427,8 @@ const STEPS = [
     ok: () => "",
   },
   {
-    t: "¿Cómo te encuentra Mike?",
-    lead: "Solo para darte de alta. Tu WhatsApp será el de tu negocio en OrbiTú.",
+    t: "¿Dónde te escribo?",
+    lead: "Tu WhatsApp será el de tu negocio en OrbiTú.",
     html: () => `<label class="f">Tu nombre<input class="t" id="tuNombre" maxlength="60" autocomplete="name" value="${esc(d.tuNombre)}"></label>
       <label class="f">WhatsApp del negocio (10 dígitos)<input class="t" id="wa" inputmode="tel" autocomplete="tel" maxlength="16" value="${esc(d.wa)}"></label>`,
     bind: () => {
@@ -515,7 +441,7 @@ const STEPS = [
 
 let step = 0;
 const message = () => [
-  "Hola Mike, quiero ser fundador de OrbiTú Villas.",
+  "Mike, ¡me sumo! Quiero ser fundador de OrbiTú Villas.",
   `Negocio: ${d.nombre.trim()} (${d.giro})`,
   `Dónde: ${d.donde}`,
   `Cómo es: ${d.historia.trim()}`,
@@ -529,14 +455,14 @@ const message = () => [
 const final = () => {
   const today = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
   const wa = MIKE_WA ? `https://wa.me/52${MIKE_WA}?text=${encodeURIComponent(message())}` : "";
-  fin.innerHTML = `<h2>Ya eres parte del equipo fundador</h2>
+  fin.innerHTML = `<h2>Ya eres parte de OrbiTú desde el principio</h2>
     <div class="cred">
       <span class="word on" aria-hidden="true">OrbiTú</span><span class="sub">Villas</span>
       <p><span class="badge">Fundador</span></p>
       <dl><dt>Negocio</dt><dd>${esc(d.nombre)}</dd><dt>Giro</dt><dd>${esc(d.giro)}</dd><dt>Desde</dt><dd>${today}</dd>${d.regalo.trim() ? `<dt>Regalo</dt><dd>${esc(d.regalo)}</dd>` : ""}</dl>
     </div>
-    <p class="lead">Último paso: mándale tu alta a Mike. Te escribe para revisarla contigo y te manda tu link.</p>
-    <p class="done" id="done" hidden>Listo. Cuando Mike te escriba, ya estás dentro.</p>`;
+    <p class="lead">Mándame tu registro y te escribo para dejarlo listo juntos. Gracias por estar desde el principio.</p>
+    <p class="done" id="done" hidden>Listo. Ahorita te escribo.</p>`;
   ffoot.innerHTML = (wa ? `<a class="btn neon" id="send" href="${wa}" target="_blank" rel="noopener">Mandárselo a Mike</a>` : "") +
     `<button class="btn ${wa ? "ghost" : "neon"}" id="copy">Copiar mensaje</button>`;
   const done = () => (document.getElementById("done").hidden = false);
