@@ -506,7 +506,7 @@ paths:
     post:
       operationId: merchantUploadPhoto
       tags: [merchant]
-      summary: El negocio sube una foto de su lugar (la portada la decide el creador)
+      summary: El negocio sube una foto de su lugar
       requestBody:
         required: true
         content:
@@ -525,12 +525,26 @@ paths:
     delete:
       operationId: merchantDeletePhoto
       tags: [merchant]
-      summary: Borra una foto que subió el propio negocio
+      summary: Borra una foto de su negocio
       parameters:
         - $ref: "#/components/parameters/IdParam"
       responses:
         "204":
           description: Borrada
+  /merchant/photos/{id}/cover:
+    post:
+      operationId: merchantSetCoverPhoto
+      tags: [merchant]
+      summary: El negocio elige su foto de portada
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Fotos en su nuevo orden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantPhotos"
   /admin/news:
     get:
       operationId: adminListNews
@@ -3890,7 +3904,7 @@ components:
           type: integer
         mine:
           type: boolean
-          description: La subió el negocio (la puede borrar)
+          description: La subió el negocio (si no, la subió el creador)
       required: [id, url, width, height, mine]
     MerchantPhotos:
       type: object

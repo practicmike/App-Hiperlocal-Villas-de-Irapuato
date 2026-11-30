@@ -1,6 +1,5 @@
 /**
- * Fotos del negocio desde su link. El negocio agrega o borra las suyas;
- * la portada (y las fotos que subió el creador) las decide el creador.
+ * Fotos del negocio desde su link: el negocio sube, borra y elige su portada.
  */
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,12 +7,13 @@ import {
   useMerchantGetPhotos,
   getMerchantGetPhotosQueryKey,
   merchantDeletePhoto,
+  merchantSetCoverPhoto,
   getGetUniverseQueryKey,
 } from "@workspace/api-client-react";
 import { ImagePlus, Images, Trash2 } from "lucide-react";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
 
-export function MerchantPhotos({ creatorName }: { creatorName: string }) {
+export function MerchantPhotos() {
   const qc = useQueryClient();
   const { data } = useMerchantGetPhotos({ query: { queryKey: getMerchantGetPhotosQueryKey() } });
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,7 @@ export function MerchantPhotos({ creatorName }: { creatorName: string }) {
       <p className="flex items-center gap-2 font-black">
         <Images size={18} className="text-[#6eb5ff]" /> Fotos de tu negocio
       </p>
-      <p className="mb-3 text-xs text-muted">La portada la elige {creatorName.split(" ")[0]}.</p>
+      <p className="mb-3 text-xs text-muted">La primera es tu portada: es la que ven los vecinos en tu tarjeta.</p>
       <input
         ref={file}
         type="file"
@@ -61,17 +61,25 @@ export function MerchantPhotos({ creatorName }: { creatorName: string }) {
         {data.photos.map((p, i) => (
           <div key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-space-2">
             <img src={`${base}${p.url}`} alt="" className="h-full w-full object-cover" />
-            {i === 0 && <span className="absolute left-1 top-1 rounded-full bg-space/80 px-2 py-0.5 text-[10px] font-bold">Portada</span>}
-            {p.mine && (
+            {i === 0 ? (
+              <span className="absolute left-1 top-1 rounded-full bg-[#E6C882] px-2 py-0.5 text-[10px] font-black text-space">Portada</span>
+            ) : (
               <button
                 type="button"
-                onClick={() => void merchantDeletePhoto(p.id).then(refresh)}
-                className="absolute bottom-1 right-1 rounded-full bg-space/80 p-1.5 text-alert"
-                aria-label="Borrar foto"
+                onClick={() => void merchantSetCoverPhoto(p.id).then(refresh)}
+                className="absolute left-1 top-1 whitespace-nowrap rounded-full bg-space/85 px-2 py-1 text-[10px] font-bold"
               >
-                <Trash2 size={14} />
+                Hacer portada
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => void merchantDeletePhoto(p.id).then(refresh)}
+              className="absolute bottom-1 right-1 rounded-full bg-space/80 p-1.5 text-alert"
+              aria-label="Borrar foto"
+            >
+              <Trash2 size={14} />
+            </button>
           </div>
         ))}
         {!full && (
@@ -86,7 +94,7 @@ export function MerchantPhotos({ creatorName }: { creatorName: string }) {
           </button>
         )}
       </div>
-      {full && <p className="mt-2 text-xs text-muted">Ya tienes {data.max}. Borra una de las tuyas para subir otra.</p>}
+      {full && <p className="mt-2 text-xs text-muted">Ya tienes {data.max}. Borra una para subir otra.</p>}
       {err && <p className="mt-2 text-sm text-alert">{err}</p>}
     </div>
   );

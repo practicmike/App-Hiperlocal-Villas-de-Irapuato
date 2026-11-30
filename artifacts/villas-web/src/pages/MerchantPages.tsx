@@ -151,7 +151,7 @@ export function MerchantHomePage() {
       </div>
 
       <div className="mb-4">
-        <MerchantPhotos creatorName={creator.data?.name ?? "Mike"} />
+        <MerchantPhotos />
       </div>
 
       {m.slug && (
