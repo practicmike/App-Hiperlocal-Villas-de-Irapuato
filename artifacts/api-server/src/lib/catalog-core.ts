@@ -10,9 +10,12 @@ export interface CatalogDraft {
   price: number | null;
 }
 
-/** Solo negocios que llevan a domicilio dentro de Villas: el pedido es para que se lo traigan. */
+/**
+ * Negocios que llevan a domicilio a Villas: el pedido es para que se lo traigan.
+ * Incluye a los de vecinos que están fuera pero entregan aquí.
+ */
 export const canHaveCatalog = (p: Pick<Place, "kind" | "delivers" | "outsideVillas">) =>
-  p.kind === "comercio" && p.delivers && !p.outsideVillas;
+  p.kind === "comercio" && p.delivers;
 
 const clip = (v: unknown, n: number) =>
   (typeof v === "string" ? v : "").replace(/\s+/g, " ").trim().slice(0, n);

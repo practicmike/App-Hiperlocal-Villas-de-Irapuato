@@ -240,7 +240,7 @@ function KeyBox({ k, me, onDone }: { k: AccessKey; me: string; onDone: () => voi
       <p className="mb-3 text-center text-xs text-muted">Funciona una sola vez, en el primer teléfono que la abra.</p>
       <div className="flex flex-wrap justify-center gap-2">
         <a
-          href={whatsappLink(k.phone, `Hola ${first}, soy ${me}, de OrbiTú Villas. Este es tu acceso personal. Ábrelo en tu teléfono; funciona una sola vez, así que no lo reenvíes: ${link}`)}
+          href={whatsappLink(k.phone, keyMessage(first, me, link))}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 font-bold text-[#0b3d1f]"
@@ -690,7 +690,16 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
           </div>
         )}
         {editing.id && !current?.isProperty && <AdminNewsBox placeId={editing.id} />}
-        {editing.id && <MerchantKeyBox placeId={editing.id} placeName={f.name} whatsapp={f.whatsapp} hasKey={!!places?.find((x) => x.id === editing.id)?.hasMerchantKey} />}
+        {editing.id && (
+          <MerchantKeyBox
+            placeId={editing.id}
+            placeName={f.name}
+            whatsapp={f.whatsapp}
+            contactName={f.contactName ?? null}
+            canCatalog={f.kind === "comercio" && f.delivers}
+            hasKey={!!places?.find((x) => x.id === editing.id)?.hasMerchantKey}
+          />
+        )}
         {editing.id && <PlaceChanges placeId={editing.id} onReverted={done} />}
         {error && <p className="text-sm text-alert">Revisa los datos: {(error as Error).message}</p>}
         <div className="flex gap-2 pt-2">
@@ -1372,7 +1381,59 @@ function Constellations() {
 }
 
 /** Link del modo comercio: se manda por WhatsApp al negocio, una vez. */
-function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey, house = false }: { placeId: string; placeName: string; whatsapp: string; hasKey: boolean; house?: boolean }) {
+/** WhatsApp con la llave de vecino: qué es, cómo se abre y qué puede hacer. */
+const keyMessage = (first: string, me: string, link: string) =>
+  [
+    `Hola ${first}, soy ${me} 👋 Ya eres parte de OrbiTú Villas.`,
+    "",
+    "Este es tu acceso personal. Ábrelo en tu celular; funciona una sola vez, así que no lo reenvíes:",
+    link,
+    "",
+    "En OrbiTú puedes:",
+    "• Preguntar lo que necesites («tacos a domicilio», «plomero hoy») y te contesta Villas, con vecinos, no anuncios.",
+    "• Ver los avisos de Villas (agua, luz, calles cerradas) y reportar lo que pase.",
+    "• Enseñar tu credencial en los negocios: tu primera visita a cada uno trae regalo.",
+    "• Buscar casa, local o terreno en «Tu lugar en Villas».",
+    "",
+    "Al abrirlo te sale el botón para dejarlo en tu pantalla de inicio. Cualquier duda, aquí estoy.",
+  ].join("\n");
+
+/** WhatsApp con el link de comercio: para qué sirve y qué hay adentro. */
+const merchantMessage = (placeName: string, contactName: string | null, link: string, canCatalog: boolean) =>
+  [
+    `Hola${contactName ? ` ${contactName.split(" ")[0]}` : ""}, ya estás en OrbiTú Villas como «${placeName}» 🚀`,
+    "",
+    "Este es el link de tu negocio. Ábrelo en el celular del negocio y guárdalo (o instálalo): con él entras siempre.",
+    link,
+    "",
+    "Desde ahí:",
+    "• Registras la visita de cada vecino: apuntas la cámara a su credencial y le das tu regalo de bienvenida. Así entras a «Te lo paso» y otros negocios te mandan clientes.",
+    "• Publicas tu novedad del día en «Hoy en Villas».",
+    ...(canCatalog ? ["• Cargas tu catálogo con una foto de tu menú y te llegan los pedidos armados por WhatsApp."] : []),
+    "• Subes tus fotos y eliges tu portada.",
+    "• Cambias tu descripción, horario, regalo y WhatsApp cuando quieras.",
+    "• Ves cuántos vecinos te visitan y cuántos te llegan con pase.",
+    "",
+    "La primera vez que lo abras te da un recorrido rápido. Cualquier duda, aquí estoy.",
+  ].join("\n");
+
+function MerchantKeyBox({
+  placeId,
+  placeName,
+  whatsapp,
+  hasKey,
+  house = false,
+  contactName = null,
+  canCatalog = false,
+}: {
+  placeId: string;
+  placeName: string;
+  whatsapp: string;
+  hasKey: boolean;
+  house?: boolean;
+  contactName?: string | null;
+  canCatalog?: boolean;
+}) {
   const qc = useQueryClient();
   const [link, setLink] = useState<string | null>(null);
   const issue = useAdminIssueMerchantKey({
@@ -1386,7 +1447,7 @@ function MerchantKeyBox({ placeId, placeName, whatsapp, hasKey, house = false }:
   const msg = (l: string) =>
     house
       ? `Hola, ya subí «${placeName}» a OrbiTú Villas. En este link ves quién busca casa en Villas y qué tanto le queda la tuya: ${l}\n\nAhí puedes contar cómo es vivir en tu casa. Si alguien te late, se la ofreces.`
-      : `Hola, ya estás en OrbiTú Villas como «${placeName}». Abre este link en el celular de tu negocio: ${l}\n\nCuando un vecino te enseñe su credencial, apunta la cámara de tu celular a su código QR y confirma la visita. Así queda registrada su visita y le aplicas tu regalo de bienvenida.`;
+      : merchantMessage(placeName, contactName, l, canCatalog);
   return (
     <div className="rounded-2xl border border-confianza/30 bg-confianza/5 p-3 text-sm">
       <p className="font-bold text-confianza">{house ? "Link para quien ofrece la casa" : "Modo comercio"}</p>

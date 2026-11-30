@@ -22,6 +22,8 @@ import {
   getListNewsQueryKey,
   getGetUniverseQueryKey,
   type VisitResult,
+  useMerchantGetCatalog,
+  getMerchantGetCatalogQueryKey,
 } from "@workspace/api-client-react";
 import { NewsComposer } from "@/components/NewsComposer";
 import { ShareButton } from "@/components/PlaceSheet";
@@ -31,6 +33,7 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { HomesOfferer } from "@/components/HomesOfferer";
 import { CatalogEditor } from "@/components/CatalogEditor";
 import { MerchantProfile } from "@/components/MerchantProfile";
+import { MerchantTour, merchantTourSeen } from "@/components/MerchantTour";
 import { MerchantPhotos } from "@/components/MerchantPhotos";
 
 const fmtTime = (iso: string) =>
@@ -82,6 +85,8 @@ export function MerchantHomePage() {
   const { data: m, isLoading, isError } = useMerchant();
   const creator = useGetCreator({ query: { queryKey: getGetCreatorQueryKey(), staleTime: Infinity } });
   const [code, setCode] = useState("");
+  const [tour, setTour] = useState(() => !merchantTourSeen());
+  const catalog = useMerchantGetCatalog({ query: { queryKey: getMerchantGetCatalogQueryKey(), enabled: !!m && !m.isProperty } });
 
   if (isLoading) return <Shell><p className="text-center text-muted">Cargando…</p></Shell>;
   if (isError || !m) return <NoMerchant />;
@@ -96,6 +101,9 @@ export function MerchantHomePage() {
 
   return (
     <Shell>
+      {tour && (
+        <MerchantTour placeName={m.placeName} hasCatalog={!!catalog.data?.enabled} creatorName={creator.data?.name ?? "Mike"} onDone={() => setTour(false)} />
+      )}
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-confianza">Modo comercio</p>
       <h1 className="mb-5 text-3xl font-black leading-tight">{m.placeName}</h1>
 
@@ -205,6 +213,9 @@ export function MerchantHomePage() {
       <div className="mt-6">
         <InstallPrompt reason="Abre el modo comercio a un toque desde la caja." />
       </div>
+      <button type="button" onClick={() => setTour(true)} className="mx-auto mt-4 block min-h-11 text-sm text-muted underline">
+        Ver recorrido
+      </button>
     </Shell>
   );
 }
