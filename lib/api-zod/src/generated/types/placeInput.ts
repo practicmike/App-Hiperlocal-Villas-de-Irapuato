@@ -62,6 +62,12 @@ export interface PlaceInput {
      */
   priceLabel: string | null;
   /**
+     * Link de su ficha en Google Maps
+     * @maxLength 500
+     * @nullable
+     */
+  mapsUrl?: string | null;
+  /**
      * @maxLength 500
      * @nullable
      */

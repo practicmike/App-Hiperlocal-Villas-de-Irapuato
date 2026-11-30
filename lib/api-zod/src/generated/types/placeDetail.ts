@@ -44,6 +44,11 @@ export interface PlaceDetail {
   operation: PlaceDetailOperation;
   /** @nullable */
   priceLabel: string | null;
+  /**
+     * Link de su ficha en Google Maps; «Cómo llegar» la abre
+     * @nullable
+     */
+  mapsUrl?: string | null;
   /** @nullable */
   imageUrl: string | null;
   verified: boolean;

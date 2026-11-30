@@ -61,7 +61,7 @@ import {
   AdminResolveMapsLinkBody,
 } from "@workspace/api-zod";
 import { requireAdmin, issueAccessKey, normalizePhone } from "../lib/auth";
-import { coordsFromMapsPage, coordsFromMapsUrl, isMapsHost } from "../lib/maps-core";
+import { addressQueries, coordsFromMapsPage, coordsFromMapsUrl, isMapsHost } from "../lib/maps-core";
 import { endorsementCounts, refreshEmbedding } from "../lib/places";
 import { issueMerchantKey } from "../lib/merchant";
 import { photosByPlace, photoUrl, sniffImage, type PhotoRef } from "../lib/photos";
@@ -83,12 +83,19 @@ router.use("/admin", requireAdmin);
  */
 router.post("/admin/maps/resolve", async (req, res) => {
   const { url } = AdminResolveMapsLinkBody.parse(req.body);
-  const direct = coordsFromMapsUrl(url);
-  if (direct) {
-    res.json(direct);
+  const link = url.trim();
+  if (!isMapsHost(link)) {
+    res.status(422).json({ message: "Pega un link de Google Maps (el de «Compartir»)." });
     return;
   }
-  let current = url.trim();
+  const direct = coordsFromMapsUrl(link);
+  if (direct) {
+    res.json({ ...direct, source: "pin", url: link });
+    return;
+  }
+  // Link corto: se sigue hasta la ficha del lugar (el navegador no puede).
+  let current = link;
+  let pageCoords: { lat: number; lng: number } | null = null;
   try {
     for (let hop = 0; hop < 6 && isMapsHost(current); hop++) {
       const r = await fetch(current, {
@@ -99,26 +106,38 @@ router.post("/admin/maps/resolve", async (req, res) => {
       const next = r.headers.get("location");
       if (next) {
         current = new URL(next, current).toString();
-        const found = coordsFromMapsUrl(current);
-        if (found) {
-          res.json(found);
-          return;
-        }
+        pageCoords = coordsFromMapsUrl(current);
+        if (pageCoords) break;
         continue;
       }
-      const found = coordsFromMapsPage(await r.text());
-      if (found) {
-        res.json(found);
-        return;
-      }
+      pageCoords = coordsFromMapsPage(await r.text());
       break;
     }
   } catch {
-    /* sin red o link raro: abajo se avisa */
+    /* sin red: abajo se intenta por la dirección */
   }
-  res.status(422).json({
-    message: "Ese link no trae la ubicación exacta. En Google Maps deja presionado el punto del local: arriba salen sus coordenadas (20.66…, -101.34…); cópialas y pégalas aquí.",
-  });
+  if (pageCoords) {
+    res.json({ ...pageCoords, source: "pin", url: link });
+    return;
+  }
+  // La ficha trae la dirección («Florencia 749, Residencial Campestre…»): se ubica aproximado.
+  for (const q of addressQueries(current)) {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=mx&q=${encodeURIComponent(q)}`, {
+        headers: { "user-agent": "OrbiTu-Villas/1.0 (villas-web.vercel.app)", "accept-language": "es" },
+        signal: AbortSignal.timeout(6000),
+      });
+      const hits = (await r.json()) as Array<{ lat: string; lon: string }>;
+      if (hits[0]) {
+        res.json({ lat: Math.round(Number(hits[0].lat) * 1e6) / 1e6, lng: Math.round(Number(hits[0].lon) * 1e6) / 1e6, source: "direccion", url: link });
+        return;
+      }
+    } catch {
+      break;
+    }
+  }
+  // Sin coordenadas, el link igual sirve para «Cómo llegar».
+  res.json({ lat: null, lng: null, source: null, url: link });
 });
 
 const inviter = alias(residentsTable, "inviter");
@@ -485,6 +504,7 @@ const toAdminPlace = (
   hasEmbedding: Array.isArray(p.embedding) && p.embedding.length > 0,
   isDemo: p.whatsapp.startsWith(DEMO_WHATSAPP_PREFIX),
   pendingReview: p.pendingReview,
+  mapsUrl: p.mapsUrl,
   welcomeOffer: p.welcomeOffer,
   visitCount: visits.get(p.id) ?? 0,
   hasMerchantKey: p.merchantKeyHash !== null,
@@ -535,6 +555,8 @@ function cleanPlaceInput(body: ReturnType<typeof AdminCreatePlaceBody.parse>, is
     // Operación y datos de la casa solo aplican a inmuebles; el precio, a todos.
     operation: isProperty ? (body.operation ?? null) : null,
     priceLabel: blank(body.priceLabel),
+    // Solo links de Google Maps; sin el campo, se conserva lo guardado.
+    ...(body.mapsUrl !== undefined ? { mapsUrl: body.mapsUrl && isMapsHost(body.mapsUrl.trim()) ? body.mapsUrl.trim() : null } : {}),
     imageUrl: blank(body.imageUrl),
     welcomeOffer: blank(body.welcomeOffer),
     kind: body.kind,

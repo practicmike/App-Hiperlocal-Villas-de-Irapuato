@@ -141,6 +141,13 @@
       "when": 1796073334979,
       "tag": "0019_negocio_propio",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796076431486,
+      "tag": "0020_maps_url",
+      "breakpoints": true
     }
   ]
 }

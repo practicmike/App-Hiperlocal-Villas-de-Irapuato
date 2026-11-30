@@ -53,3 +53,24 @@ export function isMapsHost(url: string): boolean {
     return false;
   }
 }
+
+/**
+ * «/maps/place/Los+Barvaqueros,+Florencia+749,+Residencial+Campestre,+Irapuato/…»
+ * → búsquedas de la más completa a la más corta, sin el nombre del negocio.
+ */
+export function addressQueries(url: string): string[] {
+  const m = url.match(/\/maps\/place\/([^/?#]+)/);
+  if (!m) return [];
+  let text = m[1]!.replace(/\+/g, " ");
+  try {
+    text = decodeURIComponent(text);
+  } catch {
+    /* tal cual */
+  }
+  const parts = text.split(",").map((s) => s.trim()).filter(Boolean);
+  if (parts.length < 2) return [];
+  const rest = parts.slice(1);
+  const out: string[] = [];
+  for (let i = 0; i < rest.length - 1; i++) out.push(rest.slice(i).join(", "));
+  return out;
+}

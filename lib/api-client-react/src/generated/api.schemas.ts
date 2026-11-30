@@ -527,6 +527,11 @@ export interface PlaceDetail {
   operation: PlaceDetailOperation;
   /** @nullable */
   priceLabel: string | null;
+  /**
+     * Link de su ficha en Google Maps; «Cómo llegar» la abre
+     * @nullable
+     */
+  mapsUrl?: string | null;
   /** @nullable */
   imageUrl: string | null;
   verified: boolean;
@@ -1129,6 +1134,12 @@ export interface PlaceInput {
      */
   priceLabel: string | null;
   /**
+     * Link de su ficha en Google Maps
+     * @maxLength 500
+     * @nullable
+     */
+  mapsUrl?: string | null;
+  /**
      * @maxLength 500
      * @nullable
      */
@@ -1713,9 +1724,30 @@ export interface MapsLinkInput {
   url: string;
 }
 
+/**
+ * pin = coordenadas exactas del link; direccion = aproximadas por la dirección
+ * @nullable
+ */
+export type CoordsSource = typeof CoordsSource[keyof typeof CoordsSource] | null;
+
+
+export const CoordsSource = {
+  pin: 'pin',
+  direccion: 'direccion',
+} as const;
+
 export interface Coords {
-  lat: number;
-  lng: number;
+  /** @nullable */
+  lat: number | null;
+  /** @nullable */
+  lng: number | null;
+  /**
+     * pin = coordenadas exactas del link; direccion = aproximadas por la dirección
+     * @nullable
+     */
+  source: CoordsSource;
+  /** El link para guardar (el que pegaron) */
+  url: string;
 }
 
 export type FounderApplicationWhere = typeof FounderApplicationWhere[keyof typeof FounderApplicationWhere];

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coordsFromMapsPage, coordsFromMapsUrl, isMapsHost } from "./maps-core";
+import { addressQueries, coordsFromMapsPage, coordsFromMapsUrl, isMapsHost } from "./maps-core";
 
 test("lee coordenadas de los links de Google Maps", () => {
   assert.deepEqual(
@@ -28,4 +28,17 @@ test("lee coordenadas de la página cuando el link no las trae", () => {
   );
   assert.deepEqual(coordsFromMapsPage("window.APP_INITIALIZATION_STATE=[[[3542.1,-101.3411,20.6612],[0,0,0]"), { lat: 20.6612, lng: -101.3411 });
   assert.equal(coordsFromMapsPage("<html>nada</html>"), null);
+});
+
+test("saca la dirección del link de un lugar, sin el nombre", () => {
+  assert.deepEqual(
+    addressQueries("https://www.google.com/maps/place/Los+Barvaqueros,+Edificio+Florencia,+Florencia+749,+Residencial+Campestre,+36698+Irapuato,+Gto./data=!4m2"),
+    [
+      "Edificio Florencia, Florencia 749, Residencial Campestre, 36698 Irapuato, Gto.",
+      "Florencia 749, Residencial Campestre, 36698 Irapuato, Gto.",
+      "Residencial Campestre, 36698 Irapuato, Gto.",
+      "36698 Irapuato, Gto.",
+    ],
+  );
+  assert.deepEqual(addressQueries("https://www.google.com/maps/@20.6,-101.3,15z"), []);
 });

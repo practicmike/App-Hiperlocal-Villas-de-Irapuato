@@ -2425,6 +2425,9 @@ components:
           enum: [venta, renta, null]
         priceLabel:
           type: [string, "null"]
+        mapsUrl:
+          type: [string, "null"]
+          description: Link de su ficha en Google Maps; «Cómo llegar» la abre
         imageUrl:
           type: [string, "null"]
         verified:
@@ -3148,6 +3151,10 @@ components:
         priceLabel:
           type: [string, "null"]
           maxLength: 60
+        mapsUrl:
+          type: [string, "null"]
+          maxLength: 500
+          description: Link de su ficha en Google Maps
         imageUrl:
           type: [string, "null"]
           maxLength: 500
@@ -3928,10 +3935,17 @@ components:
       type: object
       properties:
         lat:
-          type: number
+          type: [number, "null"]
         lng:
-          type: number
-      required: [lat, lng]
+          type: [number, "null"]
+        source:
+          type: [string, "null"]
+          enum: [pin, direccion, null]
+          description: pin = coordenadas exactas del link; direccion = aproximadas por la dirección
+        url:
+          type: string
+          description: El link para guardar (el que pegaron)
+      required: [lat, lng, source, url]
     FounderApplication:
       type: object
       properties:
