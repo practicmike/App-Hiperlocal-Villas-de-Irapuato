@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { errorMessage } from "@/pages/AccessPages";
+import { HoursEditor } from "@/components/HoursEditor";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import {
@@ -64,6 +65,8 @@ import {
   type PlaceInput,
   type Creator,
   useAdminResolveMapsLink,
+  useAdminListPlaceChanges,
+  useAdminRevertPlaceChange,
 } from "@workspace/api-client-react";
 import { ArrowLeft, Copy, Eye, MessageCircle, UserPlus } from "lucide-react";
 import { startPreview } from "@/lib/preview";
@@ -529,6 +532,14 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
         }}
       >
         <h2 className="text-lg font-black">{editing.id ? "Editar lugar" : "Nuevo lugar"}</h2>
+        {editing.id && places?.find((x) => x.id === editing.id)?.pendingReview && (
+          <div className="rounded-2xl border border-[#39ff14]/40 bg-[#39ff14]/10 p-3 text-sm">
+            <p className="font-black text-[#7dff5a]">Registro de fundador · por revisar</p>
+            <p className="mt-1 text-xs text-ink/80">
+              Lo llenó el negocio desde la presentación. Revisa la categoría y el giro, ponle ubicación, marca «Visible en la app» y guarda. Luego genera su link de comercio aquí abajo.
+            </p>
+          </div>
+        )}
         <AdminField label="Nombre" required minLength={2} maxLength={80} {...txt("name")} />
         <AdminField label="Giro u oficio (Plomería, Tacos, Casa en renta…)" required minLength={2} maxLength={60} {...txt("category")} />
         <label className="block">
@@ -680,6 +691,7 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
         )}
         {editing.id && !current?.isProperty && <AdminNewsBox placeId={editing.id} />}
         {editing.id && <MerchantKeyBox placeId={editing.id} placeName={f.name} whatsapp={f.whatsapp} hasKey={!!places?.find((x) => x.id === editing.id)?.hasMerchantKey} />}
+        {editing.id && <PlaceChanges placeId={editing.id} onReverted={done} />}
         {error && <p className="text-sm text-alert">Revisa los datos: {(error as Error).message}</p>}
         <div className="flex gap-2 pt-2">
           <button disabled={create.isPending || update.isPending} className="rounded-xl bg-primary px-5 py-2.5 font-bold text-space">
@@ -707,9 +719,10 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
   }
 
   // Las casas viven en «Vivir aquí»: aquí solo comercios y oficios.
-  const shown = (places ?? []).filter(
-    (p) => !consMap.get(p.constellation)?.isProperty && `${p.name} ${p.category}`.toLowerCase().includes(filter.toLowerCase()),
-  );
+  const shown = (places ?? [])
+    .filter((p) => !consMap.get(p.constellation)?.isProperty && `${p.name} ${p.category}`.toLowerCase().includes(filter.toLowerCase()))
+    // Los registros de fundadores por revisar, primero.
+    .sort((a, b) => Number(b.pendingReview) - Number(a.pendingReview));
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
@@ -910,14 +923,56 @@ function DemoTools({ places, onChange }: { places: AdminPlace[]; onChange: () =>
   );
 }
 
+const CHANGE_LABEL: Record<string, string> = { description: "Descripción", hours: "Horario", welcomeOffer: "Regalo", delivers: "A domicilio", whatsapp: "WhatsApp" };
+const showValue = (k: string, v: unknown) => {
+  if (v === null || v === undefined || v === "") return "—";
+  if (k === "delivers") return v ? "Sí" : "No";
+  if (k === "hours") return "(horario)";
+  return String(v);
+};
+
+/** Lo que el negocio cambió desde su link, con «Deshacer». */
+function PlaceChanges({ placeId, onReverted }: { placeId: string; onReverted: () => void }) {
+  const { data, refetch } = useAdminListPlaceChanges(placeId);
+  const revert = useAdminRevertPlaceChange({ mutation: { onSuccess: () => (void refetch(), onReverted()) } });
+  if (!data || data.length === 0) return null;
+  return (
+    <div className="rounded-2xl bg-space-2/60 p-3 text-sm">
+      <p className="font-bold">Cambios que hizo el negocio</p>
+      <ul className="mt-2 space-y-2">
+        {data.map((c) => (
+          <li key={c.id} className="rounded-xl bg-panel p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-muted">{new Date(c.createdAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</span>
+              {c.revertedAt ? (
+                <span className="text-xs text-muted">Deshecho</span>
+              ) : (
+                <button type="button" disabled={revert.isPending} onClick={() => revert.mutate({ id: c.id })} className="rounded-full border border-alert/60 px-3 py-1 text-xs font-bold text-alert">
+                  Deshacer
+                </button>
+              )}
+            </div>
+            {c.fields.map((k) => (
+              <p key={k} className="mt-1 text-xs">
+                <b>{CHANGE_LABEL[k] ?? k}:</b> <span className="text-muted line-through">{showValue(k, c.before[k])}</span> → {showValue(k, c.after[k])}
+              </p>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function PlaceRow({ p, color, onEdit }: { p: AdminPlace; color: string; onEdit: () => void }) {
   return (
     <li>
-      <button onClick={onEdit} className={`flex w-full items-center gap-3 rounded-2xl bg-panel p-3 text-left ${p.active ? "" : "opacity-50"}`}>
+      <button onClick={onEdit} className={`flex w-full items-center gap-3 rounded-2xl bg-panel p-3 text-left ${p.active || p.pendingReview ? "" : "opacity-50"}`}>
         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: color }} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{p.name}</span>
           <span className="block truncate text-xs text-muted">
+            {p.pendingReview && <span className="font-bold text-[#7dff5a]">Por revisar · </span>}
             {p.isDemo && <span className="font-bold text-casas">Ejemplo · </span>}
             {p.category} · {p.visitCount} visitas · {p.whatsappClicks} contactos · {p.endorsementCount} ♥{!p.active && " · oculta"}
             {p.welcomeOffer && <span className="text-[#E6C882]"> · regalo</span>}
@@ -1528,66 +1583,6 @@ function NumField({ label, value, onChange, step = 1 }: { label: string; value: 
         className="w-full rounded-xl border border-white/15 bg-space-2 px-3 py-2 text-sm outline-none focus:border-primary"
       />
     </label>
-  );
-}
-
-const DAYS_ORDER = [1, 2, 3, 4, 5, 6, 0];
-const DAY_NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-
-/** Horario por día (lunes primero). Con él la tarjeta dice "Abierto · cierra 13:00". */
-function HoursEditor({ value, onChange }: { value: PlaceInput["hours"]; onChange: (h: PlaceInput["hours"]) => void }) {
-  const week = value ?? [null, null, null, null, null, null, null];
-  const setDay = (d: number, v: { open: string; close: string } | null) => {
-    const next = [...week];
-    next[d] = v;
-    onChange(next.some(Boolean) ? next : null);
-  };
-  const copyMonday = () => {
-    const mon = week[1];
-    if (!mon) return;
-    onChange(week.map((d, i) => (i >= 1 && i <= 5 ? { ...mon } : d)));
-  };
-  // Ancho flexible: en celulares con reloj de 12 h el campo muestra "6:00 p.m." completo.
-  const time = "time-field min-w-0 flex-1 rounded-lg border border-white/15 bg-space-2 px-1.5 py-1.5 text-sm";
-  return (
-    <div className="rounded-2xl border border-white/10 p-3">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-xs font-bold text-muted">Horario (opcional)</span>
-        {week[1] && (
-          <button type="button" onClick={copyMonday} className="text-xs font-bold text-primary">
-            Copiar lunes a toda la semana
-          </button>
-        )}
-      </div>
-      <ul className="space-y-1.5">
-        {DAYS_ORDER.map((d) => {
-          const h = week[d];
-          return (
-            <li key={d} className="flex items-center gap-2 text-sm">
-              <label className="flex w-16 shrink-0 items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  className="accent-[#7d80d9]"
-                  checked={!!h}
-                  onChange={(e) => setDay(d, e.target.checked ? { open: "09:00", close: "18:00" } : null)}
-                />
-                {DAY_NAMES[d]}
-              </label>
-              {h ? (
-                <>
-                  <input type="time" className={time} value={h.open} onChange={(e) => setDay(d, { ...h, open: e.target.value })} />
-                  <span className="text-muted">a</span>
-                  <input type="time" className={time} value={h.close === "24:00" ? "00:00" : h.close} onChange={(e) => setDay(d, { ...h, close: e.target.value })} />
-                </>
-              ) : (
-                <span className="text-xs text-muted">Cerrado</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-2 text-[11px] text-muted">Si cierra después de medianoche, pon la hora de cierre del día siguiente (ej. 19:00 a 02:00).</p>
-    </div>
   );
 }
 

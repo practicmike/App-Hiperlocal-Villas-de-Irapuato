@@ -1,0 +1,186 @@
+/**
+ * Lo que el negocio llena por su cuenta:
+ * - El registro de fundador (/fundadores) crea su negocio oculto, «Por revisar».
+ * - Desde su link cambia su información; el creador recibe aviso y puede deshacerlo.
+ */
+import { Router, type IRouter } from "express";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { db, placesTable, constellationsTable, placeChangesTable, type Place } from "@workspace/db";
+import {
+  FounderApplyBody,
+  MerchantUpdateProfileBody,
+  AdminListPlaceChangesParams,
+  AdminRevertPlaceChangeParams,
+} from "@workspace/api-zod";
+import { rateLimit } from "../lib/rate-limit";
+import { requireMerchant } from "../lib/merchant";
+import { requireAdmin, normalizePhone } from "../lib/auth";
+import { cleanHours } from "../lib/hours";
+import { refreshEmbedding } from "../lib/places";
+import { notifyCreator } from "../lib/push";
+
+const router: IRouter = Router();
+
+/** El giro que eligen en la presentación → la constelación más probable. El creador la ajusta al revisar. */
+const GIRO_TO: Record<string, string[]> = {
+  "Comida y bebidas": ["antojos"],
+  Salud: ["cuidar"],
+  Educación: ["aprender"],
+  "Servicio u oficio": ["resolver"],
+  Tienda: ["resolver"],
+  Arte: ["aprender", "resolver"],
+};
+
+async function guessConstellation(giro: string): Promise<string | null> {
+  const all = await db.select().from(constellationsTable).orderBy(asc(constellationsTable.position));
+  const daily = all.filter((c) => !c.isProperty);
+  for (const id of GIRO_TO[giro] ?? []) if (daily.some((c) => c.id === id)) return id;
+  return daily[0]?.id ?? null;
+}
+
+router.post("/founders/apply", rateLimit("founder-apply", 5, 60 * 60_000), async (req, res) => {
+  const b = FounderApplyBody.parse(req.body);
+  const whatsapp = normalizePhone(b.whatsapp);
+  // Bienes raíces no es un lugar: sus casas, locales y terrenos los da de alta el creador.
+  if (b.giro === "Bienes raíces") {
+    notifyCreator("fundador", {
+      title: `🚀 Fundador: ${b.business.trim()}`,
+      body: "Bienes raíces: da de alta sus propiedades en Tu lugar en Villas.",
+      url: "/panel?tab=vivir",
+      tag: `fundador-${whatsapp}`,
+    });
+    res.status(201).json({ placeId: null });
+    return;
+  }
+  const constellation = await guessConstellation(b.giro);
+  if (!constellation) {
+    res.status(201).json({ placeId: null });
+    return;
+  }
+  const values = {
+    constellation,
+    name: b.business.trim(),
+    category: b.giro.trim() || "Negocio",
+    description: b.story.trim(),
+    contactName: b.contactName.trim(),
+    whatsapp,
+    kind: b.where === "servicio" ? ("oficio" as const) : ("comercio" as const),
+    outsideVillas: b.where === "fuera",
+    delivers: b.delivers ?? false,
+    welcomeOffer: b.welcomeOffer?.trim() || null,
+    hours: cleanHours(b.hours),
+    active: false,
+    pendingReview: true,
+    verified: false,
+  };
+  // Si ya mandó su registro y sigue por revisar, se actualiza en vez de duplicarse.
+  const [existing] = await db
+    .select({ id: placesTable.id })
+    .from(placesTable)
+    .where(and(eq(placesTable.whatsapp, whatsapp), eq(placesTable.pendingReview, true)))
+    .limit(1);
+  const [place] = existing
+    ? await db.update(placesTable).set({ ...values, updatedAt: new Date() }).where(eq(placesTable.id, existing.id)).returning()
+    : await db.insert(placesTable).values(values).returning();
+  notifyCreator("fundador", {
+    title: `🚀 Fundador: ${place!.name}`,
+    body: "Revísalo y publícalo desde su ficha.",
+    url: `/panel?editar=${place!.id}`,
+    tag: `fundador-${place!.id}`,
+  });
+  res.status(201).json({ placeId: place!.id });
+});
+
+// ------------------------------------------------------------ el negocio edita lo suyo
+
+const profileOf = (p: Place) => ({
+  description: p.description,
+  hours: p.hours ?? null,
+  welcomeOffer: p.welcomeOffer,
+  delivers: p.delivers,
+  whatsapp: p.whatsapp.replace(/^52(?=\d{10}$)/, ""),
+});
+
+router.get("/merchant/profile", requireMerchant, async (req, res) => {
+  res.json(profileOf(req.merchantPlace!));
+});
+
+router.put("/merchant/profile", requireMerchant, rateLimit("merchant-profile", 30, 60 * 60_000), async (req, res) => {
+  const p = req.merchantPlace!;
+  const b = MerchantUpdateProfileBody.parse(req.body);
+  const next = {
+    description: b.description.trim(),
+    hours: cleanHours(b.hours),
+    welcomeOffer: b.welcomeOffer?.trim() || null,
+    delivers: b.delivers,
+    whatsapp: normalizePhone(b.whatsapp),
+  };
+  if (next.whatsapp.length < 12) {
+    res.status(400).json({ message: "Revisa tu WhatsApp: son 10 dígitos." });
+    return;
+  }
+  const prev = { description: p.description, hours: p.hours ?? null, welcomeOffer: p.welcomeOffer, delivers: p.delivers, whatsapp: p.whatsapp };
+  const fields = (Object.keys(next) as Array<keyof typeof next>).filter((k) => JSON.stringify(prev[k]) !== JSON.stringify(next[k]));
+  if (fields.length === 0) {
+    res.json(profileOf(p));
+    return;
+  }
+  const before = Object.fromEntries(fields.map((k) => [k, prev[k]]));
+  const after = Object.fromEntries(fields.map((k) => [k, next[k]]));
+  const [saved] = await db
+    .update(placesTable)
+    .set({ ...after, ...(fields.includes("description") && { embedding: null }), updatedAt: new Date() })
+    .where(eq(placesTable.id, p.id))
+    .returning();
+  await db.insert(placeChangesTable).values({ placeId: p.id, before, after });
+  if (fields.includes("description")) refreshEmbedding(saved!);
+  const LABEL: Record<string, string> = { description: "descripción", hours: "horario", welcomeOffer: "regalo", delivers: "a domicilio", whatsapp: "WhatsApp" };
+  notifyCreator("cambio", {
+    title: `✏️ ${p.name} cambió su información`,
+    body: `Cambió: ${fields.map((f) => LABEL[f]).join(", ")}. Lo puedes deshacer en su ficha.`,
+    url: `/panel?editar=${p.id}`,
+    tag: `cambio-${p.id}`,
+  });
+  res.json(profileOf(saved!));
+});
+
+// ------------------------------------------------------------ el creador revisa y deshace
+
+router.get("/admin/places/:id/changes", requireAdmin, async (req, res) => {
+  const { id } = AdminListPlaceChangesParams.parse(req.params);
+  const rows = await db
+    .select()
+    .from(placeChangesTable)
+    .where(eq(placeChangesTable.placeId, id))
+    .orderBy(desc(placeChangesTable.createdAt))
+    .limit(10);
+  res.json(
+    rows.map((r) => ({
+      id: r.id,
+      fields: Object.keys(r.after),
+      before: r.before,
+      after: r.after,
+      createdAt: r.createdAt.toISOString(),
+      revertedAt: r.revertedAt?.toISOString() ?? null,
+    })),
+  );
+});
+
+router.post("/admin/changes/:id/revert", requireAdmin, async (req, res) => {
+  const { id } = AdminRevertPlaceChangeParams.parse(req.params);
+  const [c] = await db.select().from(placeChangesTable).where(eq(placeChangesTable.id, id)).limit(1);
+  if (!c || c.revertedAt) {
+    res.status(204).end();
+    return;
+  }
+  const [saved] = await db
+    .update(placesTable)
+    .set({ ...c.before, ...("description" in c.before && { embedding: null }), updatedAt: new Date() })
+    .where(eq(placesTable.id, c.placeId))
+    .returning();
+  await db.update(placeChangesTable).set({ revertedAt: new Date() }).where(eq(placeChangesTable.id, id));
+  if (saved && "description" in c.before) refreshEmbedding(saved);
+  res.status(204).end();
+});
+
+export default router;

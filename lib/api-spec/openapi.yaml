@@ -1217,6 +1217,76 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /founders/apply:
+    post:
+      operationId: founderApply
+      tags: [auth]
+      summary: Registro de fundador desde /fundadores; crea su negocio oculto para que el creador lo revise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FounderApplication"
+      responses:
+        "201":
+          description: Registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FounderApplied"
+  /merchant/profile:
+    get:
+      operationId: merchantGetProfile
+      tags: [merchant]
+      responses:
+        "200":
+          description: La información que el negocio puede cambiar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantProfile"
+    put:
+      operationId: merchantUpdateProfile
+      tags: [merchant]
+      summary: El negocio cambia su información; el creador recibe aviso y puede deshacerlo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MerchantProfile"
+      responses:
+        "200":
+          description: Guardado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantProfile"
+  /admin/places/{id}/changes:
+    get:
+      operationId: adminListPlaceChanges
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Cambios hechos por el negocio
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlaceChange"
+  /admin/changes/{id}/revert:
+    post:
+      operationId: adminRevertPlaceChange
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deshecho
   /admin/places:
     get:
       operationId: adminListPlaces
@@ -3150,6 +3220,9 @@ components:
               type: boolean
             isDemo:
               type: boolean
+            pendingReview:
+              type: boolean
+              description: Lo llenó un fundador; oculto hasta que el creador lo publique
             visitCount:
               type: integer
             hasMerchantKey:
@@ -3168,7 +3241,7 @@ components:
             passesReceived:
               type: integer
               description: Vecinos que le mandaron y llegaron, últimos 30 días
-          required: [id, whatsappClicks, endorsementCount, hasEmbedding, isDemo, visitCount, hasMerchantKey, photos, leadCount, slug, passesSent, passesReceived]
+          required: [id, whatsappClicks, endorsementCount, hasEmbedding, isDemo, pendingReview, visitCount, hasMerchantKey, photos, leadCount, slug, passesSent, passesReceived]
     DemoResult:
       type: object
       properties:
@@ -3845,3 +3918,83 @@ components:
         lng:
           type: number
       required: [lat, lng]
+    FounderApplication:
+      type: object
+      properties:
+        business:
+          type: string
+          minLength: 2
+          maxLength: 80
+        giro:
+          type: string
+          maxLength: 40
+        where:
+          type: string
+          enum: [dentro, fuera, servicio]
+        story:
+          type: string
+          minLength: 10
+          maxLength: 1500
+        hours:
+          $ref: "#/components/schemas/WeekHours"
+        delivers:
+          type: [boolean, "null"]
+        welcomeOffer:
+          type: [string, "null"]
+          maxLength: 80
+        contactName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        whatsapp:
+          type: string
+          minLength: 10
+          maxLength: 20
+      required: [business, giro, where, story, hours, delivers, welcomeOffer, contactName, whatsapp]
+    FounderApplied:
+      type: object
+      properties:
+        placeId:
+          type: [string, "null"]
+      required: [placeId]
+    MerchantProfile:
+      type: object
+      properties:
+        description:
+          type: string
+          minLength: 10
+          maxLength: 1500
+        hours:
+          $ref: "#/components/schemas/WeekHours"
+        welcomeOffer:
+          type: [string, "null"]
+          maxLength: 80
+        delivers:
+          type: boolean
+        whatsapp:
+          type: string
+          minLength: 10
+          maxLength: 20
+      required: [description, hours, welcomeOffer, delivers, whatsapp]
+    PlaceChange:
+      type: object
+      properties:
+        id:
+          type: string
+        fields:
+          type: array
+          items:
+            type: string
+        before:
+          type: object
+          additionalProperties: true
+        after:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+        revertedAt:
+          type: [string, "null"]
+          format: date-time
+      required: [id, fields, before, after, createdAt, revertedAt]

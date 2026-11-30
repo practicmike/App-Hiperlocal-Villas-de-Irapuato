@@ -464,7 +464,7 @@ const STEPS = [
   {
     t: "¿Dónde te escribo?",
     lead: "Tu WhatsApp será el de tu negocio en OrbiTú.",
-    html: () => `<label class="f">Tu nombre<input class="t" id="tuNombre" maxlength="60" autocomplete="name" value="${esc(d.tuNombre)}"></label>
+    html: () => `<label class="f">Tu nombre (el tuyo, no el del negocio)<input class="t" id="tuNombre" maxlength="60" autocomplete="name" value="${esc(d.tuNombre)}"></label>
       <label class="f">WhatsApp del negocio (10 dígitos)<input class="t" id="wa" inputmode="tel" autocomplete="tel" maxlength="16" value="${esc(d.wa)}"></label>`,
     bind: () => {
       fin.querySelector("#tuNombre").oninput = (e) => { d.tuNombre = e.target.value; save(); };
@@ -496,6 +496,23 @@ const requestAccess = async () => {
   if (!ON_APP || !state) return;
   const key = `${KEY}_vecino_${d.wa.replace(/\D/g, "")}`;
   try { if (localStorage.getItem(key)) { state.textContent = "Ya estás en mi lista de vecinos por aprobar."; return; } } catch {}
+  // Su negocio queda en el panel de Mike como «Por revisar», con lo que llenó aquí.
+  const DIA_IDX = { Dom: 0, Lun: 1, Mar: 2, "Mié": 3, Jue: 4, Vie: 5, "Sáb": 6 };
+  const hours = d.abre && d.cierra && d.dias.length
+    ? Array.from({ length: 7 }, (_, i) => (d.dias.some((x) => DIA_IDX[x] === i) ? { open: d.abre, close: d.cierra } : null))
+    : null;
+  const where = d.donde.startsWith("Soy vecino") ? "fuera" : d.donde.startsWith("Trabajo") ? "servicio" : "dentro";
+  try {
+    await fetch("/api/founders/apply", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        business: d.nombre.trim(), giro: d.giro, where, story: d.historia.trim(), hours,
+        delivers: d.domicilio === "Sí" ? true : d.domicilio === "No" ? false : null,
+        welcomeOffer: d.regalo.trim() || null, contactName: d.tuNombre.trim(), whatsapp: d.wa,
+      }),
+    });
+  } catch { /* igual te llega todo por WhatsApp */ }
   try {
     const r = await fetch("/api/auth/request", {
       method: "POST",

@@ -1194,6 +1194,8 @@ export type AdminPlace = PlaceInput & ({
   endorsementCount: number;
   hasEmbedding: boolean;
   isDemo: boolean;
+  /** Lo llenó un fundador; oculto hasta que el creador lo publique */
+  pendingReview: boolean;
   visitCount: number;
   hasMerchantKey: boolean;
   photos: PhotoRef[];
@@ -1714,5 +1716,87 @@ export interface MapsLinkInput {
 export interface Coords {
   lat: number;
   lng: number;
+}
+
+export type FounderApplicationWhere = typeof FounderApplicationWhere[keyof typeof FounderApplicationWhere];
+
+
+export const FounderApplicationWhere = {
+  dentro: 'dentro',
+  fuera: 'fuera',
+  servicio: 'servicio',
+} as const;
+
+export interface FounderApplication {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  business: string;
+  /** @maxLength 40 */
+  giro: string;
+  where: FounderApplicationWhere;
+  /**
+     * @minLength 10
+     * @maxLength 1500
+     */
+  story: string;
+  hours: WeekHours | null;
+  /** @nullable */
+  delivers: boolean | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  welcomeOffer: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  contactName: string;
+  /**
+     * @minLength 10
+     * @maxLength 20
+     */
+  whatsapp: string;
+}
+
+export interface FounderApplied {
+  /** @nullable */
+  placeId: string | null;
+}
+
+export interface MerchantProfile {
+  /**
+     * @minLength 10
+     * @maxLength 1500
+     */
+  description: string;
+  hours: WeekHours | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  welcomeOffer: string | null;
+  delivers: boolean;
+  /**
+     * @minLength 10
+     * @maxLength 20
+     */
+  whatsapp: string;
+}
+
+export type PlaceChangeBefore = { [key: string]: unknown };
+
+export type PlaceChangeAfter = { [key: string]: unknown };
+
+export interface PlaceChange {
+  id: string;
+  fields: string[];
+  before: PlaceChangeBefore;
+  after: PlaceChangeAfter;
+  createdAt: string;
+  /** @nullable */
+  revertedAt: string | null;
 }
 

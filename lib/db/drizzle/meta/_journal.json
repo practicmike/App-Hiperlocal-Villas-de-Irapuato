@@ -134,6 +134,13 @@
       "when": 1795893656620,
       "tag": "0018_casas_datos",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796073334979,
+      "tag": "0019_negocio_propio",
+      "breakpoints": true
     }
   ]
 }

@@ -1679,6 +1679,157 @@ export const AdminResolveMapsLinkResponse = zod.object({
 })
 
 
+/**
+ * @summary Registro de fundador desde /fundadores; crea su negocio oculto para que el creador lo revise
+ */
+export const founderApplyBodyBusinessMin = 2;
+export const founderApplyBodyBusinessMax = 80;
+
+export const founderApplyBodyGiroMax = 40;
+
+export const founderApplyBodyStoryMin = 10;
+export const founderApplyBodyStoryMax = 1500;
+
+export const founderApplyBodyHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const founderApplyBodyHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
+export const founderApplyBodyHoursMin = 7;
+export const founderApplyBodyHoursMax = 7;
+
+export const founderApplyBodyWelcomeOfferMax = 80;
+
+export const founderApplyBodyContactNameMin = 2;
+export const founderApplyBodyContactNameMax = 80;
+
+export const founderApplyBodyWhatsappMin = 10;
+export const founderApplyBodyWhatsappMax = 20;
+
+
+
+export const FounderApplyBody = zod.object({
+  "business": zod.string().min(founderApplyBodyBusinessMin).max(founderApplyBodyBusinessMax),
+  "giro": zod.string().max(founderApplyBodyGiroMax),
+  "where": zod.enum(['dentro', 'fuera', 'servicio']),
+  "story": zod.string().min(founderApplyBodyStoryMin).max(founderApplyBodyStoryMax),
+  "hours": zod.array(zod.union([zod.object({
+  "open": zod.string().regex(founderApplyBodyHoursItemOneOpenRegExp),
+  "close": zod.string().regex(founderApplyBodyHoursItemOneCloseRegExp)
+}),zod.null()])).min(founderApplyBodyHoursMin).max(founderApplyBodyHoursMax).nullable().describe('7 días de domingo a sábado; null = cerrado ese día'),
+  "delivers": zod.boolean().nullable(),
+  "welcomeOffer": zod.string().max(founderApplyBodyWelcomeOfferMax).nullable(),
+  "contactName": zod.string().min(founderApplyBodyContactNameMin).max(founderApplyBodyContactNameMax),
+  "whatsapp": zod.string().min(founderApplyBodyWhatsappMin).max(founderApplyBodyWhatsappMax)
+})
+
+export const FounderApplyResponse = zod.object({
+  "placeId": zod.string().nullable()
+})
+
+
+export const merchantGetProfileResponseDescriptionMin = 10;
+export const merchantGetProfileResponseDescriptionMax = 1500;
+
+export const merchantGetProfileResponseHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const merchantGetProfileResponseHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
+export const merchantGetProfileResponseHoursMin = 7;
+export const merchantGetProfileResponseHoursMax = 7;
+
+export const merchantGetProfileResponseWelcomeOfferMax = 80;
+
+export const merchantGetProfileResponseWhatsappMin = 10;
+export const merchantGetProfileResponseWhatsappMax = 20;
+
+
+
+export const MerchantGetProfileResponse = zod.object({
+  "description": zod.string().min(merchantGetProfileResponseDescriptionMin).max(merchantGetProfileResponseDescriptionMax),
+  "hours": zod.array(zod.union([zod.object({
+  "open": zod.string().regex(merchantGetProfileResponseHoursItemOneOpenRegExp),
+  "close": zod.string().regex(merchantGetProfileResponseHoursItemOneCloseRegExp)
+}),zod.null()])).min(merchantGetProfileResponseHoursMin).max(merchantGetProfileResponseHoursMax).nullable().describe('7 días de domingo a sábado; null = cerrado ese día'),
+  "welcomeOffer": zod.string().max(merchantGetProfileResponseWelcomeOfferMax).nullable(),
+  "delivers": zod.boolean(),
+  "whatsapp": zod.string().min(merchantGetProfileResponseWhatsappMin).max(merchantGetProfileResponseWhatsappMax)
+})
+
+
+/**
+ * @summary El negocio cambia su información; el creador recibe aviso y puede deshacerlo
+ */
+export const merchantUpdateProfileBodyDescriptionMin = 10;
+export const merchantUpdateProfileBodyDescriptionMax = 1500;
+
+export const merchantUpdateProfileBodyHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const merchantUpdateProfileBodyHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
+export const merchantUpdateProfileBodyHoursMin = 7;
+export const merchantUpdateProfileBodyHoursMax = 7;
+
+export const merchantUpdateProfileBodyWelcomeOfferMax = 80;
+
+export const merchantUpdateProfileBodyWhatsappMin = 10;
+export const merchantUpdateProfileBodyWhatsappMax = 20;
+
+
+
+export const MerchantUpdateProfileBody = zod.object({
+  "description": zod.string().min(merchantUpdateProfileBodyDescriptionMin).max(merchantUpdateProfileBodyDescriptionMax),
+  "hours": zod.array(zod.union([zod.object({
+  "open": zod.string().regex(merchantUpdateProfileBodyHoursItemOneOpenRegExp),
+  "close": zod.string().regex(merchantUpdateProfileBodyHoursItemOneCloseRegExp)
+}),zod.null()])).min(merchantUpdateProfileBodyHoursMin).max(merchantUpdateProfileBodyHoursMax).nullable().describe('7 días de domingo a sábado; null = cerrado ese día'),
+  "welcomeOffer": zod.string().max(merchantUpdateProfileBodyWelcomeOfferMax).nullable(),
+  "delivers": zod.boolean(),
+  "whatsapp": zod.string().min(merchantUpdateProfileBodyWhatsappMin).max(merchantUpdateProfileBodyWhatsappMax)
+})
+
+export const merchantUpdateProfileResponseDescriptionMin = 10;
+export const merchantUpdateProfileResponseDescriptionMax = 1500;
+
+export const merchantUpdateProfileResponseHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const merchantUpdateProfileResponseHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
+export const merchantUpdateProfileResponseHoursMin = 7;
+export const merchantUpdateProfileResponseHoursMax = 7;
+
+export const merchantUpdateProfileResponseWelcomeOfferMax = 80;
+
+export const merchantUpdateProfileResponseWhatsappMin = 10;
+export const merchantUpdateProfileResponseWhatsappMax = 20;
+
+
+
+export const MerchantUpdateProfileResponse = zod.object({
+  "description": zod.string().min(merchantUpdateProfileResponseDescriptionMin).max(merchantUpdateProfileResponseDescriptionMax),
+  "hours": zod.array(zod.union([zod.object({
+  "open": zod.string().regex(merchantUpdateProfileResponseHoursItemOneOpenRegExp),
+  "close": zod.string().regex(merchantUpdateProfileResponseHoursItemOneCloseRegExp)
+}),zod.null()])).min(merchantUpdateProfileResponseHoursMin).max(merchantUpdateProfileResponseHoursMax).nullable().describe('7 días de domingo a sábado; null = cerrado ese día'),
+  "welcomeOffer": zod.string().max(merchantUpdateProfileResponseWelcomeOfferMax).nullable(),
+  "delivers": zod.boolean(),
+  "whatsapp": zod.string().min(merchantUpdateProfileResponseWhatsappMin).max(merchantUpdateProfileResponseWhatsappMax)
+})
+
+
+export const AdminListPlaceChangesParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const AdminListPlaceChangesResponseItem = zod.object({
+  "id": zod.string(),
+  "fields": zod.array(zod.string()),
+  "before": zod.record(zod.string(), zod.unknown()),
+  "after": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date(),
+  "revertedAt": zod.coerce.date().nullable()
+})
+export const AdminListPlaceChangesResponse = zod.array(AdminListPlaceChangesResponseItem)
+
+
+export const AdminRevertPlaceChangeParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const AdminRevertPlaceChangeResponse = zod.void()
+
+
 export const adminListPlacesResponseOneNameMin = 2;
 export const adminListPlacesResponseOneNameMax = 80;
 
@@ -1769,6 +1920,7 @@ export const AdminListPlacesResponseItem = zod.object({
   "endorsementCount": zod.number().int(),
   "hasEmbedding": zod.boolean(),
   "isDemo": zod.boolean(),
+  "pendingReview": zod.boolean().describe('Lo llenó un fundador; oculto hasta que el creador lo publique'),
   "visitCount": zod.number().int(),
   "hasMerchantKey": zod.boolean(),
   "photos": zod.array(zod.object({
@@ -1961,6 +2113,7 @@ export const AdminCreatePlaceResponse = zod.object({
   "endorsementCount": zod.number().int(),
   "hasEmbedding": zod.boolean(),
   "isDemo": zod.boolean(),
+  "pendingReview": zod.boolean().describe('Lo llenó un fundador; oculto hasta que el creador lo publique'),
   "visitCount": zod.number().int(),
   "hasMerchantKey": zod.boolean(),
   "photos": zod.array(zod.object({
@@ -2156,6 +2309,7 @@ export const AdminUpdatePlaceResponse = zod.object({
   "endorsementCount": zod.number().int(),
   "hasEmbedding": zod.boolean(),
   "isDemo": zod.boolean(),
+  "pendingReview": zod.boolean().describe('Lo llenó un fundador; oculto hasta que el creador lo publique'),
   "visitCount": zod.number().int(),
   "hasMerchantKey": zod.boolean(),
   "photos": zod.array(zod.object({

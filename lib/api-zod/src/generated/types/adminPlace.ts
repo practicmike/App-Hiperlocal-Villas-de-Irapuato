@@ -14,6 +14,8 @@ export type AdminPlace = PlaceInput & ({
   endorsementCount: number;
   hasEmbedding: boolean;
   isDemo: boolean;
+  /** Lo llenó un fundador; oculto hasta que el creador lo publique */
+  pendingReview: boolean;
   visitCount: number;
   hasMerchantKey: boolean;
   photos: PhotoRef[];

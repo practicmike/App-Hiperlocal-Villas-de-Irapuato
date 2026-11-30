@@ -51,6 +51,8 @@ import type {
   DemoResult,
   EndorseRequest,
   ErrorResponse,
+  FounderApplication,
+  FounderApplied,
   FrequentSearches,
   HealthStatus,
   HomeDescriptionInput,
@@ -73,6 +75,7 @@ import type {
   MerchantMe,
   MerchantPass,
   MerchantPhotos,
+  MerchantProfile,
   MyHomeWish,
   MyHomeWishState,
   NewsInput,
@@ -84,6 +87,7 @@ import type {
   OffererHomes,
   PhotoRef,
   PlaceCatalog,
+  PlaceChange,
   PlaceDetail,
   PlaceInput,
   PushEndpointInput,
@@ -6275,6 +6279,392 @@ export const useAdminResolveMapsLink = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getAdminResolveMapsLinkMutationOptions(options));
+    }
+
+export const getFounderApplyUrl = () => {
+
+
+
+
+  return `/api/founders/apply`
+}
+
+/**
+ * @summary Registro de fundador desde /fundadores; crea su negocio oculto para que el creador lo revise
+ */
+export const founderApply = async (founderApplication: FounderApplication, options?: Parameters<typeof customFetch>[1]): Promise<FounderApplied> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FounderApplied>(getFounderApplyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(founderApplication)
+  }
+);}
+
+
+
+
+
+export const getFounderApplyMutationKey = () => ['founderApply'] as const;
+
+export const getFounderApplyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof founderApply>>, TError,FounderApplyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof founderApply>>, TError,FounderApplyMutationVariables, TContext> => {
+
+const mutationKey = getFounderApplyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof founderApply>>, FounderApplyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  founderApply(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FounderApplyMutationResult = NonNullable<Awaited<ReturnType<typeof founderApply>>>
+    export type FounderApplyMutationBody = BodyType<FounderApplication>
+    export type FounderApplyMutationError = ErrorType<unknown>
+    export type FounderApplyMutationVariables = {data: BodyType<FounderApplication>}
+
+    /**
+ * @summary Registro de fundador desde /fundadores; crea su negocio oculto para que el creador lo revise
+ */
+export const useFounderApply = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof founderApply>>, TError,FounderApplyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof founderApply>>,
+        TError,
+        FounderApplyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFounderApplyMutationOptions(options));
+    }
+
+export const getMerchantGetProfileUrl = () => {
+
+
+
+
+  return `/api/merchant/profile`
+}
+
+export const merchantGetProfile = async ( options?: Parameters<typeof customFetch>[1]): Promise<MerchantProfile> => {
+
+  return customFetch<MerchantProfile>(getMerchantGetProfileUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantGetProfileQueryKey = () => {
+    return [
+    `/api/merchant/profile`
+    ] as const;
+    }
+
+
+export const getMerchantGetProfileQueryOptions = <TData = Awaited<ReturnType<typeof merchantGetProfile>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMerchantGetProfileQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof merchantGetProfile>>> = ({ signal }) => merchantGetProfile({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof merchantGetProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type MerchantGetProfileQueryResult = NonNullable<Awaited<ReturnType<typeof merchantGetProfile>>>
+export type MerchantGetProfileQueryError = ErrorType<unknown>
+
+
+
+export function useMerchantGetProfile<TData = Awaited<ReturnType<typeof merchantGetProfile>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantGetProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getMerchantGetProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMerchantUpdateProfileUrl = () => {
+
+
+
+
+  return `/api/merchant/profile`
+}
+
+/**
+ * @summary El negocio cambia su información; el creador recibe aviso y puede deshacerlo
+ */
+export const merchantUpdateProfile = async (merchantProfile: MerchantProfile, options?: Parameters<typeof customFetch>[1]): Promise<MerchantProfile> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MerchantProfile>(getMerchantUpdateProfileUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(merchantProfile)
+  }
+);}
+
+
+
+
+
+export const getMerchantUpdateProfileMutationKey = () => ['merchantUpdateProfile'] as const;
+
+export const getMerchantUpdateProfileMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantUpdateProfile>>, TError,MerchantUpdateProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantUpdateProfile>>, TError,MerchantUpdateProfileMutationVariables, TContext> => {
+
+const mutationKey = getMerchantUpdateProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantUpdateProfile>>, MerchantUpdateProfileMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  merchantUpdateProfile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantUpdateProfileMutationResult = NonNullable<Awaited<ReturnType<typeof merchantUpdateProfile>>>
+    export type MerchantUpdateProfileMutationBody = BodyType<MerchantProfile>
+    export type MerchantUpdateProfileMutationError = ErrorType<unknown>
+    export type MerchantUpdateProfileMutationVariables = {data: BodyType<MerchantProfile>}
+
+    /**
+ * @summary El negocio cambia su información; el creador recibe aviso y puede deshacerlo
+ */
+export const useMerchantUpdateProfile = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantUpdateProfile>>, TError,MerchantUpdateProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantUpdateProfile>>,
+        TError,
+        MerchantUpdateProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantUpdateProfileMutationOptions(options));
+    }
+
+export const getAdminListPlaceChangesUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/places/${id}/changes`
+}
+
+export const adminListPlaceChanges = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<PlaceChange[]> => {
+
+  return customFetch<PlaceChange[]>(getAdminListPlaceChangesUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminListPlaceChangesQueryKey = (id: string,) => {
+    return [
+    `/api/admin/places/${id}/changes`
+    ] as const;
+    }
+
+
+export const getAdminListPlaceChangesQueryOptions = <TData = Awaited<ReturnType<typeof adminListPlaceChanges>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListPlaceChanges>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminListPlaceChangesQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminListPlaceChanges>>> = ({ signal }) => adminListPlaceChanges(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminListPlaceChanges>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminListPlaceChangesQueryResult = NonNullable<Awaited<ReturnType<typeof adminListPlaceChanges>>>
+export type AdminListPlaceChangesQueryError = ErrorType<unknown>
+
+
+
+export function useAdminListPlaceChanges<TData = Awaited<ReturnType<typeof adminListPlaceChanges>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListPlaceChanges>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminListPlaceChangesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAdminRevertPlaceChangeUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/changes/${id}/revert`
+}
+
+export const adminRevertPlaceChange = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getAdminRevertPlaceChangeUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminRevertPlaceChangeMutationKey = () => ['adminRevertPlaceChange'] as const;
+
+export const getAdminRevertPlaceChangeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminRevertPlaceChange>>, TError,AdminRevertPlaceChangeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminRevertPlaceChange>>, TError,AdminRevertPlaceChangeMutationVariables, TContext> => {
+
+const mutationKey = getAdminRevertPlaceChangeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminRevertPlaceChange>>, AdminRevertPlaceChangeMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  adminRevertPlaceChange(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminRevertPlaceChangeMutationResult = NonNullable<Awaited<ReturnType<typeof adminRevertPlaceChange>>>
+
+    export type AdminRevertPlaceChangeMutationError = ErrorType<unknown>
+    export type AdminRevertPlaceChangeMutationVariables = {id: string}
+
+    export const useAdminRevertPlaceChange = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminRevertPlaceChange>>, TError,AdminRevertPlaceChangeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminRevertPlaceChange>>,
+        TError,
+        AdminRevertPlaceChangeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminRevertPlaceChangeMutationOptions(options));
     }
 
 export const getAdminListPlacesUrl = () => {

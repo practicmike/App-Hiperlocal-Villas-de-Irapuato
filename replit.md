@@ -89,6 +89,9 @@ pnpm workspaces · Node 24 · TypeScript 5.9 · Express 5 · Postgres + Drizzle 
 - **Catálogo** (`routes/catalog.ts`, `lib/catalog.ts`, reglas puras con pruebas en `lib/catalog-core.ts`). Solo negocios `comercio` con «A domicilio» dentro de Villas, y solo lo ven vecinos con cuenta. Lo carga el propio negocio desde su link de modo comercio: «Foto de tu menú» (la IA lo lee con visión, no guarda nada hasta que el negocio revisa y publica) o «Agregar a mano». Después lo mantiene él: «Hoy no hay», precios, secciones. Máximo 120 productos. El vecino toca «Ver catálogo y pedir», marca cantidades, escribe a dónde (se recuerda en el teléfono) y se abre WhatsApp con el pedido escrito y el total aproximado. No hay carrito ni pagos en la app.
 - **Fotos del negocio**: el negocio sube o borra las suyas desde su link (`place_photos.uploaded_by = comercio`); siempre quedan al final y la portada la decide el creador. Cada foto nueva le llega como push «foto». Las fotos de casas solo las sube el creador.
 
+- **Fundadores** (`public/fundadores/index.html`, servida en `/fundadores`): presentación + registro. Al terminar, `POST /api/founders/apply` crea su negocio **oculto y «Por revisar»** (`places.pending_review`) con lo que llenaron, y `POST /api/auth/request` lo deja como vecino pendiente. El creador revisa categoría y ubicación, marca «Visible» (eso quita el «Por revisar») y genera su link de comercio.
+- **Tu información** (modo comercio, `routes/founders.ts`): el negocio cambia descripción (con «Refinar con IA»), horario, regalo, a domicilio y WhatsApp. Cada cambio guarda antes/después en `place_changes`, le llega al creador como push «cambio» y se puede **deshacer** desde la ficha. Nombre y categoría solo los cambia el creador.
+
 ## Cómo se escribe en OrbiTú
 
 - Español de México, de tú con todos (vecinos, visitantes, comercios, quien ofrece casa).
