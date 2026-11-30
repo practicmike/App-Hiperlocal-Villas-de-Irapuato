@@ -42,6 +42,12 @@ export const PALETTE: Array<{ name: string; hex: string }> = [
 ];
 
 /** Link de WhatsApp con mensaje inicial; deja claro de dónde viene el contacto. */
+/** Número de México a 10 dígitos → con 52 (wa.me necesita el código de país). */
+export const waNumber = (phone: string) => {
+  const d = phone.replace(/\D/g, "");
+  return d.length === 10 ? `52${d}` : d;
+};
+
 export function whatsappLink(phone: string, text: string) {
-  return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`;
 }
