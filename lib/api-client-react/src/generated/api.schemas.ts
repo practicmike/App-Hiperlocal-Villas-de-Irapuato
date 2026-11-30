@@ -1703,3 +1703,16 @@ export interface MerchantPhotos {
   photos: MerchantPhoto[];
 }
 
+export interface MapsLinkInput {
+  /**
+     * @minLength 8
+     * @maxLength 2000
+     */
+  url: string;
+}
+
+export interface Coords {
+  lat: number;
+  lng: number;
+}
+

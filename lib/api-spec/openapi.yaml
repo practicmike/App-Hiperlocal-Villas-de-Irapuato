@@ -1193,6 +1193,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Invite"
+  /admin/maps/resolve:
+    post:
+      operationId: adminResolveMapsLink
+      tags: [admin]
+      summary: Coordenadas a partir de un link de Google Maps (también los cortos maps.app.goo.gl)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapsLinkInput"
+      responses:
+        "200":
+          description: Coordenadas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coords"
+        "422":
+          description: No se encontraron coordenadas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /admin/places:
     get:
       operationId: adminListPlaces
@@ -3805,3 +3829,19 @@ components:
           items:
             $ref: "#/components/schemas/MerchantPhoto"
       required: [max, photos]
+    MapsLinkInput:
+      type: object
+      properties:
+        url:
+          type: string
+          minLength: 8
+          maxLength: 2000
+      required: [url]
+    Coords:
+      type: object
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+      required: [lat, lng]

@@ -1661,6 +1661,24 @@ export const AdminCreateInviteResponse = zod.object({
 })
 
 
+/**
+ * @summary Coordenadas a partir de un link de Google Maps (también los cortos maps.app.goo.gl)
+ */
+export const adminResolveMapsLinkBodyUrlMin = 8;
+export const adminResolveMapsLinkBodyUrlMax = 2000;
+
+
+
+export const AdminResolveMapsLinkBody = zod.object({
+  "url": zod.string().min(adminResolveMapsLinkBodyUrlMin).max(adminResolveMapsLinkBodyUrlMax)
+})
+
+export const AdminResolveMapsLinkResponse = zod.object({
+  "lat": zod.number(),
+  "lng": zod.number()
+})
+
+
 export const adminListPlacesResponseOneNameMin = 2;
 export const adminListPlacesResponseOneNameMax = 80;
 

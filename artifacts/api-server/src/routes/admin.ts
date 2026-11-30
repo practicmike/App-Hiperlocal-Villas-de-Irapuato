@@ -58,8 +58,10 @@ import {
   AdminDeleteLeadParams,
   AdminMarkSearchHandledParams,
   AdminResolveComplaintParams,
+  AdminResolveMapsLinkBody,
 } from "@workspace/api-zod";
 import { requireAdmin, issueAccessKey, normalizePhone } from "../lib/auth";
+import { coordsFromMapsUrl, isMapsHost } from "../lib/maps-core";
 import { endorsementCounts, refreshEmbedding } from "../lib/places";
 import { issueMerchantKey } from "../lib/merchant";
 import { photosByPlace, photoUrl, sniffImage, type PhotoRef } from "../lib/photos";
@@ -74,6 +76,44 @@ import { buildKpis } from "../lib/kpis";
 
 const router: IRouter = Router();
 router.use("/admin", requireAdmin);
+
+/**
+ * Link de Google Maps → coordenadas. Los links cortos (maps.app.goo.gl) se siguen
+ * aquí, porque el navegador no puede; solo hacia dominios de Google.
+ */
+router.post("/admin/maps/resolve", async (req, res) => {
+  const { url } = AdminResolveMapsLinkBody.parse(req.body);
+  const direct = coordsFromMapsUrl(url);
+  if (direct) {
+    res.json(direct);
+    return;
+  }
+  let current = url.trim();
+  try {
+    for (let hop = 0; hop < 6 && isMapsHost(current); hop++) {
+      const r = await fetch(current, { redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0" } });
+      const next = r.headers.get("location");
+      if (next) {
+        current = new URL(next, current).toString();
+        const found = coordsFromMapsUrl(current);
+        if (found) {
+          res.json(found);
+          return;
+        }
+        continue;
+      }
+      const found = coordsFromMapsUrl((await r.text()).slice(0, 400_000));
+      if (found) {
+        res.json(found);
+        return;
+      }
+      break;
+    }
+  } catch {
+    /* sin red o link raro: abajo se avisa */
+  }
+  res.status(422).json({ message: "No encontré la ubicación en ese link. Abre el lugar en Google Maps y copia el link de «Compartir»." });
+});
 
 const inviter = alias(residentsTable, "inviter");
 
