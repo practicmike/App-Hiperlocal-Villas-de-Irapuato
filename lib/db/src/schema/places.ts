@@ -109,6 +109,8 @@ export const placesTable = pgTable(
     active: boolean("active").notNull().default(true),
     /** Lo llenó un fundador desde /fundadores: oculto hasta que el creador lo revise y lo publique. */
     pendingReview: boolean("pending_review").notNull().default(false),
+    /** Su ficha en Google Maps (link de «Compartir»): «Cómo llegar» abre esa ficha, con reseñas y fotos. */
+    mapsUrl: text("maps_url"),
     /**
      * Impulso pagado (futuro). Va separado de la relevancia y el ranking
      * lo limita para que nunca tape un resultado mucho más relevante.

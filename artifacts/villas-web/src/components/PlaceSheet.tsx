@@ -408,12 +408,14 @@ function Where({
   /** Cuenta el toque para los KPIs (solo vecinos). */
   onDirections?: () => void;
 }) {
-  if (place.lat == null || place.lng == null || place.kind === "oficio" || place.viaCreator) return null;
-  const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+  const hasCoords = place.lat != null && place.lng != null;
+  if ((!hasCoords && !place.mapsUrl) || place.kind === "oficio" || place.viaCreator) return null;
+  // Si tiene su ficha de Google Maps, «Cómo llegar» la abre (con reseñas y fotos); si no, la ruta a sus coordenadas.
+  const directions = place.mapsUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
   const btn = "flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/15 py-3 text-sm font-bold text-primary active:scale-[0.98]";
   return (
     <div className="flex gap-2">
-      {onShowOnMap && (
+      {onShowOnMap && hasCoords && (
         <button type="button" onClick={() => onShowOnMap(place.id)} className={btn}>
           <MapPinned size={18} /> Ver en el mapa
         </button>

@@ -5,8 +5,18 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { CoordsSource } from './coordsSource';
 
 export interface Coords {
-  lat: number;
-  lng: number;
+  /** @nullable */
+  lat: number | null;
+  /** @nullable */
+  lng: number | null;
+  /**
+     * pin = coordenadas exactas del link; direccion = aproximadas por la dirección
+     * @nullable
+     */
+  source: CoordsSource;
+  /** El link para guardar (el que pegaron) */
+  url: string;
 }

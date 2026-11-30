@@ -585,7 +585,8 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
           <LocationField
             lat={f.lat ?? null}
             lng={f.lng ?? null}
-            onChange={(lat, lng) => setEditing({ ...editing, form: { ...f, lat, lng } })}
+            mapsUrl={f.mapsUrl ?? null}
+            onChange={(lat, lng, mapsUrl) => setEditing({ ...editing, form: { ...f, lat, lng, mapsUrl } })}
           />
         )}
         <label className="block">
@@ -760,31 +761,30 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
 }
 
 /**
- * Ubicación: pega el link de Google Maps (también los cortos de «Compartir»),
- * las coordenadas, o parado en el local toca «Usar mi ubicación».
+ * Ubicación: pega el link de Google Maps de su ficha (el de «Compartir»). Se guarda
+ * el link —«Cómo llegar» abre su ficha, con reseñas y fotos— y de él se sacan las
+ * coordenadas para la distancia y el radar (exactas si el link las trae; si no,
+ * aproximadas por la dirección). También: coordenadas a mano o «Usar mi ubicación».
  */
 function LocationField({
   lat,
   lng,
+  mapsUrl,
   onChange,
 }: {
   lat: number | null;
   lng: number | null;
-  onChange: (lat: number | null, lng: number | null) => void;
+  mapsUrl: string | null;
+  onChange: (lat: number | null, lng: number | null, mapsUrl: string | null) => void;
 }) {
-  const [text, setText] = useState(lat !== null && lng !== null ? `${lat}, ${lng}` : "");
+  const [text, setText] = useState(mapsUrl ?? (lat !== null && lng !== null ? `${lat}, ${lng}` : ""));
   const [status, setStatus] = useState<string | null>(null);
   const resolve = useAdminResolveMapsLink();
-  const set = (la: number, ln: number, msg: string | null) => {
-    setText(`${la}, ${ln}`);
-    onChange(la, ln);
-    setStatus(msg);
-  };
   const parse = (v: string) => {
     setText(v);
     const t = v.trim();
     if (!t) {
-      onChange(null, null);
+      onChange(null, null, null);
       setStatus(null);
       return;
     }
@@ -793,7 +793,16 @@ function LocationField({
       resolve.mutate(
         { data: { url: t } },
         {
-          onSuccess: (c) => set(c.lat, c.lng, "Listo: ubicación tomada del link de Google Maps."),
+          onSuccess: (c) => {
+            onChange(c.lat ?? null, c.lng ?? null, c.url);
+            setStatus(
+              c.source === "pin"
+                ? "Listo: link guardado con su ubicación exacta."
+                : c.source === "direccion"
+                  ? "Listo: link guardado. La ubicación es aproximada, por su dirección."
+                  : "Link guardado: «Cómo llegar» abre su ficha. Sin ubicación para el radar ni la distancia.",
+            );
+          },
           onError: (e) => setStatus(errorMessage(e, "No pude leer ese link.")),
         },
       );
@@ -801,7 +810,7 @@ function LocationField({
     }
     const m = t.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
     if (m && Math.abs(Number(m[1])) <= 90 && Math.abs(Number(m[2])) <= 180) {
-      onChange(Number(m[1]), Number(m[2]));
+      onChange(Number(m[1]), Number(m[2]), mapsUrl);
       setStatus(null);
     } else {
       setStatus("Pega el link de Google Maps o coordenadas como 20.6767, -101.3563");
@@ -814,7 +823,9 @@ function LocationField({
       (pos) => {
         const la = Math.round(pos.coords.latitude * 1e6) / 1e6;
         const ln = Math.round(pos.coords.longitude * 1e6) / 1e6;
-        set(la, ln, `Listo · precisión ±${Math.round(pos.coords.accuracy)} m`);
+        setText(`${la}, ${ln}`);
+        onChange(la, ln, mapsUrl);
+        setStatus(`Listo · precisión ±${Math.round(pos.coords.accuracy)} m`);
       },
       () => setStatus("No pude obtenerla. Revisa el permiso de ubicación o pega el link de Google Maps."),
       { enableHighAccuracy: true, timeout: 15_000 },
@@ -837,12 +848,12 @@ function LocationField({
       </div>
       <span className="mt-1 block text-[11px] text-muted">
         {status ??
-          (lat !== null && lng !== null ? (
-            <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className="font-bold text-primary">
+          (mapsUrl || (lat !== null && lng !== null) ? (
+            <a href={mapsUrl ?? `https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className="font-bold text-primary">
               Ver en Google Maps
             </a>
           ) : (
-            "En Google Maps: abre el lugar, «Compartir» y pega aquí el link. O párate en el local y toca «Usar mi ubicación»."
+            "En Google Maps abre su ficha, toca «Compartir» y pega aquí el link."
           ))}
       </span>
     </div>
@@ -863,6 +874,7 @@ const toInput = (p: AdminPlace): PlaceInput => ({
   outsideVillas: p.outsideVillas ?? false,
   operation: p.operation,
   priceLabel: p.priceLabel,
+  mapsUrl: p.mapsUrl ?? null,
   imageUrl: p.imageUrl,
   welcomeOffer: p.welcomeOffer,
   kind: p.kind,

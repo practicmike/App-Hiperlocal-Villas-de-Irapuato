@@ -723,6 +723,7 @@ export const GetSharedPlaceResponse = zod.object({
   "lng": zod.number().nullable(),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
+  "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -865,6 +866,7 @@ export const GetPlaceResponse = zod.object({
   "lng": zod.number().nullable(),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
+  "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -986,6 +988,7 @@ export const EndorsePlaceResponse = zod.object({
   "lng": zod.number().nullable(),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
+  "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -1081,6 +1084,7 @@ export const RemoveEndorsementResponse = zod.object({
   "lng": zod.number().nullable(),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
+  "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -1693,8 +1697,10 @@ export const AdminResolveMapsLinkBody = zod.object({
 })
 
 export const AdminResolveMapsLinkResponse = zod.object({
-  "lat": zod.number(),
-  "lng": zod.number()
+  "lat": zod.number().nullable(),
+  "lng": zod.number().nullable(),
+  "source": zod.union([zod.literal('pin'),zod.literal('direccion'),zod.literal(null)]).nullable().describe('pin = coordenadas exactas del link; direccion = aproximadas por la dirección'),
+  "url": zod.string().describe('El link para guardar (el que pegaron)')
 })
 
 
@@ -1872,6 +1878,8 @@ export const adminListPlacesResponseOneLngMax = 180;
 
 export const adminListPlacesResponseOnePriceLabelMax = 60;
 
+export const adminListPlacesResponseOneMapsUrlMax = 500;
+
 export const adminListPlacesResponseOneImageUrlMax = 500;
 
 export const adminListPlacesResponseOneWelcomeOfferMax = 80;
@@ -1914,6 +1922,7 @@ export const AdminListPlacesResponseItem = zod.object({
   "outsideVillas": zod.boolean().optional().describe('Negocio de un vecino fuera de Villas. Opcional; si no viene, se conserva lo guardado'),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminListPlacesResponseOnePriceLabelMax).nullable(),
+  "mapsUrl": zod.string().max(adminListPlacesResponseOneMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
   "imageUrl": zod.string().max(adminListPlacesResponseOneImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminListPlacesResponseOneWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -1979,6 +1988,8 @@ export const adminCreatePlaceBodyLngMax = 180;
 
 export const adminCreatePlaceBodyPriceLabelMax = 60;
 
+export const adminCreatePlaceBodyMapsUrlMax = 500;
+
 export const adminCreatePlaceBodyImageUrlMax = 500;
 
 export const adminCreatePlaceBodyWelcomeOfferMax = 80;
@@ -2021,6 +2032,7 @@ export const AdminCreatePlaceBody = zod.object({
   "outsideVillas": zod.boolean().optional().describe('Negocio de un vecino fuera de Villas. Opcional; si no viene, se conserva lo guardado'),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminCreatePlaceBodyPriceLabelMax).nullable(),
+  "mapsUrl": zod.string().max(adminCreatePlaceBodyMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
   "imageUrl": zod.string().max(adminCreatePlaceBodyImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminCreatePlaceBodyWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -2065,6 +2077,8 @@ export const adminCreatePlaceResponseOneLngMax = 180;
 
 export const adminCreatePlaceResponseOnePriceLabelMax = 60;
 
+export const adminCreatePlaceResponseOneMapsUrlMax = 500;
+
 export const adminCreatePlaceResponseOneImageUrlMax = 500;
 
 export const adminCreatePlaceResponseOneWelcomeOfferMax = 80;
@@ -2107,6 +2121,7 @@ export const AdminCreatePlaceResponse = zod.object({
   "outsideVillas": zod.boolean().optional().describe('Negocio de un vecino fuera de Villas. Opcional; si no viene, se conserva lo guardado'),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminCreatePlaceResponseOnePriceLabelMax).nullable(),
+  "mapsUrl": zod.string().max(adminCreatePlaceResponseOneMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
   "imageUrl": zod.string().max(adminCreatePlaceResponseOneImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminCreatePlaceResponseOneWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -2175,6 +2190,8 @@ export const adminUpdatePlaceBodyLngMax = 180;
 
 export const adminUpdatePlaceBodyPriceLabelMax = 60;
 
+export const adminUpdatePlaceBodyMapsUrlMax = 500;
+
 export const adminUpdatePlaceBodyImageUrlMax = 500;
 
 export const adminUpdatePlaceBodyWelcomeOfferMax = 80;
@@ -2217,6 +2234,7 @@ export const AdminUpdatePlaceBody = zod.object({
   "outsideVillas": zod.boolean().optional().describe('Negocio de un vecino fuera de Villas. Opcional; si no viene, se conserva lo guardado'),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminUpdatePlaceBodyPriceLabelMax).nullable(),
+  "mapsUrl": zod.string().max(adminUpdatePlaceBodyMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
   "imageUrl": zod.string().max(adminUpdatePlaceBodyImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminUpdatePlaceBodyWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -2261,6 +2279,8 @@ export const adminUpdatePlaceResponseOneLngMax = 180;
 
 export const adminUpdatePlaceResponseOnePriceLabelMax = 60;
 
+export const adminUpdatePlaceResponseOneMapsUrlMax = 500;
+
 export const adminUpdatePlaceResponseOneImageUrlMax = 500;
 
 export const adminUpdatePlaceResponseOneWelcomeOfferMax = 80;
@@ -2303,6 +2323,7 @@ export const AdminUpdatePlaceResponse = zod.object({
   "outsideVillas": zod.boolean().optional().describe('Negocio de un vecino fuera de Villas. Opcional; si no viene, se conserva lo guardado'),
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminUpdatePlaceResponseOnePriceLabelMax).nullable(),
+  "mapsUrl": zod.string().max(adminUpdatePlaceResponseOneMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
   "imageUrl": zod.string().max(adminUpdatePlaceResponseOneImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminUpdatePlaceResponseOneWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),

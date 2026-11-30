@@ -52,6 +52,7 @@ export * from './constellationInput';
 export * from './contactRequest';
 export * from './contactRequestKind';
 export * from './coords';
+export * from './coordsSource';
 export * from './createInviteRequest';
 export * from './creator';
 export * from './dayHours';
