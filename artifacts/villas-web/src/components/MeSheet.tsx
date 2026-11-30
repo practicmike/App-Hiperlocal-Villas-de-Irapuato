@@ -103,8 +103,8 @@ export function MeSheet({
         >
           <Home size={20} className="shrink-0 text-casas" />
           <span className="min-w-0 flex-1">
-            <span className="block font-bold text-casas">Casas en Villas</span>
-            <span className="block text-xs text-muted">¿Te cambias de casa? Mira las que hay o cuéntanos cómo la quieres.</span>
+            <span className="block font-bold text-casas">Tu lugar en Villas</span>
+            <span className="block text-xs text-muted">Casas, locales y terrenos en renta o venta. Mira lo que hay o cuéntanos qué buscas.</span>
           </span>
         </Link>
         <button

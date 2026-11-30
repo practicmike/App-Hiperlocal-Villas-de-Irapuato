@@ -141,7 +141,7 @@ function demoCoords(i: number) {
 
 /**
  * Antigüedad de los ejemplos: casi todos «de hace un mes» para que las novedades
- * no se llenen; estos salen como nuevos (en Casas en Villas, con «NUEVA»).
+ * no se llenen; estos salen como nuevos (en Tu lugar en Villas, con «NUEVA»).
  */
 export const DEMO_NEW = new Set(["Local junto a la caseta", "Terreno en Sección Norte", "Casa frente a área verde"]);
 export const demoCreatedAt = (name: string) => new Date(Date.now() - (DEMO_NEW.has(name) ? 1 : 30) * 86_400_000);

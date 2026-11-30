@@ -5,7 +5,7 @@
  * - API: siempre de la red (datos al día, sesiones seguras).
  * - Push: solo el creador las recibe (los vecinos no se suscriben).
  */
-const VERSION = "orbitu-v4";
+const VERSION = "orbitu-v5";
 const SHELL = "/index.html";
 
 self.addEventListener("install", (e) => {
@@ -40,6 +40,8 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
+  // La presentación para fundadores es una página aparte: no se guarda como la app.
+  if (url.pathname.startsWith("/fundadores")) return;
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)

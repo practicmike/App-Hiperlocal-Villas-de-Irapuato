@@ -92,7 +92,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   const [noticesOpen, setNoticesOpen] = useState<null | "ver" | "reportar">(null);
   const notices = useNotices(!guest);
   const [unseen, setUnseen] = useState(false);
-  // Novedades del inicio: solo el día a día. Las casas nuevas se ven en Casas en Villas.
+  // Novedades del inicio: solo el día a día. Las casas nuevas se ven en Tu lugar en Villas.
   const dailyPlaces = useMemo(() => places.filter((p) => cById.get(p.constellation)?.isProperty !== true), [places, cById]);
   const dailyIds = useMemo(() => new Set(dailyPlaces.map((p) => p.id)), [dailyPlaces]);
   const dailyNews = useMemo(() => news.filter((n) => dailyIds.has(n.placeId)), [news, dailyIds]);
@@ -173,7 +173,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
       const order = new Map(saved.ids.map((id, i) => [id, i]));
       return places.filter((p) => order.has(p.id)).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
     }
-    // Bienes raíces viven aparte («Casas en Villas»): explorar y buscar son para el día a día.
+    // Bienes raíces viven aparte («Tu lugar en Villas»): explorar y buscar son para el día a día.
     const daily = places.filter((p) => cById.get(p.constellation)?.isProperty !== true);
     if (!result) return daily;
     const ids = new Set(result.matches.map((m) => m.placeId));
@@ -323,7 +323,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
 
   // ---------------------------------------------------------- atajos
   const shortcuts = useMemo(() => {
-    // Atajos del día a día: lo de casas vive en Casas en Villas.
+    // Atajos del día a día: lo de casas vive en Tu lugar en Villas.
     const daily = (qs: string[]) => qs.filter((q) => !MOVING_QUERY.test(q));
     const mine = daily(frequent?.mine ?? []);
     if (mine.length >= 3) return { title: "Tus búsquedas frecuentes", items: mine.slice(0, 4) };
@@ -339,7 +339,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   const firstName = creator.name.split(" ")[0] ?? creator.name;
   const meFirst = me ? (me.name.trim().split(/\s+/)[0] ?? me.name) : "Tú";
   const noResults = result && result.matches.length === 0 && screen === "ask";
-  // Casas en Villas vive en «Tu cuenta», no a la vista. Solo sale en el inicio si alguien le ofreció una casa.
+  // Tu lugar en Villas vive en «Tu cuenta», no a la vista. Solo sale en el inicio si alguien le ofreció una casa.
   const myWish = useGetMyHomeWish({ query: { queryKey: getGetMyHomeWishQueryKey(), enabled: !guest, staleTime: 60_000 } }).data?.wish;
   const pendingOffers = myWish?.offers.filter((o) => o.status === "sent").length ?? 0;
   const vivirChip = pendingOffers === 0 ? null : pendingOffers === 1 ? "Te ofrecieron una casa" : `Te ofrecieron ${pendingOffers} casas`;
@@ -704,7 +704,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                       ? `${shown.length} ${shown.length === 1 ? "lugar" : "lugares"}${me_at ? ", lo más cerca primero" : ""}`
                       : searching
                         ? shown.length === 0 && homeHits > 0
-                          ? "Lo que buscas está en Casas en Villas"
+                          ? "Lo que buscas está en Tu lugar en Villas"
                           : `${shown.length} ${shown.length === 1 ? "resultado" : "resultados"}, del mejor match al menor`
                       : `${withDistance.length} ${withDistance.length === 1 ? "lugar" : "lugares"}${homes.length ? `, ${homes.length} ${homes.length === 1 ? "casa" : "casas"}` : ""}${atHome.length ? `, ${atHome.length} a domicilio` : ""}${outside.length ? `, ${outside.length} fuera de Villas` : ""}${me_at ? ", por distancia" : ""}`}
                 </span>
@@ -843,13 +843,13 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                         <span className="min-w-0 flex-1">
                           <span className="block text-[15px] font-black text-casas">
                             {homeHits > 0
-                              ? `${homeHits === 1 ? "Una casa va" : `${homeHits} casas van`} con lo que buscas`
+                              ? `${homeHits === 1 ? "Uno va" : `${homeHits} van`} con lo que buscas`
                               : guest
                                 ? "¿Buscas casa en Villas?"
                                 : "¿Te cambias de casa?"}
                           </span>
                           <span className="block text-xs text-muted">
-                            {homeHits > 0 ? "Míralas en Casas en Villas." : "Cuéntanos cómo la quieres y te la ofrecen."}
+                            {homeHits > 0 ? "Míralos en Tu lugar en Villas." : "Cuéntanos cómo la quieres y te la ofrecen."}
                           </span>
                         </span>
                       </Link>

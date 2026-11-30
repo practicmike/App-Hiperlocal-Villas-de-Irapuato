@@ -39,7 +39,7 @@ interface Props {
   onClose: () => void;
   /** Cierra la tarjeta y lleva el radar a este lugar. */
   onShowOnMap?: (id: string) => void;
-  /** Casas en Villas: abre «cuéntanos cómo la quieres» (el camino del match). */
+  /** Tu lugar en Villas: abre «cuéntanos cómo la quieres» (el camino del match). */
   onDescribe?: () => void;
 }
 
