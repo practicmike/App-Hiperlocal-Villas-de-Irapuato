@@ -68,6 +68,21 @@ export const GetCreatorResponse = zod.object({
 
 
 /**
+ * @summary Cuántos vecinos y negocios ya hay en OrbiTú; con `de`, el nombre de quien invita
+ */
+export const GetCommunityQueryParams = zod.object({
+  "de": zod.coerce.string().optional()
+})
+
+export const GetCommunityResponse = zod.object({
+  "residents": zod.number().int().describe('Vecinos aprobados'),
+  "places": zod.number().int().describe('Comercios y oficios publicados'),
+  "newThisWeek": zod.number().int().describe('Vecinos aprobados en los últimos 7 días'),
+  "inviterName": zod.string().nullable().describe('Nombre de pila de quien invita (solo si se pidió con `de`)')
+})
+
+
+/**
  * @summary Canjear un código de invitación; el vecino queda pendiente
  */
 export const joinWithInviteBodyCodeMin = 4;
@@ -107,12 +122,15 @@ export const requestAccessBodyPhoneMax = 20;
 
 export const requestAccessBodyZoneMax = 80;
 
+export const requestAccessBodyInvitedByMax = 64;
+
 
 
 export const RequestAccessBody = zod.object({
   "name": zod.string().min(requestAccessBodyNameMin).max(requestAccessBodyNameMax),
   "phone": zod.string().min(requestAccessBodyPhoneMin).max(requestAccessBodyPhoneMax),
-  "zone": zod.string().max(requestAccessBodyZoneMax).nullable()
+  "zone": zod.string().max(requestAccessBodyZoneMax).nullable(),
+  "invitedBy": zod.string().max(requestAccessBodyInvitedByMax).nullish().describe('Id del vecino que mandó la invitación (link /unirme?de=...)')
 })
 
 export const RequestAccessResponse = zod.void()
@@ -1541,12 +1559,15 @@ export const adminCreateResidentBodyPhoneMax = 20;
 
 export const adminCreateResidentBodyZoneMax = 80;
 
+export const adminCreateResidentBodyInvitedByMax = 64;
+
 
 
 export const AdminCreateResidentBody = zod.object({
   "name": zod.string().min(adminCreateResidentBodyNameMin).max(adminCreateResidentBodyNameMax),
   "phone": zod.string().min(adminCreateResidentBodyPhoneMin).max(adminCreateResidentBodyPhoneMax),
-  "zone": zod.string().max(adminCreateResidentBodyZoneMax).nullable()
+  "zone": zod.string().max(adminCreateResidentBodyZoneMax).nullable(),
+  "invitedBy": zod.string().max(adminCreateResidentBodyInvitedByMax).nullish().describe('Id del vecino que mandó la invitación (link /unirme?de=...)')
 })
 
 export const AdminCreateResidentResponse = zod.object({
@@ -1568,12 +1589,15 @@ export const adminUpdateResidentBodyPhoneMax = 20;
 
 export const adminUpdateResidentBodyZoneMax = 80;
 
+export const adminUpdateResidentBodyInvitedByMax = 64;
+
 
 
 export const AdminUpdateResidentBody = zod.object({
   "name": zod.string().min(adminUpdateResidentBodyNameMin).max(adminUpdateResidentBodyNameMax),
   "phone": zod.string().min(adminUpdateResidentBodyPhoneMin).max(adminUpdateResidentBodyPhoneMax),
-  "zone": zod.string().max(adminUpdateResidentBodyZoneMax).nullable()
+  "zone": zod.string().max(adminUpdateResidentBodyZoneMax).nullable(),
+  "invitedBy": zod.string().max(adminUpdateResidentBodyInvitedByMax).nullish().describe('Id del vecino que mandó la invitación (link /unirme?de=...)')
 })
 
 export const AdminUpdateResidentResponse = zod.void()

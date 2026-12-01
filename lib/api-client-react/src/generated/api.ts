@@ -42,6 +42,7 @@ import type {
   ChangePassRequest,
   ClearVisitsRequest,
   ClearVisitsResult,
+  Community,
   ComplaintRequest,
   ConstellationInput,
   ContactRequest,
@@ -54,6 +55,7 @@ import type {
   FounderApplication,
   FounderApplied,
   FrequentSearches,
+  GetCommunityParams,
   HealthStatus,
   HomeDescriptionInput,
   HomeOfferAnswer,
@@ -448,6 +450,90 @@ export function useGetCreator<TData = Awaited<ReturnType<typeof getCreator>>, TE
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCreatorQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCommunityUrl = (params?: GetCommunityParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/community?${stringifiedParams}` : `/api/community`
+}
+
+/**
+ * @summary Cuántos vecinos y negocios ya hay en OrbiTú; con `de`, el nombre de quien invita
+ */
+export const getCommunity = async (params?: GetCommunityParams, options?: Parameters<typeof customFetch>[1]): Promise<Community> => {
+
+  return customFetch<Community>(getGetCommunityUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommunityQueryKey = (params?: GetCommunityParams,) => {
+    return [
+    `/api/community`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCommunityQueryOptions = <TData = Awaited<ReturnType<typeof getCommunity>>, TError = ErrorType<unknown>>(params?: GetCommunityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommunityQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunity>>> = ({ signal }) => getCommunity(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCommunityQueryResult = NonNullable<Awaited<ReturnType<typeof getCommunity>>>
+export type GetCommunityQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Cuántos vecinos y negocios ya hay en OrbiTú; con `de`, el nombre de quien invita
+ */
+
+export function useGetCommunity<TData = Awaited<ReturnType<typeof getCommunity>>, TError = ErrorType<unknown>>(
+ params?: GetCommunityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCommunity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCommunityQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { db, residentsTable, invitesTable, accessKeysTable } from "@workspace/db";
+import { db, residentsTable, invitesTable, accessKeysTable, placesTable } from "@workspace/db";
 import {
   GetCreatorResponse,
   JoinWithInviteBody,
@@ -45,6 +45,48 @@ router.get("/creator", (_req, res) => {
       aiEnabled: aiEnabled(),
     }),
   );
+});
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Vecino aprobado que mandó una invitación (link /unirme?de=<id>). */
+async function inviterOf(id: string | null | undefined) {
+  if (!id || !UUID_RE.test(id)) return null;
+  const [row] = await db
+    .select({ id: residentsTable.id, name: residentsTable.name })
+    .from(residentsTable)
+    .where(and(eq(residentsTable.id, id), eq(residentsTable.status, "approved")))
+    .limit(1);
+  return row ?? null;
+}
+
+const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+
+/**
+ * Cuántos ya somos: vecinos aprobados y negocios publicados. Público (solo
+ * números) para que la invitación pueda decir "ya somos 80"; con `de`
+ * devuelve el nombre de pila de quien invita.
+ */
+router.get("/community", async (req, res) => {
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60_000);
+  const [[r], [p], inviter] = await Promise.all([
+    db
+      .select({
+        total: sql<number>`count(*)::int`,
+        week: sql<number>`count(*) filter (where ${residentsTable.approvedAt} >= ${weekAgo})::int`,
+      })
+      .from(residentsTable)
+      .where(eq(residentsTable.status, "approved")),
+    db.select({ total: sql<number>`count(*)::int` }).from(placesTable).where(eq(placesTable.active, true)),
+    inviterOf(typeof req.query["de"] === "string" ? req.query["de"] : null),
+  ]);
+  res.setHeader("cache-control", "private, max-age=300");
+  res.json({
+    residents: r?.total ?? 0,
+    places: p?.total ?? 0,
+    newThisWeek: r?.week ?? 0,
+    inviterName: inviter ? firstNameOf(inviter.name) : null,
+  });
 });
 
 /** Canje del código: el vecino queda pendiente hasta que el creador lo conozca y lo apruebe. */
@@ -128,10 +170,18 @@ router.post("/auth/request", rateLimit("request", 5, 60 * 60_000), async (req, r
     });
     return;
   }
-  await db.insert(residentsTable).values({ name: body.name.trim(), phone, zone: body.zone?.trim() || null });
+  const inviter = await inviterOf(body.invitedBy);
+  await db.insert(residentsTable).values({
+    name: body.name.trim(),
+    phone,
+    zone: body.zone?.trim() || null,
+    invitedById: inviter?.id ?? null,
+  });
+  const from = body.zone?.trim() ? `De ${body.zone.trim()}. ` : "";
+  const by = inviter ? `Lo invita ${inviter.name}. ` : "";
   notifyCreator("solicitud", {
     title: `🙋 ${body.name.trim()} pide entrar`,
-    body: body.zone?.trim() ? `De ${body.zone.trim()}. Apruébalo en el panel.` : "Apruébalo en el panel.",
+    body: `${from}${by}Apruébalo en el panel.`,
     url: "/panel?tab=vecinos",
   });
   res.status(201).end();

@@ -5,15 +5,15 @@
  * Quien ya vio una versión anterior ve solo lo nuevo («Nuevo en OrbiTú»), no todo
  * otra vez. Al agregar algo: sube VERSION y marca la pantalla con `since`.
  */
-import { useRef, useState, type ReactNode } from "react";
-import { Search, Star, MessageCircle, Megaphone, Home } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Search, Star, MessageCircle, Megaphone, Home, Users } from "lucide-react";
 import type { Creator } from "@workspace/api-client-react";
 import { store } from "@/lib/storage";
 import { PREVIEW_INTRO_KEY, previewOn } from "@/lib/preview";
 
 const KEY = previewOn() ? PREVIEW_INTRO_KEY : "villas_intro";
 const OLD_KEY = "villas_intro_v1";
-const VERSION = 3;
+const VERSION = 4;
 /** Versión de la bienvenida que ya vio este teléfono (0 = nunca). */
 const seenVersion = () => Number(store.get(KEY) ?? (!previewOn() && store.get(OLD_KEY) === "1" ? 1 : 0)) || 0;
 export const introSeen = () => seenVersion() >= VERSION;
@@ -27,7 +27,7 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
     onDone();
   };
 
-  const all: Array<{ art: ReactNode; title: string; text: string; since: number }> = [
+  const all: Array<{ art: ReactNode; title: string; text: string; since: number; residentOnly?: boolean }> = [
     {
       art: <img src={`${import.meta.env.BASE_URL}icon-512.png`} alt="" className="h-32 w-32 rounded-[28px] shadow-[0_0_60px_#6eb5ff55]" />,
       title: "Bienvenido a OrbiTú",
@@ -82,13 +82,30 @@ export function Intro({ creator, guest, onDone }: { creator: Creator; guest: boo
         : "Enséñala al pagar: tu primera visita a cada negocio trae regalo, y a veces uno te regala algo en otro.",
       since: 2,
     },
+    {
+      art: (
+        <div className="grid h-32 w-32 place-items-center rounded-full bg-[#50e3c2]/15">
+          <Users size={56} className="text-[#50e3c2]" />
+        </div>
+      ),
+      title: "Invita a tu gente",
+      text: `En tu credencial ves cuántos ya somos en Villas. Mándale la invitación a quien quieras: ${first} sabrá que tú lo presentas.`,
+      since: 4,
+      residentOnly: true,
+    },
   ];
   // Quien ya vio una versión anterior: solo lo nuevo. Quien llega por primera vez: todo.
   // Para quien llega de fuera, las casas son lo primero que busca: va justo después de la bienvenida.
   const houses = all.findIndex((x) => x.since === 3);
   if (houses > 1) all.splice(1, 0, ...all.splice(houses, 1));
   const before = seenVersion();
-  const slides = before > 0 ? all.filter((x) => x.since > before) : all;
+  const shown = all.filter((x) => !(guest && x.residentOnly));
+  const slides = before > 0 ? shown.filter((x) => x.since > before) : shown;
+  // Lo nuevo era solo para vecinos y esto lo ve un visitante: nada que enseñar.
+  useEffect(() => {
+    if (slides.length === 0) finish();
+  });
+  if (slides.length === 0) return null;
   const last = i === slides.length - 1;
   const s = slides[i]!;
 
