@@ -491,6 +491,15 @@ export const PlaceDetailOperation = {
   renta: 'renta',
 } as const;
 
+export type PlaceDetailPaymentsItem = typeof PlaceDetailPaymentsItem[keyof typeof PlaceDetailPaymentsItem];
+
+
+export const PlaceDetailPaymentsItem = {
+  efectivo: 'efectivo',
+  tarjeta: 'tarjeta',
+  transferencia: 'transferencia',
+} as const;
+
 export interface PlacePass {
   fromPlaceName: string;
   expiresAt: string;
@@ -532,6 +541,11 @@ export interface PlaceDetail {
      * @nullable
      */
   mapsUrl?: string | null;
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments: PlaceDetailPaymentsItem[];
   /** @nullable */
   imageUrl: string | null;
   verified: boolean;
@@ -1082,6 +1096,15 @@ export const PlaceInputOperation = {
   renta: 'renta',
 } as const;
 
+export type PlaceInputPaymentsItem = typeof PlaceInputPaymentsItem[keyof typeof PlaceInputPaymentsItem];
+
+
+export const PlaceInputPaymentsItem = {
+  efectivo: 'efectivo',
+  tarjeta: 'tarjeta',
+  transferencia: 'transferencia',
+} as const;
+
 export interface PlaceInput {
   constellation: Constellation;
   /**
@@ -1139,6 +1162,11 @@ export interface PlaceInput {
      * @nullable
      */
   mapsUrl?: string | null;
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments?: PlaceInputPaymentsItem[];
   /**
      * @maxLength 500
      * @nullable
@@ -1750,6 +1778,15 @@ export interface Coords {
   url: string;
 }
 
+export type FounderApplicationPaymentsItem = typeof FounderApplicationPaymentsItem[keyof typeof FounderApplicationPaymentsItem];
+
+
+export const FounderApplicationPaymentsItem = {
+  efectivo: 'efectivo',
+  tarjeta: 'tarjeta',
+  transferencia: 'transferencia',
+} as const;
+
 export type FounderApplicationWhere = typeof FounderApplicationWhere[keyof typeof FounderApplicationWhere];
 
 
@@ -1760,6 +1797,11 @@ export const FounderApplicationWhere = {
 } as const;
 
 export interface FounderApplication {
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments?: FounderApplicationPaymentsItem[];
   /**
      * @minLength 2
      * @maxLength 80
@@ -1798,7 +1840,21 @@ export interface FounderApplied {
   placeId: string | null;
 }
 
+export type MerchantProfilePaymentsItem = typeof MerchantProfilePaymentsItem[keyof typeof MerchantProfilePaymentsItem];
+
+
+export const MerchantProfilePaymentsItem = {
+  efectivo: 'efectivo',
+  tarjeta: 'tarjeta',
+  transferencia: 'transferencia',
+} as const;
+
 export interface MerchantProfile {
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments?: MerchantProfilePaymentsItem[];
   /**
      * @minLength 10
      * @maxLength 1500

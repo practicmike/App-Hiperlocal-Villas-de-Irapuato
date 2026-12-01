@@ -5,10 +5,16 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { FounderApplicationPaymentsItem } from './founderApplicationPaymentsItem';
 import type { FounderApplicationWhere } from './founderApplicationWhere';
 import type { WeekHours } from './weekHours';
 
 export interface FounderApplication {
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments?: FounderApplicationPaymentsItem[];
   /**
      * @minLength 2
      * @maxLength 80

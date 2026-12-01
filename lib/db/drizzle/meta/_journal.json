@@ -148,6 +148,13 @@
       "when": 1796076431486,
       "tag": "0020_maps_url",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796091649016,
+      "tag": "0021_formas_de_pago",
+      "breakpoints": true
     }
   ]
 }

@@ -111,6 +111,8 @@ export const placesTable = pgTable(
     pendingReview: boolean("pending_review").notNull().default(false),
     /** Su ficha en Google Maps (link de «Compartir»): «Cómo llegar» abre esa ficha, con reseñas y fotos. */
     mapsUrl: text("maps_url"),
+    /** Cómo le pagan: efectivo, tarjeta, transferencia. Vacío = no lo ha dicho. */
+    payments: jsonb("payments").$type<Array<"efectivo" | "tarjeta" | "transferencia">>().notNull().default([]),
     /**
      * Impulso pagado (futuro). Va separado de la relevancia y el ranking
      * lo limita para que nunca tape un resultado mucho más relevante.

@@ -9,6 +9,7 @@ import type { Constellation } from './constellation';
 import type { NewsItem } from './newsItem';
 import type { PhotoRef } from './photoRef';
 import type { PlaceDetailOperation } from './placeDetailOperation';
+import type { PlaceDetailPaymentsItem } from './placeDetailPaymentsItem';
 import type { PlaceKind } from './placeKind';
 import type { PlacePass } from './placePass';
 import type { WeekHours } from './weekHours';
@@ -49,6 +50,11 @@ export interface PlaceDetail {
      * @nullable
      */
   mapsUrl?: string | null;
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments: PlaceDetailPaymentsItem[];
   /** @nullable */
   imageUrl: string | null;
   verified: boolean;

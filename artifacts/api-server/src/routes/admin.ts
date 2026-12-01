@@ -505,6 +505,7 @@ const toAdminPlace = (
   isDemo: p.whatsapp.startsWith(DEMO_WHATSAPP_PREFIX),
   pendingReview: p.pendingReview,
   mapsUrl: p.mapsUrl,
+  payments: p.payments,
   welcomeOffer: p.welcomeOffer,
   visitCount: visits.get(p.id) ?? 0,
   hasMerchantKey: p.merchantKeyHash !== null,
@@ -556,6 +557,7 @@ function cleanPlaceInput(body: ReturnType<typeof AdminCreatePlaceBody.parse>, is
     operation: isProperty ? (body.operation ?? null) : null,
     priceLabel: blank(body.priceLabel),
     // Solo links de Google Maps; sin el campo, se conserva lo guardado.
+    ...(body.payments !== undefined ? { payments: [...new Set(body.payments)] } : {}),
     ...(body.mapsUrl !== undefined ? { mapsUrl: body.mapsUrl && isMapsHost(body.mapsUrl.trim()) ? body.mapsUrl.trim() : null } : {}),
     imageUrl: blank(body.imageUrl),
     welcomeOffer: blank(body.welcomeOffer),

@@ -69,6 +69,7 @@ router.post("/founders/apply", rateLimit("founder-apply", 5, 60 * 60_000), async
     delivers: b.delivers ?? false,
     welcomeOffer: b.welcomeOffer?.trim() || null,
     hours: cleanHours(b.hours),
+    payments: [...new Set(b.payments ?? [])],
     active: false,
     pendingReview: true,
     verified: false,
@@ -98,6 +99,7 @@ const profileOf = (p: Place) => ({
   hours: p.hours ?? null,
   welcomeOffer: p.welcomeOffer,
   delivers: p.delivers,
+  payments: p.payments,
   whatsapp: p.whatsapp.replace(/^52(?=\d{10}$)/, ""),
 });
 
@@ -113,13 +115,14 @@ router.put("/merchant/profile", requireMerchant, rateLimit("merchant-profile", 3
     hours: cleanHours(b.hours),
     welcomeOffer: b.welcomeOffer?.trim() || null,
     delivers: b.delivers,
+    payments: [...new Set(b.payments ?? [])],
     whatsapp: normalizePhone(b.whatsapp),
   };
   if (next.whatsapp.length < 12) {
     res.status(400).json({ message: "Revisa tu WhatsApp: son 10 dígitos." });
     return;
   }
-  const prev = { description: p.description, hours: p.hours ?? null, welcomeOffer: p.welcomeOffer, delivers: p.delivers, whatsapp: p.whatsapp };
+  const prev = { description: p.description, hours: p.hours ?? null, welcomeOffer: p.welcomeOffer, delivers: p.delivers, payments: p.payments, whatsapp: p.whatsapp };
   const fields = (Object.keys(next) as Array<keyof typeof next>).filter((k) => JSON.stringify(prev[k]) !== JSON.stringify(next[k]));
   if (fields.length === 0) {
     res.json(profileOf(p));
@@ -134,7 +137,7 @@ router.put("/merchant/profile", requireMerchant, rateLimit("merchant-profile", 3
     .returning();
   await db.insert(placeChangesTable).values({ placeId: p.id, before, after });
   if (fields.includes("description")) refreshEmbedding(saved!);
-  const LABEL: Record<string, string> = { description: "descripción", hours: "horario", welcomeOffer: "regalo", delivers: "a domicilio", whatsapp: "WhatsApp" };
+  const LABEL: Record<string, string> = { description: "descripción", hours: "horario", welcomeOffer: "regalo", delivers: "a domicilio", payments: "formas de pago", whatsapp: "WhatsApp" };
   notifyCreator("cambio", {
     title: `✏️ ${p.name} cambió su información`,
     body: `Cambió: ${fields.map((f) => LABEL[f]).join(", ")}. Lo puedes deshacer en su ficha.`,

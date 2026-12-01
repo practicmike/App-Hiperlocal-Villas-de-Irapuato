@@ -5,9 +5,15 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { MerchantProfilePaymentsItem } from './merchantProfilePaymentsItem';
 import type { WeekHours } from './weekHours';
 
 export interface MerchantProfile {
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments?: MerchantProfilePaymentsItem[];
   /**
      * @minLength 10
      * @maxLength 1500
