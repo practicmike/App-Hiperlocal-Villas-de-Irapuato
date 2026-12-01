@@ -73,7 +73,7 @@ export function LandingPage({ creator }: { creator: Creator }) {
       </h1>
       <p className="mb-8 text-ink/85">
         Casas, oficios y comercios de Villas que un vecino recomienda.
-        {community.data && community.data.residents > 1 && (
+        {community.data && community.data.residents >= 25 && (
           <> Ya somos {community.data.residents} vecinos.</>
         )}
       </p>

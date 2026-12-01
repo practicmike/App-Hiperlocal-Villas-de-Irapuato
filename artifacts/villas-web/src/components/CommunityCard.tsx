@@ -10,7 +10,7 @@ export const inviteLink = (meId: string) =>
 export function inviteMessage(meName: string, creatorFirstName: string, link: string, residents: number, places: number) {
   const first = meName.trim().split(/\s+/)[0] ?? meName;
   const somos =
-    residents > 1
+    residents >= 25
       ? `Ya somos ${residents} vecinos y hay ${places} ${places === 1 ? "negocio" : "negocios"} de confianza. `
       : "";
   return (
