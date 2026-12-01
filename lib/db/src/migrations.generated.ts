@@ -232,5 +232,11 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
     "statements": [
       "ALTER TABLE \"places\" ADD COLUMN \"maps_url\" text;"
     ]
+  },
+  {
+    "tag": "0021_formas_de_pago",
+    "statements": [
+      "ALTER TABLE \"places\" ADD COLUMN \"payments\" jsonb DEFAULT '[]'::jsonb NOT NULL;"
+    ]
   }
 ];

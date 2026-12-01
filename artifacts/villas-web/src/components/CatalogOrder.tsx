@@ -8,6 +8,7 @@ import { ArrowLeft, MessageCircle, Minus, Plus } from "lucide-react";
 import { whatsappLink } from "@/lib/constellations";
 import { store } from "@/lib/storage";
 import { bySection, money } from "@/components/CatalogEditor";
+import { PAYMENTS, paymentsText } from "@/lib/payments";
 
 const ADDRESS_KEY = "orbitu_direccion";
 
@@ -16,6 +17,7 @@ export function orderMessage(
   lines: Array<{ name: string; price: number | null; qty: number }>,
   address: string,
   note: string,
+  pay: string | null = null,
 ) {
   const items = lines.map((l) => `${l.qty}× ${l.name}${l.price != null ? ` (${money(l.price * l.qty)})` : ""}`);
   const total = lines.reduce((s, l) => s + (l.price ?? 0) * l.qty, 0);
@@ -25,6 +27,7 @@ export function orderMessage(
     ...items,
     total > 0 ? `Total aprox.: ${money(total)}${unpriced ? " más lo que no tiene precio" : ""}` : "",
     address.trim() ? `Para: ${address.trim()}` : "",
+    pay ? `Pago con: ${pay}` : "",
     note.trim() ? `Nota: ${note.trim()}` : "",
   ]
     .filter(Boolean)
@@ -48,6 +51,7 @@ export function CatalogOrder({
   const [qty, setQty] = useState<Record<string, number>>({});
   const [address, setAddress] = useState(() => store.get(ADDRESS_KEY) ?? "");
   const [note, setNote] = useState("");
+  const [pay, setPay] = useState<string | null>(place.payments.length === 1 ? place.payments[0]! : null);
 
   const items = data?.items ?? [];
   const lines = useMemo(
@@ -127,12 +131,28 @@ export function CatalogOrder({
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Nota (opcional): pago con $500, toca el timbre"
+            placeholder="Nota (opcional): llevo cambio de $500, toca el timbre"
             maxLength={140}
             className="w-full rounded-xl border border-white/15 bg-space-2 px-3 py-2.5 text-sm outline-none focus:border-confianza"
           />
+          {place.payments.length > 1 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Cómo vas a pagar">
+              {PAYMENTS.filter((p) => place.payments.includes(p.id)).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={pay === p.id}
+                  onClick={() => setPay(pay === p.id ? null : p.id)}
+                  className={`min-h-10 rounded-full border px-3 text-sm ${pay === p.id ? "border-confianza bg-confianza/15 font-bold text-confianza" : "border-white/15 text-ink/80"}`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {place.payments.length === 1 && <p className="text-xs text-muted">{paymentsText(place.payments)}.</p>}
           <a
-            href={whatsappLink(place.whatsapp, orderMessage(place, lines, address, note))}
+            href={whatsappLink(place.whatsapp, orderMessage(place, lines, address, note, pay))}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {

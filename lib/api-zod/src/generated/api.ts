@@ -682,6 +682,8 @@ export const GetSharedPlaceParams = zod.object({
   "slug": zod.coerce.string()
 })
 
+export const getSharedPlaceResponsePaymentsMax = 3;
+
 export const getSharedPlaceResponseHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const getSharedPlaceResponseHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
 export const getSharedPlaceResponseHoursMin = 7;
@@ -724,6 +726,7 @@ export const GetSharedPlaceResponse = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
   "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(getSharedPlaceResponsePaymentsMax).describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -825,6 +828,8 @@ export const GetPlaceParams = zod.object({
   "id": zod.coerce.string().uuid()
 })
 
+export const getPlaceResponsePaymentsMax = 3;
+
 export const getPlaceResponseHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const getPlaceResponseHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
 export const getPlaceResponseHoursMin = 7;
@@ -867,6 +872,7 @@ export const GetPlaceResponse = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
   "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(getPlaceResponsePaymentsMax).describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -947,6 +953,8 @@ export const EndorsePlaceBody = zod.object({
   "showName": zod.boolean()
 })
 
+export const endorsePlaceResponsePaymentsMax = 3;
+
 export const endorsePlaceResponseHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const endorsePlaceResponseHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
 export const endorsePlaceResponseHoursMin = 7;
@@ -989,6 +997,7 @@ export const EndorsePlaceResponse = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
   "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(endorsePlaceResponsePaymentsMax).describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -1043,6 +1052,8 @@ export const RemoveEndorsementParams = zod.object({
   "id": zod.coerce.string().uuid()
 })
 
+export const removeEndorsementResponsePaymentsMax = 3;
+
 export const removeEndorsementResponseHoursItemOneOpenRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const removeEndorsementResponseHoursItemOneCloseRegExp = new RegExp('^([01][0-9]|2[0-4]):[0-5][0-9]$');
 export const removeEndorsementResponseHoursMin = 7;
@@ -1085,6 +1096,7 @@ export const RemoveEndorsementResponse = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().nullable(),
   "mapsUrl": zod.string().nullish().describe('Link de su ficha en Google Maps; «Cómo llegar» la abre'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(removeEndorsementResponsePaymentsMax).describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().nullable(),
   "verified": zod.boolean(),
   "sponsored": zod.boolean(),
@@ -1707,6 +1719,8 @@ export const AdminResolveMapsLinkResponse = zod.object({
 /**
  * @summary Registro de fundador desde /fundadores; crea su negocio oculto para que el creador lo revise
  */
+export const founderApplyBodyPaymentsMax = 3;
+
 export const founderApplyBodyBusinessMin = 2;
 export const founderApplyBodyBusinessMax = 80;
 
@@ -1731,6 +1745,7 @@ export const founderApplyBodyWhatsappMax = 20;
 
 
 export const FounderApplyBody = zod.object({
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(founderApplyBodyPaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "business": zod.string().min(founderApplyBodyBusinessMin).max(founderApplyBodyBusinessMax),
   "giro": zod.string().max(founderApplyBodyGiroMax),
   "where": zod.enum(['dentro', 'fuera', 'servicio']),
@@ -1750,6 +1765,8 @@ export const FounderApplyResponse = zod.object({
 })
 
 
+export const merchantGetProfileResponsePaymentsMax = 3;
+
 export const merchantGetProfileResponseDescriptionMin = 10;
 export const merchantGetProfileResponseDescriptionMax = 1500;
 
@@ -1766,6 +1783,7 @@ export const merchantGetProfileResponseWhatsappMax = 20;
 
 
 export const MerchantGetProfileResponse = zod.object({
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(merchantGetProfileResponsePaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "description": zod.string().min(merchantGetProfileResponseDescriptionMin).max(merchantGetProfileResponseDescriptionMax),
   "hours": zod.array(zod.union([zod.object({
   "open": zod.string().regex(merchantGetProfileResponseHoursItemOneOpenRegExp),
@@ -1780,6 +1798,8 @@ export const MerchantGetProfileResponse = zod.object({
 /**
  * @summary El negocio cambia su información; el creador recibe aviso y puede deshacerlo
  */
+export const merchantUpdateProfileBodyPaymentsMax = 3;
+
 export const merchantUpdateProfileBodyDescriptionMin = 10;
 export const merchantUpdateProfileBodyDescriptionMax = 1500;
 
@@ -1796,6 +1816,7 @@ export const merchantUpdateProfileBodyWhatsappMax = 20;
 
 
 export const MerchantUpdateProfileBody = zod.object({
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(merchantUpdateProfileBodyPaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "description": zod.string().min(merchantUpdateProfileBodyDescriptionMin).max(merchantUpdateProfileBodyDescriptionMax),
   "hours": zod.array(zod.union([zod.object({
   "open": zod.string().regex(merchantUpdateProfileBodyHoursItemOneOpenRegExp),
@@ -1805,6 +1826,8 @@ export const MerchantUpdateProfileBody = zod.object({
   "delivers": zod.boolean(),
   "whatsapp": zod.string().min(merchantUpdateProfileBodyWhatsappMin).max(merchantUpdateProfileBodyWhatsappMax)
 })
+
+export const merchantUpdateProfileResponsePaymentsMax = 3;
 
 export const merchantUpdateProfileResponseDescriptionMin = 10;
 export const merchantUpdateProfileResponseDescriptionMax = 1500;
@@ -1822,6 +1845,7 @@ export const merchantUpdateProfileResponseWhatsappMax = 20;
 
 
 export const MerchantUpdateProfileResponse = zod.object({
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(merchantUpdateProfileResponsePaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "description": zod.string().min(merchantUpdateProfileResponseDescriptionMin).max(merchantUpdateProfileResponseDescriptionMax),
   "hours": zod.array(zod.union([zod.object({
   "open": zod.string().regex(merchantUpdateProfileResponseHoursItemOneOpenRegExp),
@@ -1880,6 +1904,8 @@ export const adminListPlacesResponseOnePriceLabelMax = 60;
 
 export const adminListPlacesResponseOneMapsUrlMax = 500;
 
+export const adminListPlacesResponseOnePaymentsMax = 3;
+
 export const adminListPlacesResponseOneImageUrlMax = 500;
 
 export const adminListPlacesResponseOneWelcomeOfferMax = 80;
@@ -1923,6 +1949,7 @@ export const AdminListPlacesResponseItem = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminListPlacesResponseOnePriceLabelMax).nullable(),
   "mapsUrl": zod.string().max(adminListPlacesResponseOneMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(adminListPlacesResponseOnePaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().max(adminListPlacesResponseOneImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminListPlacesResponseOneWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -1990,6 +2017,8 @@ export const adminCreatePlaceBodyPriceLabelMax = 60;
 
 export const adminCreatePlaceBodyMapsUrlMax = 500;
 
+export const adminCreatePlaceBodyPaymentsMax = 3;
+
 export const adminCreatePlaceBodyImageUrlMax = 500;
 
 export const adminCreatePlaceBodyWelcomeOfferMax = 80;
@@ -2033,6 +2062,7 @@ export const AdminCreatePlaceBody = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminCreatePlaceBodyPriceLabelMax).nullable(),
   "mapsUrl": zod.string().max(adminCreatePlaceBodyMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(adminCreatePlaceBodyPaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().max(adminCreatePlaceBodyImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminCreatePlaceBodyWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -2079,6 +2109,8 @@ export const adminCreatePlaceResponseOnePriceLabelMax = 60;
 
 export const adminCreatePlaceResponseOneMapsUrlMax = 500;
 
+export const adminCreatePlaceResponseOnePaymentsMax = 3;
+
 export const adminCreatePlaceResponseOneImageUrlMax = 500;
 
 export const adminCreatePlaceResponseOneWelcomeOfferMax = 80;
@@ -2122,6 +2154,7 @@ export const AdminCreatePlaceResponse = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminCreatePlaceResponseOnePriceLabelMax).nullable(),
   "mapsUrl": zod.string().max(adminCreatePlaceResponseOneMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(adminCreatePlaceResponseOnePaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().max(adminCreatePlaceResponseOneImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminCreatePlaceResponseOneWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -2192,6 +2225,8 @@ export const adminUpdatePlaceBodyPriceLabelMax = 60;
 
 export const adminUpdatePlaceBodyMapsUrlMax = 500;
 
+export const adminUpdatePlaceBodyPaymentsMax = 3;
+
 export const adminUpdatePlaceBodyImageUrlMax = 500;
 
 export const adminUpdatePlaceBodyWelcomeOfferMax = 80;
@@ -2235,6 +2270,7 @@ export const AdminUpdatePlaceBody = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminUpdatePlaceBodyPriceLabelMax).nullable(),
   "mapsUrl": zod.string().max(adminUpdatePlaceBodyMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(adminUpdatePlaceBodyPaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().max(adminUpdatePlaceBodyImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminUpdatePlaceBodyWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),
@@ -2281,6 +2317,8 @@ export const adminUpdatePlaceResponseOnePriceLabelMax = 60;
 
 export const adminUpdatePlaceResponseOneMapsUrlMax = 500;
 
+export const adminUpdatePlaceResponseOnePaymentsMax = 3;
+
 export const adminUpdatePlaceResponseOneImageUrlMax = 500;
 
 export const adminUpdatePlaceResponseOneWelcomeOfferMax = 80;
@@ -2324,6 +2362,7 @@ export const AdminUpdatePlaceResponse = zod.object({
   "operation": zod.union([zod.literal('venta'),zod.literal('renta'),zod.literal(null)]).nullable(),
   "priceLabel": zod.string().max(adminUpdatePlaceResponseOnePriceLabelMax).nullable(),
   "mapsUrl": zod.string().max(adminUpdatePlaceResponseOneMapsUrlMax).nullish().describe('Link de su ficha en Google Maps'),
+  "payments": zod.array(zod.enum(['efectivo', 'tarjeta', 'transferencia'])).max(adminUpdatePlaceResponseOnePaymentsMax).optional().describe('Cómo le pagan (vacío = no lo ha dicho)'),
   "imageUrl": zod.string().max(adminUpdatePlaceResponseOneImageUrlMax).nullable(),
   "welcomeOffer": zod.string().max(adminUpdatePlaceResponseOneWelcomeOfferMax).nullable(),
   "kind": zod.enum(['comercio', 'oficio']),

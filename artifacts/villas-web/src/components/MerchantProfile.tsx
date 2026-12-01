@@ -13,6 +13,8 @@ import {
 } from "@workspace/api-client-react";
 import { ChevronDown, Pencil } from "lucide-react";
 import { HoursEditor } from "@/components/HoursEditor";
+import { PaymentsPicker } from "@/components/PaymentsPicker";
+import type { Payment } from "@/lib/payments";
 import { RefineButton } from "@/components/RefineButton";
 import { errorMessage } from "@/pages/AccessPages";
 
@@ -52,7 +54,7 @@ export function MerchantProfile({ creatorName, aiEnabled }: { creatorName: strin
         </span>
         <ChevronDown size={18} className={`text-muted transition ${open ? "rotate-180" : ""}`} />
       </button>
-      {!open && <p className="mt-1 text-xs text-muted">Tu descripción, horario, regalo y WhatsApp. Cámbialos cuando quieras.</p>}
+      {!open && <p className="mt-1 text-xs text-muted">Tu descripción, horario, regalo, formas de pago y WhatsApp. Cámbialos cuando quieras.</p>}
       {open && (
         <form
           className="mt-4 space-y-4"
@@ -82,6 +84,10 @@ export function MerchantProfile({ creatorName, aiEnabled }: { creatorName: strin
             <input type="checkbox" className="h-5 w-5 accent-[#50e3c2]" checked={f.delivers} onChange={(e) => set("delivers", e.target.checked)} />
             Llevo a domicilio dentro de Villas
           </label>
+          <div>
+            <span className="mb-1 block text-xs font-bold text-muted">¿Cómo te pagan?</span>
+            <PaymentsPicker value={f.payments as Payment[]} onChange={(v) => set("payments", v)} />
+          </div>
           <label className="block">
             <span className="mb-1 block text-xs font-bold text-muted">WhatsApp del negocio</span>
             <input value={f.whatsapp} inputMode="tel" maxLength={20} onChange={(e) => set("whatsapp", e.target.value)} className={input} />

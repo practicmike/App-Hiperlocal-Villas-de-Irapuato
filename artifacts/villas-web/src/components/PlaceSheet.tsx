@@ -12,12 +12,13 @@ import {
   type PlaceDetail,
 } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { BadgeCheck, BookOpen, Bath, BedDouble, Bookmark, Car, Clock, Gift, Heart, Home, KeyRound, MapPinned, MessageCircle, Navigation, Pencil, Ruler, ShieldAlert, Sparkles, Star, Truck, Users, X } from "lucide-react";
+import { Wallet, BadgeCheck, BookOpen, Bath, BedDouble, Bookmark, Car, Clock, Gift, Heart, Home, KeyRound, MapPinned, MessageCircle, Navigation, Pencil, Ruler, ShieldAlert, Sparkles, Star, Truck, Users, X } from "lucide-react";
 import { openState, weekSummary } from "@/lib/hours";
 import { Share2 } from "lucide-react";
 import { useRecordLead } from "@workspace/api-client-react";
 import { FALLBACK, whatsappLink, type Constellation } from "@/lib/constellations";
 import { useSaved } from "@/lib/saved";
+import { paymentsText } from "@/lib/payments";
 import { CatalogOrder } from "@/components/CatalogOrder";
 
 interface Match {
@@ -462,7 +463,7 @@ function Facts({ place, color }: { place: PlaceDetail; color: string }) {
     place.landM2 != null && { icon: <Ruler size={15} />, text: `${place.landM2} m² terreno` },
     place.builtM2 != null && { icon: <Home size={15} />, text: `${place.builtM2} m² const.` },
   ].filter(Boolean) as Array<{ icon: React.ReactNode; text: string }>;
-  const hasAny = open || place.delivers || place.kind === "oficio" || place.priceLabel || place.zone || place.operation || house.length || place.outsideVillas;
+  const hasAny = open || place.delivers || place.payments.length > 0 || place.kind === "oficio" || place.priceLabel || place.zone || place.operation || house.length || place.outsideVillas;
 
   if (!hasAny) return null;
   return (
@@ -482,6 +483,7 @@ function Facts({ place, color }: { place: PlaceDetail; color: string }) {
         )}
         {place.kind === "oficio" && <span className={chip}><Home size={15} /> Va a tu casa</span>}
         {place.delivers && place.kind !== "oficio" && <span className={chip}><Truck size={15} /> A domicilio</span>}
+        {paymentsText(place.payments) && <span className={chip}><Wallet size={15} /> {paymentsText(place.payments)}</span>}
         {house.map((h) => (
           <span key={h.text} className={chip}>{h.icon} {h.text}</span>
         ))}

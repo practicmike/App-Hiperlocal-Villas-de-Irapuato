@@ -7,6 +7,7 @@
  */
 import type { Constellation } from './constellation';
 import type { PlaceInputOperation } from './placeInputOperation';
+import type { PlaceInputPaymentsItem } from './placeInputPaymentsItem';
 import type { PlaceKind } from './placeKind';
 import type { WeekHours } from './weekHours';
 
@@ -67,6 +68,11 @@ export interface PlaceInput {
      * @nullable
      */
   mapsUrl?: string | null;
+  /**
+     * Cómo le pagan (vacío = no lo ha dicho)
+     * @maxItems 3
+     */
+  payments?: PlaceInputPaymentsItem[];
   /**
      * @maxLength 500
      * @nullable

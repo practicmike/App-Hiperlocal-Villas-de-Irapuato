@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { errorMessage } from "@/pages/AccessPages";
 import { HoursEditor } from "@/components/HoursEditor";
+import { PaymentsPicker } from "@/components/PaymentsPicker";
+import type { Payment } from "@/lib/payments";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
 import {
@@ -663,6 +665,10 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
                   <input type="checkbox" className="accent-[#7d80d9]" checked={f.delivers} onChange={(e) => set("delivers", e.target.checked)} />
                   También entrega a domicilio
                 </label>
+        <div>
+          <span className="mb-1 block text-xs font-bold text-muted">¿Cómo le pagan?</span>
+          <PaymentsPicker value={(f.payments ?? []) as Payment[]} onChange={(v) => set("payments", v)} />
+        </div>
               </div>
             )}
             <HoursEditor value={f.hours} onChange={(h) => set("hours", h)} />
@@ -875,6 +881,7 @@ const toInput = (p: AdminPlace): PlaceInput => ({
   operation: p.operation,
   priceLabel: p.priceLabel,
   mapsUrl: p.mapsUrl ?? null,
+  payments: p.payments ?? [],
   imageUrl: p.imageUrl,
   welcomeOffer: p.welcomeOffer,
   kind: p.kind,

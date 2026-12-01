@@ -385,7 +385,7 @@ const flow = document.getElementById("flow");
 const fin = document.getElementById("fin");
 const ffoot = document.getElementById("ffoot");
 const KEY = "orbitu_fundador";
-let d = { nombre: "", giro: "", donde: "", historia: "", dias: [], abre: "", cierra: "", domicilio: null, menu: null, regalo: "", tuNombre: "", wa: "", waNeg: "", mismo: true };
+let d = { nombre: "", giro: "", donde: "", historia: "", dias: [], abre: "", cierra: "", domicilio: null, menu: null, regalo: "", tuNombre: "", wa: "", waNeg: "", mismo: true, pagos: [] };
 try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -440,12 +440,14 @@ const STEPS = [
       <div class="times"><label class="f">Abres<input class="t" type="time" id="abre" value="${esc(d.abre)}"></label><label class="f">Cierras<input class="t" type="time" id="cierra" value="${esc(d.cierra)}"></label></div>
       <p class="hint">¿Trabajas por pedido (por ejemplo, cada semana)? Cuéntalo en el paso anterior.</p>
       <p class="hint">¿Llevas a domicilio dentro de Villas?</p><div class="chips">${["Sí", "No"].map((x) => `<button class="chip" data-dom="${x}" aria-pressed="${d.domicilio === x}">${x}</button>`).join("")}</div>
+      <p class="hint">¿Cómo te pagan?</p><div class="chips">${[["efectivo","Efectivo"],["tarjeta","Tarjeta"],["transferencia","Transferencia"]].map(([k,l]) => `<button class="chip" data-pago="${k}" aria-pressed="${d.pagos.includes(k)}">${l}</button>`).join("")}</div>
       <p class="hint">¿Tienes menú o lista de precios?</p><div class="chips">${["Sí", "No"].map((x) => `<button class="chip" data-menu="${x}" aria-pressed="${d.menu === x}">${x}</button>`).join("")}</div>`,
     bind: () => {
       fin.querySelectorAll("[data-dia]").forEach((b) => (b.onclick = () => { const x = b.dataset.dia; d.dias = d.dias.includes(x) ? d.dias.filter((y) => y !== x) : [...d.dias, x]; save(); render(); }));
       fin.querySelector("#abre").onchange = (e) => { d.abre = e.target.value; save(); };
       fin.querySelector("#cierra").onchange = (e) => { d.cierra = e.target.value; save(); };
       fin.querySelectorAll("[data-dom]").forEach((b) => (b.onclick = () => { d.domicilio = b.dataset.dom; save(); render(); }));
+      fin.querySelectorAll("[data-pago]").forEach((b) => (b.onclick = () => { const k = b.dataset.pago; d.pagos = d.pagos.includes(k) ? d.pagos.filter((x) => x !== k) : [...d.pagos, k]; save(); render(); }));
       fin.querySelectorAll("[data-menu]").forEach((b) => (b.onclick = () => { d.menu = b.dataset.menu; save(); render(); }));
     },
     ok: () => (d.giro === "Bienes raíces" || d.dias.length > 0 ? "" : "Marca al menos un día."),
@@ -493,6 +495,7 @@ const message = () => [
   `Horario: ${d.dias.join(", ")}${d.abre && d.cierra ? `, de ${d.abre} a ${d.cierra}` : ""}`,
   d.domicilio ? `A domicilio en Villas: ${d.domicilio}` : "",
   d.menu ? `Menú o lista de precios: ${d.menu}` : "",
+  d.pagos.length ? `Formas de pago: ${d.pagos.join(", ")}` : "",
   d.regalo.trim() ? `Regalo de bienvenida: ${d.regalo.trim()}` : "Regalo de bienvenida: todavía no",
   `WhatsApp del negocio: ${bizWa()}`,
   `Soy ${d.tuNombre.trim()} · mi WhatsApp: ${d.wa.replace(/\D/g, "")}`,
@@ -520,7 +523,7 @@ const requestAccess = async () => {
       body: JSON.stringify({
         business: d.nombre.trim(), giro: d.giro, where, story: d.historia.trim(), hours,
         delivers: d.domicilio === "Sí" ? true : d.domicilio === "No" ? false : null,
-        welcomeOffer: d.regalo.trim() || null, contactName: d.tuNombre.trim(), whatsapp: bizWa(),
+        welcomeOffer: d.regalo.trim() || null, contactName: d.tuNombre.trim(), whatsapp: bizWa(), payments: d.pagos,
       }),
     });
   } catch { /* igual te llega todo por WhatsApp */ }

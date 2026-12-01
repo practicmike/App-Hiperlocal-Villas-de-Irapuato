@@ -99,6 +99,7 @@ export async function placeDetail(place: Place, viewerId: string | null, opts: {
     floors: place.floors,
     homeFacts: isProperty ? factsSentence(place) : null,
     mapsUrl: isProperty ? null : place.mapsUrl,
+    payments: isProperty ? [] : place.payments,
     photos: (await photosByPlace([place.id])).get(place.id) ?? [],
     // El catálogo es para pedir: solo vecinos con cuenta lo ven.
     hasCatalog: viewerId !== null && canHaveCatalog(place) && (await hasItems(place.id)),
