@@ -385,7 +385,7 @@ const flow = document.getElementById("flow");
 const fin = document.getElementById("fin");
 const ffoot = document.getElementById("ffoot");
 const KEY = "orbitu_fundador";
-let d = { nombre: "", giro: "", donde: "", historia: "", dias: [], abre: "", cierra: "", domicilio: null, menu: null, regalo: "", tuNombre: "", wa: "" };
+let d = { nombre: "", giro: "", donde: "", historia: "", dias: [], abre: "", cierra: "", domicilio: null, menu: null, regalo: "", tuNombre: "", wa: "", waNeg: "", mismo: true };
 try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -462,19 +462,29 @@ const STEPS = [
     ok: () => "",
   },
   {
-    t: "¿Dónde te escribo?",
-    lead: "Tu WhatsApp será el de tu negocio en OrbiTú.",
-    html: () => `<label class="f">Tu nombre (el tuyo, no el del negocio)<input class="t" id="tuNombre" maxlength="60" autocomplete="name" value="${esc(d.tuNombre)}"></label>
-      <label class="f">WhatsApp del negocio (10 dígitos)<input class="t" id="wa" inputmode="tel" autocomplete="tel" maxlength="16" value="${esc(d.wa)}"></label>`,
+    t: "Tú y tu negocio",
+    lead: "Son dos cosas: tu cuenta de vecino, que es tuya, y tu negocio, donde te escriben los clientes.",
+    html: () => `<label class="f">Tu nombre<input class="t" id="tuNombre" maxlength="60" autocomplete="name" value="${esc(d.tuNombre)}" placeholder="Carlos"></label>
+      <label class="f">Tu WhatsApp personal (10 dígitos)<input class="t" id="wa" inputmode="tel" autocomplete="tel" maxlength="16" value="${esc(d.wa)}"></label>
+      <p class="hint">Ahí te mando tu llave de vecino.</p>
+      <label class="f"><span style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px"><input type="checkbox" id="mismo" ${d.mismo ? "checked" : ""} style="width:22px;height:22px;accent-color:#E6C882"> Mi negocio usa este mismo WhatsApp</span></label>
+      <label class="f" id="waNegWrap" ${d.mismo ? "hidden" : ""}>WhatsApp del negocio (donde te escriben los clientes)<input class="t" id="waNeg" inputmode="tel" maxlength="16" value="${esc(d.waNeg)}"></label>`,
     bind: () => {
       fin.querySelector("#tuNombre").oninput = (e) => { d.tuNombre = e.target.value; save(); };
       fin.querySelector("#wa").oninput = (e) => { d.wa = e.target.value; save(); };
+      fin.querySelector("#waNeg").oninput = (e) => { d.waNeg = e.target.value; save(); };
+      fin.querySelector("#mismo").onchange = (e) => { d.mismo = e.target.checked; save(); fin.querySelector("#waNegWrap").hidden = d.mismo; };
     },
-    ok: () => (d.tuNombre.trim().length < 2 ? "Escribe tu nombre." : d.wa.replace(/\D/g, "").length < 10 ? "Revisa tu WhatsApp: son 10 dígitos." : ""),
+    ok: () =>
+      d.tuNombre.trim().length < 2 ? "Escribe tu nombre."
+      : d.wa.replace(/\D/g, "").length < 10 ? "Revisa tu WhatsApp: son 10 dígitos."
+      : !d.mismo && d.waNeg.replace(/\D/g, "").length < 10 ? "Revisa el WhatsApp del negocio: son 10 dígitos."
+      : "",
   },
 ];
 
 let step = 0;
+const bizWa = () => (d.mismo ? d.wa : d.waNeg).replace(/\D/g, "");
 const message = () => [
   "Mike, ¡me sumo! Quiero ser fundador de OrbiTú Villas.",
   `Negocio: ${d.nombre.trim()} (${d.giro})`,
@@ -484,7 +494,8 @@ const message = () => [
   d.domicilio ? `A domicilio en Villas: ${d.domicilio}` : "",
   d.menu ? `Menú o lista de precios: ${d.menu}` : "",
   d.regalo.trim() ? `Regalo de bienvenida: ${d.regalo.trim()}` : "Regalo de bienvenida: todavía no",
-  `Soy ${d.tuNombre.trim()} · WhatsApp ${d.wa.replace(/\D/g, "")}`,
+  `WhatsApp del negocio: ${bizWa()}`,
+  `Soy ${d.tuNombre.trim()} · mi WhatsApp: ${d.wa.replace(/\D/g, "")}`,
 ].filter(Boolean).join("\n");
 
 // En la app (villas-web/fundadores) el registro también te deja como vecino pendiente:
@@ -509,7 +520,7 @@ const requestAccess = async () => {
       body: JSON.stringify({
         business: d.nombre.trim(), giro: d.giro, where, story: d.historia.trim(), hours,
         delivers: d.domicilio === "Sí" ? true : d.domicilio === "No" ? false : null,
-        welcomeOffer: d.regalo.trim() || null, contactName: d.tuNombre.trim(), whatsapp: d.wa,
+        welcomeOffer: d.regalo.trim() || null, contactName: d.tuNombre.trim(), whatsapp: bizWa(),
       }),
     });
   } catch { /* igual te llega todo por WhatsApp */ }
