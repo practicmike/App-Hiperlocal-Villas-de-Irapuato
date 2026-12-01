@@ -85,6 +85,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Creator"
+  /community:
+    get:
+      operationId: getCommunity
+      tags: [auth]
+      summary: Cuántos vecinos y negocios ya hay en OrbiTú; con `de`, el nombre de quien invita
+      parameters:
+        - name: de
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Conteos de la comunidad
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Community"
   /auth/join:
     post:
       operationId: joinWithInvite
@@ -3010,7 +3028,27 @@ components:
         zone:
           type: [string, "null"]
           maxLength: 80
+        invitedBy:
+          type: [string, "null"]
+          maxLength: 64
+          description: Id del vecino que mandó la invitación (link /unirme?de=...)
       required: [name, phone, zone]
+    Community:
+      type: object
+      properties:
+        residents:
+          type: integer
+          description: Vecinos aprobados
+        places:
+          type: integer
+          description: Comercios y oficios publicados
+        newThisWeek:
+          type: integer
+          description: Vecinos aprobados en los últimos 7 días
+        inviterName:
+          type: [string, "null"]
+          description: Nombre de pila de quien invita (solo si se pidió con `de`)
+      required: [residents, places, newThisWeek, inviterName]
     AdminVisit:
       type: object
       properties:

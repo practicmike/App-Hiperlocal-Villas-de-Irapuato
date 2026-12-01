@@ -6,6 +6,7 @@ import {
   useLoginWithKey,
   useGetCreator,
   getGetCreatorQueryKey,
+  useGetCommunity,
   getGetMeQueryKey,
   type Creator,
 } from "@workspace/api-client-react";
@@ -35,14 +36,19 @@ export function LandingPage({ creator }: { creator: Creator }) {
   const request = useRequestAccess();
   const [form, setForm] = useState({ name: "", phone: "", zone: "" });
   const firstName = creator.name.split(" ")[0] ?? creator.name;
+  // Llegó por invitación de un vecino (/unirme?de=<id>): se guarda para que el creador lo vea al aprobar.
+  const [invitedBy] = useState(() => new URLSearchParams(window.location.search).get("de"));
+  const community = useGetCommunity(invitedBy ? { de: invitedBy } : undefined, {
+    query: { queryKey: ["community-invite", invitedBy], staleTime: 5 * 60_000 },
+  });
+  const inviter = community.data?.inviterName ?? null;
 
   if (request.isSuccess) {
     return (
       <Shell>
         <h1 className="mb-3 text-3xl font-black">¡Listo, {form.name.split(" ")[0]}!</h1>
         <p className="mb-6 text-ink/90">
-          {firstName} te va a buscar para conocerte. Cuando se vean, te enseña un código QR en su teléfono: lo escaneas con tu
-          cámara y ya estás dentro.
+          {firstName} te va a buscar para conocerte. En cuanto te dé de alta, te manda por WhatsApp tu llave para entrar.
         </p>
         <Link href="/" className="block rounded-2xl bg-primary py-3.5 text-center font-black text-space">
           Mientras, ver la guía
@@ -57,11 +63,19 @@ export function LandingPage({ creator }: { creator: Creator }) {
   return (
     <Shell>
       <p className="mb-2 text-sm font-bold uppercase tracking-wide text-primary">OrbiTú Villas</p>
+      {inviter && (
+        <p className="mb-4 self-start rounded-full border border-[#50e3c2]/40 bg-[#50e3c2]/10 px-3 py-1 text-sm">
+          <b className="text-[#50e3c2]">{inviter}</b> te invitó
+        </p>
+      )}
       <h1 className="mb-4 text-4xl font-black leading-tight">
         La guía de confianza, hecha por los vecinos.
       </h1>
       <p className="mb-8 text-ink/85">
         Casas, oficios y comercios de Villas que un vecino recomienda.
+        {community.data && community.data.residents > 1 && (
+          <> Ya somos {community.data.residents} vecinos.</>
+        )}
       </p>
 
       <div className="mb-8 flex items-center gap-4 rounded-2xl border border-white/10 bg-panel/70 p-4">
@@ -75,7 +89,7 @@ export function LandingPage({ creator }: { creator: Creator }) {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          request.mutate({ data: { name: form.name, phone: form.phone, zone: form.zone || null } });
+          request.mutate({ data: { name: form.name, phone: form.phone, zone: form.zone || null, invitedBy } });
         }}
       >
         <h2 className="text-lg font-black">Quiero entrar</h2>

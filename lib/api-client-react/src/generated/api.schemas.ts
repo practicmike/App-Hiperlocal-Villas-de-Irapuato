@@ -984,6 +984,26 @@ export interface ResidentUpdate {
      * @nullable
      */
   zone: string | null;
+  /**
+     * Id del vecino que mandó la invitación (link /unirme?de=...)
+     * @maxLength 64
+     * @nullable
+     */
+  invitedBy?: string | null;
+}
+
+export interface Community {
+  /** Vecinos aprobados */
+  residents: number;
+  /** Comercios y oficios publicados */
+  places: number;
+  /** Vecinos aprobados en los últimos 7 días */
+  newThisWeek: number;
+  /**
+     * Nombre de pila de quien invita (solo si se pidió con `de`)
+     * @nullable
+     */
+  inviterName: string | null;
 }
 
 export interface AdminVisit {
@@ -1887,4 +1907,8 @@ export interface PlaceChange {
   /** @nullable */
   revertedAt: string | null;
 }
+
+export type GetCommunityParams = {
+de?: string;
+};
 

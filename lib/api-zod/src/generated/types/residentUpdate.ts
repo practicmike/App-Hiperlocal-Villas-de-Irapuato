@@ -22,4 +22,10 @@ export interface ResidentUpdate {
      * @nullable
      */
   zone: string | null;
+  /**
+     * Id del vecino que mandó la invitación (link /unirme?de=...)
+     * @maxLength 64
+     * @nullable
+     */
+  invitedBy?: string | null;
 }
