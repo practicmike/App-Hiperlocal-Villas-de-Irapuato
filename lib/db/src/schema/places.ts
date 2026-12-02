@@ -109,6 +109,8 @@ export const placesTable = pgTable(
     active: boolean("active").notNull().default(true),
     /** Lo llenó un fundador desde /fundadores: oculto hasta que el creador lo revise y lo publique. */
     pendingReview: boolean("pending_review").notNull().default(false),
+    /** Vecino que lo invitó (pidió entrar como negocio desde /unirme?de=...). */
+    invitedById: uuid("invited_by_id").references(() => residentsTable.id, { onDelete: "set null" }),
     /** Su ficha en Google Maps (link de «Compartir»): «Cómo llegar» abre esa ficha, con reseñas y fotos. */
     mapsUrl: text("maps_url"),
     /** Cómo le pagan: efectivo, tarjeta, transferencia. Vacío = no lo ha dicho. */

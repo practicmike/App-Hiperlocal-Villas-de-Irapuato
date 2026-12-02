@@ -16,6 +16,7 @@ import {
   requireResident,
 } from "../lib/auth";
 import { rateLimit } from "../lib/rate-limit";
+import { inviterOf } from "../lib/invites";
 import { notifyCreator } from "../lib/push";
 import { config, aiEnabled } from "../lib/config";
 
@@ -46,19 +47,6 @@ router.get("/creator", (_req, res) => {
     }),
   );
 });
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Vecino aprobado que mandó una invitación (link /unirme?de=<id>). */
-async function inviterOf(id: string | null | undefined) {
-  if (!id || !UUID_RE.test(id)) return null;
-  const [row] = await db
-    .select({ id: residentsTable.id, name: residentsTable.name })
-    .from(residentsTable)
-    .where(and(eq(residentsTable.id, id), eq(residentsTable.status, "approved")))
-    .limit(1);
-  return row ?? null;
-}
 
 const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 

@@ -1,0 +1,2 @@
+ALTER TABLE "places" ADD COLUMN "invited_by_id" uuid;--> statement-breakpoint
+ALTER TABLE "places" ADD CONSTRAINT "places_invited_by_id_residents_id_fk" FOREIGN KEY ("invited_by_id") REFERENCES "public"."residents"("id") ON DELETE set null ON UPDATE no action;

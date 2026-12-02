@@ -17,7 +17,7 @@ export function inviteMessage(meName: string, creatorFirstName: string, link: st
     `¡Hola! Soy ${first}. Te invito a OrbiTú, la app de Villas donde los vecinos nos recomendamos ` +
     `negocios y oficios de confianza y nos avisamos de lo que pasa en la colonia. ${somos}` +
     `${creatorFirstName}, el que la hizo, conoce en persona a cada quien que entra.\n\n` +
-    `Pide tu acceso aquí 👇\n${link}`
+    `Pide tu acceso aquí. Si tienes negocio u oficio, ahí mismo lo registras 👇\n${link}`
   );
 }
 

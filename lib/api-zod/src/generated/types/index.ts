@@ -39,6 +39,8 @@ export * from './adminResidentRole';
 export * from './adminResidentStatus';
 export * from './adminSearch';
 export * from './adminVisit';
+export * from './businessRequest';
+export * from './businessRequestWhere';
 export * from './catalogItem';
 export * from './catalogItemInput';
 export * from './catalogItemsInput';

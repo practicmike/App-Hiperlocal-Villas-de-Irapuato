@@ -1789,6 +1789,46 @@ export const FounderApplyResponse = zod.object({
 })
 
 
+/**
+ * @summary Pedir entrar como negocio u oficio desde /unirme; queda «Por revisar» y, si vive en Villas, también pide su cuenta de vecino
+ */
+export const requestBusinessBodyContactNameMin = 2;
+export const requestBusinessBodyContactNameMax = 80;
+
+export const requestBusinessBodyBusinessMin = 2;
+export const requestBusinessBodyBusinessMax = 80;
+
+export const requestBusinessBodyGiroMax = 40;
+
+export const requestBusinessBodyStoryMax = 600;
+
+export const requestBusinessBodyWhatsappMin = 10;
+export const requestBusinessBodyWhatsappMax = 20;
+
+export const requestBusinessBodyPhoneMax = 20;
+
+export const requestBusinessBodyZoneMax = 80;
+
+export const requestBusinessBodyInvitedByMax = 64;
+
+
+
+export const RequestBusinessBody = zod.object({
+  "contactName": zod.string().min(requestBusinessBodyContactNameMin).max(requestBusinessBodyContactNameMax),
+  "business": zod.string().min(requestBusinessBodyBusinessMin).max(requestBusinessBodyBusinessMax),
+  "giro": zod.string().max(requestBusinessBodyGiroMax),
+  "where": zod.enum(['dentro', 'fuera', 'servicio']),
+  "story": zod.string().max(requestBusinessBodyStoryMax),
+  "whatsapp": zod.string().min(requestBusinessBodyWhatsappMin).max(requestBusinessBodyWhatsappMax).describe('WhatsApp del negocio'),
+  "livesInVillas": zod.boolean(),
+  "phone": zod.string().max(requestBusinessBodyPhoneMax).nullable().describe('WhatsApp personal si vive en Villas (null = el mismo del negocio)'),
+  "zone": zod.string().max(requestBusinessBodyZoneMax).nullable(),
+  "invitedBy": zod.string().max(requestBusinessBodyInvitedByMax).nullable()
+})
+
+export const RequestBusinessResponse = zod.void()
+
+
 export const merchantGetProfileResponsePaymentsMax = 3;
 
 export const merchantGetProfileResponseDescriptionMin = 10;
@@ -2000,6 +2040,7 @@ export const AdminListPlacesResponseItem = zod.object({
   "hasEmbedding": zod.boolean(),
   "isDemo": zod.boolean(),
   "pendingReview": zod.boolean().describe('Lo llenó un fundador; oculto hasta que el creador lo publique'),
+  "invitedBy": zod.string().nullish().describe('Vecino que lo invitó (pidió entrar como negocio desde /unirme)'),
   "visitCount": zod.number().int(),
   "hasMerchantKey": zod.boolean(),
   "photos": zod.array(zod.object({
@@ -2205,6 +2246,7 @@ export const AdminCreatePlaceResponse = zod.object({
   "hasEmbedding": zod.boolean(),
   "isDemo": zod.boolean(),
   "pendingReview": zod.boolean().describe('Lo llenó un fundador; oculto hasta que el creador lo publique'),
+  "invitedBy": zod.string().nullish().describe('Vecino que lo invitó (pidió entrar como negocio desde /unirme)'),
   "visitCount": zod.number().int(),
   "hasMerchantKey": zod.boolean(),
   "photos": zod.array(zod.object({
@@ -2413,6 +2455,7 @@ export const AdminUpdatePlaceResponse = zod.object({
   "hasEmbedding": zod.boolean(),
   "isDemo": zod.boolean(),
   "pendingReview": zod.boolean().describe('Lo llenó un fundador; oculto hasta que el creador lo publique'),
+  "invitedBy": zod.string().nullish().describe('Vecino que lo invitó (pidió entrar como negocio desde /unirme)'),
   "visitCount": zod.number().int(),
   "hasMerchantKey": zod.boolean(),
   "photos": zod.array(zod.object({
