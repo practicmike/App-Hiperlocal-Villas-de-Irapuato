@@ -5,9 +5,10 @@
  */
 import { Router, type IRouter } from "express";
 import { and, asc, desc, eq } from "drizzle-orm";
-import { db, placesTable, constellationsTable, placeChangesTable, type Place } from "@workspace/db";
+import { db, placesTable, constellationsTable, placeChangesTable, residentsTable, type Place } from "@workspace/db";
 import {
   FounderApplyBody,
+  RequestBusinessBody,
   MerchantUpdateProfileBody,
   AdminListPlaceChangesParams,
   AdminRevertPlaceChangeParams,
@@ -18,6 +19,7 @@ import { requireAdmin, normalizePhone } from "../lib/auth";
 import { cleanHours } from "../lib/hours";
 import { refreshEmbedding } from "../lib/places";
 import { notifyCreator } from "../lib/push";
+import { inviterOf } from "../lib/invites";
 
 const router: IRouter = Router();
 
@@ -90,6 +92,80 @@ router.post("/founders/apply", rateLimit("founder-apply", 5, 60 * 60_000), async
     tag: `fundador-${place!.id}`,
   });
   res.status(201).json({ placeId: place!.id });
+});
+
+/**
+ * «Tengo un negocio u oficio» desde /unirme: queda oculto, «Por revisar», con
+ * quién lo invitó. Si también vive en Villas, pide su cuenta de vecino (pendiente).
+ * Los dueños de fuera de Villas solo tendrán su link de comercio.
+ */
+router.post("/business/request", rateLimit("business-request", 5, 60 * 60_000), async (req, res) => {
+  const b = RequestBusinessBody.parse(req.body);
+  const whatsapp = normalizePhone(b.whatsapp);
+  const personal = b.livesInVillas ? normalizePhone(b.phone?.trim() || b.whatsapp) : null;
+  if (whatsapp.length < 12 || (personal !== null && personal.length < 12)) {
+    res.status(400).json({ message: "Revisa el WhatsApp: son 10 dígitos." });
+    return;
+  }
+  const constellation = await guessConstellation(b.giro);
+  if (!constellation) {
+    res.status(400).json({ message: "Aún no se pueden registrar negocios. Escríbele directo a quien te invitó." });
+    return;
+  }
+  const inviter = await inviterOf(b.invitedBy);
+  const values = {
+    constellation,
+    name: b.business.trim(),
+    category: b.giro.trim() || "Negocio",
+    description: b.story.trim(),
+    contactName: b.contactName.trim(),
+    whatsapp,
+    kind: b.where === "servicio" ? ("oficio" as const) : ("comercio" as const),
+    outsideVillas: b.where === "fuera",
+    active: false,
+    pendingReview: true,
+    verified: false,
+    invitedById: inviter?.id ?? null,
+  };
+  // Si ya lo mandó y sigue por revisar, se actualiza en vez de duplicarse.
+  const [existing] = await db
+    .select({ id: placesTable.id })
+    .from(placesTable)
+    .where(and(eq(placesTable.whatsapp, whatsapp), eq(placesTable.pendingReview, true)))
+    .limit(1);
+  const [place] = existing
+    ? await db.update(placesTable).set({ ...values, updatedAt: new Date() }).where(eq(placesTable.id, existing.id)).returning()
+    : await db.insert(placesTable).values(values).returning();
+
+  // Su cuenta personal, solo si vive en Villas y aún no la tiene.
+  let asResident = false;
+  if (personal) {
+    const [already] = await db.select({ id: residentsTable.id }).from(residentsTable).where(eq(residentsTable.phone, personal)).limit(1);
+    if (!already) {
+      await db.insert(residentsTable).values({
+        name: b.contactName.trim(),
+        phone: personal,
+        zone: b.zone?.trim() || null,
+        invitedById: inviter?.id ?? null,
+      });
+      asResident = true;
+    }
+  }
+
+  const parts = [
+    `${b.contactName.trim()} · ${values.category}.`,
+    b.where === "fuera" ? "Fuera de Villas." : null,
+    inviter ? `Lo invita ${inviter.name}.` : null,
+    asResident ? "También pide su cuenta de vecino." : null,
+    "Revísalo en el panel.",
+  ];
+  notifyCreator("solicitud", {
+    title: `🏪 ${place!.name} quiere entrar`,
+    body: parts.filter(Boolean).join(" "),
+    url: `/panel?editar=${place!.id}`,
+    tag: `negocio-${place!.id}`,
+  });
+  res.status(201).end();
 });
 
 // ------------------------------------------------------------ el negocio edita lo suyo

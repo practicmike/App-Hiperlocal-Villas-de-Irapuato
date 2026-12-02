@@ -2,7 +2,7 @@ import { referralCounts } from "../lib/passes";
 import crypto from "node:crypto";
 import express, { Router, type IRouter } from "express";
 import { alias } from "drizzle-orm/pg-core";
-import { and, desc, eq, gte, isNull, like, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, like, ne, or, sql, inArray } from "drizzle-orm";
 import { waitUntil } from "@vercel/functions";
 import { catalogItemsTable,
   db,
@@ -483,6 +483,7 @@ const toAdminPlace = (
   photos: Map<string, PhotoRef[]> = new Map(),
   leads: Map<string, number> = new Map(),
   referrals: { sent: Map<string, number>; received: Map<string, number> } = { sent: new Map(), received: new Map() },
+  inviters: Map<string, string> = new Map(),
 ) => ({
   id: p.id,
   constellation: p.constellation,
@@ -504,6 +505,7 @@ const toAdminPlace = (
   hasEmbedding: Array.isArray(p.embedding) && p.embedding.length > 0,
   isDemo: p.whatsapp.startsWith(DEMO_WHATSAPP_PREFIX),
   pendingReview: p.pendingReview,
+  invitedBy: p.invitedById ? (inviters.get(p.invitedById) ?? null) : null,
   mapsUrl: p.mapsUrl,
   payments: p.payments,
   welcomeOffer: p.welcomeOffer,
@@ -593,7 +595,18 @@ router.get("/admin/places", async (_req, res) => {
     rows0.map(async (p) => (p.slug ? p : { ...p, slug: await ensureSlug(p).catch(() => null) })),
   );
   const photos = await photosByPlace(rows.map((p) => p.id));
-  res.json(rows.map((p) => toAdminPlace(p, counts, visits, photos, leads, referrals)));
+  const inviterIds = [...new Set(rows.map((p) => p.invitedById).filter((x): x is string => !!x))];
+  const inviters = new Map(
+    inviterIds.length
+      ? (
+          await db
+            .select({ id: residentsTable.id, name: residentsTable.name })
+            .from(residentsTable)
+            .where(inArray(residentsTable.id, inviterIds))
+        ).map((r) => [r.id, r.name] as const)
+      : [],
+  );
+  res.json(rows.map((p) => toAdminPlace(p, counts, visits, photos, leads, referrals, inviters)));
 });
 
 router.post("/admin/places", async (req, res) => {

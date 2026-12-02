@@ -1267,6 +1267,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FounderApplied"
+  /business/request:
+    post:
+      operationId: requestBusiness
+      tags: [auth]
+      summary: Pedir entrar como negocio u oficio desde /unirme; queda «Por revisar» y, si vive en Villas, también pide su cuenta de vecino
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessRequest"
+      responses:
+        "201":
+          description: Registrado
+        "400":
+          description: Datos inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /merchant/profile:
     get:
       operationId: merchantGetProfile
@@ -3297,6 +3317,9 @@ components:
             pendingReview:
               type: boolean
               description: Lo llenó un fundador; oculto hasta que el creador lo publique
+            invitedBy:
+              type: [string, "null"]
+              description: Vecino que lo invitó (pidió entrar como negocio desde /unirme)
             visitCount:
               type: integer
             hasMerchantKey:
@@ -4039,6 +4062,44 @@ components:
           minLength: 10
           maxLength: 20
       required: [business, giro, where, story, hours, delivers, welcomeOffer, contactName, whatsapp]
+    BusinessRequest:
+      type: object
+      properties:
+        contactName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        business:
+          type: string
+          minLength: 2
+          maxLength: 80
+        giro:
+          type: string
+          maxLength: 40
+        where:
+          type: string
+          enum: [dentro, fuera, servicio]
+        story:
+          type: string
+          maxLength: 600
+        whatsapp:
+          type: string
+          minLength: 10
+          maxLength: 20
+          description: WhatsApp del negocio
+        livesInVillas:
+          type: boolean
+        phone:
+          type: [string, "null"]
+          maxLength: 20
+          description: WhatsApp personal si vive en Villas (null = el mismo del negocio)
+        zone:
+          type: [string, "null"]
+          maxLength: 80
+        invitedBy:
+          type: [string, "null"]
+          maxLength: 64
+      required: [contactName, business, giro, where, story, whatsapp, livesInVillas, phone, zone, invitedBy]
     FounderApplied:
       type: object
       properties:

@@ -238,5 +238,12 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
     "statements": [
       "ALTER TABLE \"places\" ADD COLUMN \"payments\" jsonb DEFAULT '[]'::jsonb NOT NULL;"
     ]
+  },
+  {
+    "tag": "0022_negocio_invitado",
+    "statements": [
+      "ALTER TABLE \"places\" ADD COLUMN \"invited_by_id\" uuid;",
+      "ALTER TABLE \"places\" ADD CONSTRAINT \"places_invited_by_id_residents_id_fk\" FOREIGN KEY (\"invited_by_id\") REFERENCES \"public\".\"residents\"(\"id\") ON DELETE set null ON UPDATE no action;"
+    ]
   }
 ];

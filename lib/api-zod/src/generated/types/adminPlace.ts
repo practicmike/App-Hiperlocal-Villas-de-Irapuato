@@ -16,6 +16,11 @@ export type AdminPlace = PlaceInput & ({
   isDemo: boolean;
   /** Lo llenó un fundador; oculto hasta que el creador lo publique */
   pendingReview: boolean;
+  /**
+     * Vecino que lo invitó (pidió entrar como negocio desde /unirme)
+     * @nullable
+     */
+  invitedBy?: string | null;
   visitCount: number;
   hasMerchantKey: boolean;
   photos: PhotoRef[];

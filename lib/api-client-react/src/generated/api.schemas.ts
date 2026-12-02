@@ -1255,6 +1255,11 @@ export type AdminPlace = PlaceInput & ({
   isDemo: boolean;
   /** Lo llenó un fundador; oculto hasta que el creador lo publique */
   pendingReview: boolean;
+  /**
+     * Vecino que lo invitó (pidió entrar como negocio desde /unirme)
+     * @nullable
+     */
+  invitedBy?: string | null;
   visitCount: number;
   hasMerchantKey: boolean;
   photos: PhotoRef[];
@@ -1853,6 +1858,56 @@ export interface FounderApplication {
      * @maxLength 20
      */
   whatsapp: string;
+}
+
+export type BusinessRequestWhere = typeof BusinessRequestWhere[keyof typeof BusinessRequestWhere];
+
+
+export const BusinessRequestWhere = {
+  dentro: 'dentro',
+  fuera: 'fuera',
+  servicio: 'servicio',
+} as const;
+
+export interface BusinessRequest {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  contactName: string;
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  business: string;
+  /** @maxLength 40 */
+  giro: string;
+  where: BusinessRequestWhere;
+  /** @maxLength 600 */
+  story: string;
+  /**
+     * WhatsApp del negocio
+     * @minLength 10
+     * @maxLength 20
+     */
+  whatsapp: string;
+  livesInVillas: boolean;
+  /**
+     * WhatsApp personal si vive en Villas (null = el mismo del negocio)
+     * @maxLength 20
+     * @nullable
+     */
+  phone: string | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  zone: string | null;
+  /**
+     * @maxLength 64
+     * @nullable
+     */
+  invitedBy: string | null;
 }
 
 export interface FounderApplied {

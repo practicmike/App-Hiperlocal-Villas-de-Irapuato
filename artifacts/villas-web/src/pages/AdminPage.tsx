@@ -536,9 +536,14 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
         <h2 className="text-lg font-black">{editing.id ? "Editar lugar" : "Nuevo lugar"}</h2>
         {editing.id && places?.find((x) => x.id === editing.id)?.pendingReview && (
           <div className="rounded-2xl border border-[#39ff14]/40 bg-[#39ff14]/10 p-3 text-sm">
-            <p className="font-black text-[#7dff5a]">Registro de fundador · por revisar</p>
+            <p className="font-black text-[#7dff5a]">
+              Lo registró el negocio · por revisar
+              {places?.find((x) => x.id === editing.id)?.invitedBy && (
+                <span className="font-normal text-ink/90"> · lo invitó {places?.find((x) => x.id === editing.id)?.invitedBy}</span>
+              )}
+            </p>
             <p className="mt-1 text-xs text-ink/80">
-              Lo llenó el negocio desde la presentación. Revisa la categoría y el giro, ponle ubicación, marca «Visible en la app» y guarda. Luego genera su link de comercio aquí abajo.
+              Revisa la categoría y el giro, ponle ubicación, marca «Visible en la app» y guarda. Luego genera su link de comercio aquí abajo.
             </p>
           </div>
         )}
@@ -1001,7 +1006,9 @@ function PlaceRow({ p, color, onEdit }: { p: AdminPlace; color: string; onEdit: 
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{p.name}</span>
           <span className="block truncate text-xs text-muted">
-            {p.pendingReview && <span className="font-bold text-[#7dff5a]">Por revisar · </span>}
+            {p.pendingReview && (
+              <span className="font-bold text-[#7dff5a]">Por revisar{p.invitedBy ? ` (invitó ${p.invitedBy.split(" ")[0]})` : ""} · </span>
+            )}
             {p.isDemo && <span className="font-bold text-casas">Ejemplo · </span>}
             {p.category} · {p.visitCount} visitas · {p.whatsappClicks} contactos · {p.endorsementCount} ♥{!p.active && " · oculta"}
             {p.welcomeOffer && <span className="text-[#E6C882]"> · regalo</span>}
