@@ -43,7 +43,7 @@ export function LandingPage({ creator }: { creator: Creator }) {
   });
   const inviter = community.data?.inviterName ?? null;
   const [mode, setMode] = useState<"vecino" | "negocio" | null>(null);
-  const [done, setDone] = useState<null | { name: string; business: boolean; resident: boolean }>(null);
+  const [done, setDone] = useState<null | { name: string; business: boolean; resident: boolean; realEstate?: boolean }>(null);
 
   if (done) {
     const first = done.name.split(" ")[0];
@@ -51,7 +51,9 @@ export function LandingPage({ creator }: { creator: Creator }) {
       <Shell>
         <h1 className="mb-3 text-3xl font-black">¡Listo, {first}!</h1>
         <p className="mb-6 text-ink/90">
-          {done.business
+          {done.realEstate
+            ? `${firstName} te va a buscar para conocer tus propiedades y darlas de alta en «Tu lugar en Villas», donde los vecinos buscan casa, local o terreno.${done.resident ? " También te manda tu llave de vecino." : ""}`
+            : done.business
             ? done.resident
               ? `${firstName} te va a buscar para conocer tu negocio. Cuando lo publique, te manda tu link de comercio (para que tú subas fotos, horario y catálogo) y tu llave de vecino.`
               : `${firstName} te va a buscar para conocer tu negocio. Cuando lo publique, te manda tu link de comercio: desde ahí subes fotos, horario y catálogo.`
@@ -118,7 +120,7 @@ export function LandingPage({ creator }: { creator: Creator }) {
         <BusinessForm
           firstName={firstName}
           invitedBy={invitedBy}
-          onDone={(name, resident) => setDone({ name, business: true, resident })}
+          onDone={(name, resident, realEstate) => setDone({ name, business: true, resident, realEstate })}
         />
       )}
 
@@ -197,7 +199,8 @@ function ResidentForm({
   );
 }
 
-const GIROS = ["Comida y bebidas", "Tienda", "Servicio u oficio", "Salud", "Educación", "Arte", "Otro"];
+const GIROS = ["Comida y bebidas", "Tienda", "Servicio u oficio", "Salud", "Educación", "Arte", "Bienes raíces", "Otro"];
+const REAL_ESTATE = "Bienes raíces";
 const WHERE: Array<{ id: "dentro" | "fuera" | "servicio"; label: string }> = [
   { id: "dentro", label: "En Villas" },
   { id: "fuera", label: "Fuera de Villas" },
@@ -211,7 +214,7 @@ function BusinessForm({
 }: {
   firstName: string;
   invitedBy: string | null;
-  onDone: (name: string, resident: boolean) => void;
+  onDone: (name: string, resident: boolean, realEstate: boolean) => void;
 }) {
   const [f, setF] = useState({
     contactName: "",
@@ -225,7 +228,8 @@ function BusinessForm({
     phone: "",
     zone: "",
   });
-  const send = useRequestBusiness({ mutation: { onSuccess: () => onDone(f.contactName, f.livesInVillas) } });
+  const realEstate = f.giro === REAL_ESTATE;
+  const send = useRequestBusiness({ mutation: { onSuccess: () => onDone(f.contactName, f.livesInVillas, realEstate) } });
   const set = (k: "contactName" | "business" | "whatsapp" | "phone" | "zone") => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF((x) => ({ ...x, [k]: e.target.value }));
   const [missing, setMissing] = useState<string | null>(null);
@@ -236,14 +240,14 @@ function BusinessForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!f.giro) return setMissing("Elige a qué se dedica tu negocio.");
-        if (!f.where) return setMissing("Dinos dónde está tu negocio.");
+        if (!f.where && !realEstate) return setMissing("Dinos dónde está tu negocio.");
         setMissing(null);
         send.mutate({
           data: {
             contactName: f.contactName,
             business: f.business,
             giro: f.giro,
-            where: f.where,
+            where: realEstate ? "dentro" : f.where || "dentro",
             story: f.story,
             whatsapp: f.whatsapp,
             livesInVillas: f.livesInVillas,
@@ -255,7 +259,7 @@ function BusinessForm({
       }}
     >
       <Field label="Tu nombre" value={f.contactName} onChange={set("contactName")} autoComplete="name" required minLength={2} maxLength={80} />
-      <Field label="Nombre del negocio" value={f.business} onChange={set("business")} required minLength={2} maxLength={80} />
+      <Field label={realEstate ? "Nombre comercial o inmobiliaria" : "Nombre del negocio"} value={f.business} onChange={set("business")} required minLength={2} maxLength={80} />
       <div>
         <span className="mb-1.5 block text-xs font-bold text-muted">¿A qué se dedica?</span>
         <div className="flex flex-wrap gap-2">
@@ -266,28 +270,36 @@ function BusinessForm({
           ))}
         </div>
       </div>
-      <div>
-        <span className="mb-1.5 block text-xs font-bold text-muted">¿Dónde está?</span>
-        <div className="flex flex-wrap gap-2">
-          {WHERE.map((w) => (
-            <Pill key={w.id} active={f.where === w.id} onClick={() => setF((x) => ({ ...x, where: w.id }))}>
-              {w.label}
-            </Pill>
-          ))}
+      {!realEstate && (
+        <div>
+          <span className="mb-1.5 block text-xs font-bold text-muted">¿Dónde está?</span>
+          <div className="flex flex-wrap gap-2">
+            {WHERE.map((w) => (
+              <Pill key={w.id} active={f.where === w.id} onClick={() => setF((x) => ({ ...x, where: w.id }))}>
+                {w.label}
+              </Pill>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <label className="block">
-        <span className="mb-1 block text-xs font-bold text-muted">¿Qué ofreces? (opcional)</span>
+        <span className="mb-1 block text-xs font-bold text-muted">
+          {realEstate ? "¿Qué propiedades tienes? (opcional)" : "¿Qué ofreces? (opcional)"}
+        </span>
         <textarea
           value={f.story}
           onChange={(e) => setF((x) => ({ ...x, story: e.target.value }))}
           maxLength={600}
           rows={3}
-          placeholder="Ej. Pays caseros por rebanada o entero, pedidos con un día de anticipación."
+          placeholder={
+            realEstate
+              ? "Ej. Dos casas en renta en Villas y un terreno en venta."
+              : "Ej. Pays caseros por rebanada o entero, pedidos con un día de anticipación."
+          }
           className="w-full rounded-xl border border-white/15 bg-space-2 px-4 py-3 text-[15px] outline-none focus:border-primary"
         />
       </label>
-      <Field label="WhatsApp del negocio (10 dígitos)" value={f.whatsapp} onChange={set("whatsapp")} inputMode="tel" autoComplete="tel" required />
+      <Field label={realEstate ? "Tu WhatsApp para propiedades (10 dígitos)" : "WhatsApp del negocio (10 dígitos)"} value={f.whatsapp} onChange={set("whatsapp")} inputMode="tel" autoComplete="tel" required />
 
       <label className="flex items-start gap-3 rounded-2xl border border-white/10 p-3 text-sm">
         <input
@@ -320,7 +332,9 @@ function BusinessForm({
       )}
 
       <p className="text-xs text-muted">
-        Tu negocio no se publica hasta que {firstName} lo conozca. Después te manda tu link para que tú subas fotos, horario y catálogo.
+        {realEstate
+          ? `Nada se publica hasta que ${firstName} conozca tus propiedades y las dé de alta en «Tu lugar en Villas».`
+          : `Tu negocio no se publica hasta que ${firstName} lo conozca. Después te manda tu link para que tú subas fotos, horario y catálogo.`}
       </p>
       {(missing || send.isError) && (
         <p className="text-sm text-alert">{missing ?? errorMessage(send.error, "No se pudo enviar. Intenta otra vez.")}</p>

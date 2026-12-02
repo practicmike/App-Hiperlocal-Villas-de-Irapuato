@@ -107,12 +107,46 @@ router.post("/business/request", rateLimit("business-request", 5, 60 * 60_000), 
     res.status(400).json({ message: "Revisa el WhatsApp: son 10 dígitos." });
     return;
   }
+  const inviter = await inviterOf(b.invitedBy);
+
+  // Su cuenta personal, solo si vive en Villas y aún no la tiene.
+  const residentRequest = async () => {
+    if (!personal) return false;
+    const [already] = await db.select({ id: residentsTable.id }).from(residentsTable).where(eq(residentsTable.phone, personal)).limit(1);
+    if (already) return false;
+    await db.insert(residentsTable).values({
+      name: b.contactName.trim(),
+      phone: personal,
+      zone: b.zone?.trim() || null,
+      invitedById: inviter?.id ?? null,
+    });
+    return true;
+  };
+
+  // Bienes raíces no es un lugar: sus casas, locales y terrenos los da de alta el creador en «Tu lugar en Villas».
+  if (b.giro === "Bienes raíces") {
+    const asResident = await residentRequest();
+    const parts = [
+      `${b.contactName.trim()} · WhatsApp ${whatsapp.replace(/^52/, "")}.`,
+      inviter ? `Lo invita ${inviter.name}.` : null,
+      asResident ? "También pide su cuenta de vecino." : null,
+      "Da de alta sus propiedades en Tu lugar en Villas.",
+    ];
+    notifyCreator("solicitud", {
+      title: `🏡 ${b.business.trim()} quiere ofrecer propiedades`,
+      body: parts.filter(Boolean).join(" "),
+      url: "/panel?tab=vivir",
+      tag: `inmuebles-${whatsapp}`,
+    });
+    res.status(201).end();
+    return;
+  }
+
   const constellation = await guessConstellation(b.giro);
   if (!constellation) {
     res.status(400).json({ message: "Aún no se pueden registrar negocios. Escríbele directo a quien te invitó." });
     return;
   }
-  const inviter = await inviterOf(b.invitedBy);
   const values = {
     constellation,
     name: b.business.trim(),
@@ -136,21 +170,7 @@ router.post("/business/request", rateLimit("business-request", 5, 60 * 60_000), 
   const [place] = existing
     ? await db.update(placesTable).set({ ...values, updatedAt: new Date() }).where(eq(placesTable.id, existing.id)).returning()
     : await db.insert(placesTable).values(values).returning();
-
-  // Su cuenta personal, solo si vive en Villas y aún no la tiene.
-  let asResident = false;
-  if (personal) {
-    const [already] = await db.select({ id: residentsTable.id }).from(residentsTable).where(eq(residentsTable.phone, personal)).limit(1);
-    if (!already) {
-      await db.insert(residentsTable).values({
-        name: b.contactName.trim(),
-        phone: personal,
-        zone: b.zone?.trim() || null,
-        invitedById: inviter?.id ?? null,
-      });
-      asResident = true;
-    }
-  }
+  const asResident = await residentRequest();
 
   const parts = [
     `${b.contactName.trim()} · ${values.category}.`,
