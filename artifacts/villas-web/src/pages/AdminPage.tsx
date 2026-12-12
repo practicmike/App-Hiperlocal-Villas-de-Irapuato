@@ -11,6 +11,11 @@ import {
   useAdminListResidents,
   useAdminApproveResident,
   useAdminWelcomeFounder,
+  useAdminCategoryPlan,
+  useAdminMissingNeeds,
+  getAdminMissingNeedsQueryKey,
+  getAdminCategoryPlanQueryKey,
+  useAdminApplyCategories,
   useAdminCreateResident,
   useAdminRegenerateKey,
   useAdminBlockResident,
@@ -1119,6 +1124,7 @@ function Searches() {
   if (data.length === 0) return <Empty text="Aún no hay búsquedas." />;
   return (
     <div className="space-y-3">
+      <MissingInVillas />
     <div className="flex justify-end">
       <button
         disabled={clear.isPending}
@@ -1301,7 +1307,7 @@ function SuggestBox({
 }
 
 const EMPTY_CONS: ConstellationInput = { name: "", hint: "", color: PALETTE[0]!.hex, isProperty: false };
-const MAX_CONS = 6;
+const MAX_CONS = 10;
 
 function Constellations() {
   const qc = useQueryClient();
@@ -1389,6 +1395,7 @@ function Constellations() {
         Las categorías agrupan los lugares (Comida, Servicios, Salud…). Tú las decides; la IA solo te sugiere en cuál va cada lugar.
         Máximo {MAX_CONS}, para que el vecino las distinga de un vistazo.
       </p>
+      <CategoryPlanBox />
       <button
         disabled={full}
         onClick={() => setEditing({ id: null, form: { ...EMPTY_CONS, color: PALETTE[list.length % PALETTE.length]!.hex } })}
@@ -2283,5 +2290,109 @@ function EnterAsBusiness({ placeId, placeName }: { placeId: string; placeName: s
     >
       <Store size={16} /> {enter.isPending ? "Abriendo…" : `Entrar como ${placeName}`}
     </button>
+  );
+}
+
+/**
+ * Las 8 categorías por necesidad (Antojos, Tu casa, Niños y escuela…). Muestra a cuál iría
+ * cada lugar; corriges los que no cuadren y aplicas. Las casas no se mueven.
+ */
+function CategoryPlanBox() {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const plan = useAdminCategoryPlan({ query: { queryKey: getAdminCategoryPlanQueryKey(), enabled: open } });
+  const [fix, setFix] = useState<Record<string, string>>({});
+  const apply = useAdminApplyCategories({
+    mutation: {
+      onSuccess: () => {
+        setOpen(false);
+        setFix({});
+        void qc.invalidateQueries();
+      },
+    },
+  });
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="w-full rounded-2xl border border-dashed border-confianza/50 p-3 text-left text-sm">
+        <span className="block font-bold text-confianza">Usar las 8 categorías por necesidad</span>
+        <span className="block text-xs text-muted">Antojos, Tu casa, Niños y escuela, Salud y bienestar, Belleza y cuidado, Mascotas, Mandados y Hecho en Villas. Revisas antes de aplicar.</span>
+      </button>
+    );
+  }
+  if (!plan.data) return <Loading />;
+  const cats = plan.data.categories;
+  const to = (placeId: string, def: string) => fix[placeId] ?? def;
+  return (
+    <div className="space-y-3 rounded-2xl border border-confianza/40 bg-panel p-3 text-sm">
+      <p className="font-black">Así quedaría</p>
+      {cats.map((c) => {
+        const items = plan.data!.moves.filter((m) => to(m.placeId, m.to) === c.id);
+        return (
+          <div key={c.id}>
+            <p className="mb-1 flex items-center gap-2 font-bold">
+              <span className="h-3 w-3 rounded-full" style={{ background: c.color }} /> {c.name}
+              <span className="font-normal text-muted">· {items.length}</span>
+            </p>
+            <ul className="space-y-1 pl-5">
+              {items.map((m) => (
+                <li key={m.placeId} className="flex items-center gap-2 text-xs">
+                  <span className="min-w-0 flex-1 truncate">
+                    {m.name} <span className="text-muted">({m.category})</span>
+                  </span>
+                  <select
+                    aria-label={`Categoría de ${m.name}`}
+                    value={to(m.placeId, m.to)}
+                    onChange={(e) => setFix({ ...fix, [m.placeId]: e.target.value })}
+                    className="rounded-lg border border-white/15 bg-space-2 px-1 py-1"
+                  >
+                    {cats.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+      {apply.isError && <p className="text-alert">No se pudo: {(apply.error as Error).message}</p>}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={apply.isPending}
+          onClick={() => apply.mutate({ data: { moves: plan.data!.moves.map((m) => ({ placeId: m.placeId, to: to(m.placeId, m.to) })) } })}
+          className="rounded-xl bg-confianza px-4 py-2 font-bold text-space"
+        >
+          {apply.isPending ? "Aplicando…" : "Aplicar"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="px-3 text-muted">
+          Cancelar
+        </button>
+      </div>
+      <p className="text-xs text-muted">Las categorías de antes que queden vacías se borran. Las casas se quedan en Tu lugar en Villas.</p>
+    </div>
+  );
+}
+
+/** Qué falta en Villas: lo que más vecinos distintos buscaron sin encontrar. A quién invitar primero. */
+function MissingInVillas() {
+  const { data } = useAdminMissingNeeds({ query: { queryKey: getAdminMissingNeedsQueryKey() } });
+  if (!data?.length) return null;
+  return (
+    <div className="rounded-2xl border border-casas/40 bg-panel p-3 text-sm">
+      <p className="font-black">Qué falta en Villas</p>
+      <p className="mb-2 text-xs text-muted">Lo que más vecinos distintos buscaron sin encontrar (90 días). Es tu lista de a quién invitar.</p>
+      <ul className="space-y-1">
+        {data.map((m) => (
+          <li key={m.word} className="flex items-baseline gap-2">
+            <span className="w-8 shrink-0 text-right font-black tabular-nums text-casas">{m.residents}</span>
+            <span className="font-bold">{m.word}</span>
+            <span className="min-w-0 truncate text-xs text-muted">«{m.example}»</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

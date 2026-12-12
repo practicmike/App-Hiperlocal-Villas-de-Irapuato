@@ -23,4 +23,6 @@ export interface SearchResult {
   intro?: string | null;
   /** La búsqueda tenía groserías o contenido fuera de lugar y no se realizó. */
   blocked?: boolean;
+  /** Sin resultados — cuántos otros vecinos buscaron algo así en 90 días */
+  alsoSearched?: number;
 }

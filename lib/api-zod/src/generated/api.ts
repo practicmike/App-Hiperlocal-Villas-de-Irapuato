@@ -207,7 +207,14 @@ export const GetMySkyResponse = zod.object({
   "fromPlaceName": zod.string(),
   "offer": zod.string(),
   "expiresAt": zod.coerce.date()
-})).describe('Pases vivos («Te lo paso»), del que vence primero al último')
+})).describe('Pases vivos («Te lo paso»), del que vence primero al último'),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "emoji": zod.string(),
+  "label": zod.string(),
+  "why": zod.string()
+})).optional(),
+  "nextBadge": zod.string().nullish().describe('Qué hacer para el siguiente sello')
 })
 
 
@@ -857,7 +864,14 @@ export const GetSharedPlaceResponse = zod.object({
   "url": zod.string(),
   "width": zod.number().int(),
   "height": zod.number().int()
-}))
+})),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "emoji": zod.string(),
+  "label": zod.string(),
+  "why": zod.string()
+})).optional().describe('Sellos ganados con visitas y pases reales (no se compran)'),
+  "verifiedEndorsements": zod.number().int().optional().describe('Recomendaciones de vecinos que sí lo visitaron (registrado con la credencial)')
 })
 
 
@@ -1003,7 +1017,14 @@ export const GetPlaceResponse = zod.object({
   "url": zod.string(),
   "width": zod.number().int(),
   "height": zod.number().int()
-}))
+})),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "emoji": zod.string(),
+  "label": zod.string(),
+  "why": zod.string()
+})).optional().describe('Sellos ganados con visitas y pases reales (no se compran)'),
+  "verifiedEndorsements": zod.number().int().optional().describe('Recomendaciones de vecinos que sí lo visitaron (registrado con la credencial)')
 })
 
 
@@ -1128,7 +1149,14 @@ export const EndorsePlaceResponse = zod.object({
   "url": zod.string(),
   "width": zod.number().int(),
   "height": zod.number().int()
-}))
+})),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "emoji": zod.string(),
+  "label": zod.string(),
+  "why": zod.string()
+})).optional().describe('Sellos ganados con visitas y pases reales (no se compran)'),
+  "verifiedEndorsements": zod.number().int().optional().describe('Recomendaciones de vecinos que sí lo visitaron (registrado con la credencial)')
 })
 
 
@@ -1227,7 +1255,14 @@ export const RemoveEndorsementResponse = zod.object({
   "url": zod.string(),
   "width": zod.number().int(),
   "height": zod.number().int()
-}))
+})),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "emoji": zod.string(),
+  "label": zod.string(),
+  "why": zod.string()
+})).optional().describe('Sellos ganados con visitas y pases reales (no se compran)'),
+  "verifiedEndorsements": zod.number().int().optional().describe('Recomendaciones de vecinos que sí lo visitaron (registrado con la credencial)')
 })
 
 
@@ -1310,7 +1345,8 @@ export const SearchResponse = zod.object({
   "constellation": zod.string().nullable(),
   "mode": zod.enum(['ai', 'semantic', 'keywords']),
   "intro": zod.string().nullish().describe('Mensaje de la anfitriona (IA) para arriba de los resultados.'),
-  "blocked": zod.boolean().optional().describe('La búsqueda tenía groserías o contenido fuera de lugar y no se realizó.')
+  "blocked": zod.boolean().optional().describe('La búsqueda tenía groserías o contenido fuera de lugar y no se realizó.'),
+  "alsoSearched": zod.number().int().optional().describe('Sin resultados — cuántos otros vecinos buscaron algo así en 90 días')
 })
 
 
@@ -1762,6 +1798,72 @@ export const AdminApproveResidentResponse = zod.object({
   "canCatalog": zod.boolean().describe('Comercio a domicilio a Villas (puede cargar catálogo)')
 })).optional().describe('Negocios que se publicaron junto con su alta (mensaje de bienvenida único)')
 })
+
+
+/**
+ * @summary Libro abierto de «Te lo paso» del mes (quién mandó y quién recibió, por negocio)
+ */
+export const MerchantPassLedgerResponse = zod.object({
+  "month": zod.string(),
+  "rows": zod.array(zod.object({
+  "name": zod.string(),
+  "sent": zod.number().int(),
+  "received": zod.number().int(),
+  "isMe": zod.boolean(),
+  "acceptsPasses": zod.boolean()
+}))
+}).describe('Libro abierto de «Te lo paso» del mes (solo negocios, nunca vecinos)')
+
+
+/**
+ * @summary Qué falta en Villas — lo que más vecinos distintos buscaron sin encontrar (90 días)
+ */
+export const AdminMissingNeedsResponseItem = zod.object({
+  "word": zod.string(),
+  "residents": zod.number().int(),
+  "example": zod.string()
+})
+export const AdminMissingNeedsResponse = zod.array(AdminMissingNeedsResponseItem)
+
+
+/**
+ * @summary Las 8 categorías propuestas y a cuál iría cada lugar (para revisar antes de aplicar)
+ */
+export const AdminCategoryPlanResponse = zod.object({
+  "categories": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "hint": zod.string(),
+  "color": zod.string()
+})),
+  "moves": zod.array(zod.object({
+  "placeId": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "from": zod.string(),
+  "fromName": zod.string(),
+  "to": zod.string()
+}))
+})
+
+
+/**
+ * @summary Crea o actualiza las 8 categorías, mueve los lugares y borra las viejas que quedan vacías
+ */
+export const adminApplyCategoriesBodyMovesItemToMax = 40;
+
+export const adminApplyCategoriesBodyMovesMax = 2000;
+
+
+
+export const AdminApplyCategoriesBody = zod.object({
+  "moves": zod.array(zod.object({
+  "placeId": zod.string(),
+  "to": zod.string().max(adminApplyCategoriesBodyMovesItemToMax)
+})).max(adminApplyCategoriesBodyMovesMax)
+})
+
+export const AdminApplyCategoriesResponse = zod.void()
 
 
 /**

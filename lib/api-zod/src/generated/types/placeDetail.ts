@@ -5,6 +5,7 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { Badge } from './badge';
 import type { Constellation } from './constellation';
 import type { NewsItem } from './newsItem';
 import type { PhotoRef } from './photoRef';
@@ -125,4 +126,8 @@ export interface PlaceDetail {
      */
   floors: number | null;
   photos: PhotoRef[];
+  /** Sellos ganados con visitas y pases reales (no se compran) */
+  badges?: Badge[];
+  /** Recomendaciones de vecinos que sí lo visitaron (registrado con la credencial) */
+  verifiedEndorsements?: number;
 }

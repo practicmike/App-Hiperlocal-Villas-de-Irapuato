@@ -539,6 +539,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                 searchId={result.searchId}
                 creatorFirst={firstName}
                 canOffer={!guest}
+                alsoSearched={result.alsoSearched ?? 0}
                 onRetry={() => {
                   setQuery("");
                   setResult(null);
@@ -1014,6 +1015,8 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
           creatorFirstName={firstName}
           memberCode={sky.data?.memberCode ?? null}
           passes={passes}
+          badges={sky.data?.badges ?? []}
+          nextBadge={sky.data?.nextBadge ?? null}
           onOpenPlace={(id) => {
             setMeOpen(false);
             setSelectedId(id);
@@ -1039,6 +1042,7 @@ function NoResults({
   creatorFirst,
   onRetry,
   canOffer = false,
+  alsoSearched = 0,
 }: {
   query: string;
   searchId: string;
@@ -1046,6 +1050,8 @@ function NoResults({
   onRetry: () => void;
   /** Vecino con cuenta: si nadie lo ofrece, quizá él sí (el mejor momento para descubrir que puede sumarse). */
   canOffer?: boolean;
+  /** Otros vecinos que buscaron algo así sin encontrarlo: lo que falta en Villas. */
+  alsoSearched?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -1067,6 +1073,11 @@ function NoResults({
       <p>
         No encontré nada para <b>«{query}»</b> en Villas.
       </p>
+      {alsoSearched > 0 && (
+        <p className="mt-1 text-xs text-casas">
+          {alsoSearched === 1 ? "Otro vecino también lo buscó." : `Otros ${alsoSearched} vecinos también lo buscaron.`} Entre más lo pidan, más fácil es traerlo a Villas.
+        </p>
+      )}
       {open ? (
         <form
           className="mt-3"

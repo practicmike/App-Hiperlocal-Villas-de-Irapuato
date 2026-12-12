@@ -25,6 +25,7 @@ import { catalogItemsTable,
 import {
   AdminApproveResidentParams,
   AdminWelcomeFounderParams,
+  AdminApplyCategoriesBody,
   AdminRegenerateKeyParams,
   AdminBlockResidentParams,
   AdminCreateInviteBody,
@@ -75,6 +76,8 @@ import { placeEmbeddingText } from "../lib/search-core";
 import { logger } from "../lib/logger";
 import { buildKpis } from "../lib/kpis";
 import { ownedByMany, ownedDto, placesOwnedBy } from "../lib/owners";
+import { PROPOSED, PROPOSED_IDS, classify } from "../lib/categories-core";
+import { missingRanking } from "../lib/missing-core";
 
 const router: IRouter = Router();
 router.use("/admin", requireAdmin);
@@ -792,6 +795,72 @@ router.put("/admin/constellations/:cid", async (req, res) => {
     return;
   }
   res.json((await listConstellations()).find((c) => c.id === cid));
+});
+
+// ---------------------------------------------------------- qué falta en Villas
+router.get("/admin/missing", async (_req, res) => {
+  const past = await db
+    .select({ residentId: searchesTable.residentId, query: searchesTable.query })
+    .from(searchesTable)
+    .where(and(eq(searchesTable.resultCount, 0), gte(searchesTable.createdAt, new Date(Date.now() - 90 * 86_400_000))))
+    .limit(3000);
+  res.json(missingRanking(past));
+});
+
+// ---------------------------------------------------------- las 8 categorías
+router.get("/admin/categories/plan", async (_req, res) => {
+  const [cons, places] = await Promise.all([db.select().from(constellationsTable), db.select().from(placesTable)]);
+  const byId = new Map(cons.map((c) => [c.id, c]));
+  res.json({
+    categories: PROPOSED.map(({ roots: _r, ...c }) => c),
+    moves: places
+      .filter((p) => !byId.get(p.constellation)?.isProperty)
+      .map((p) => ({
+        placeId: p.id,
+        name: p.name,
+        category: p.category,
+        from: p.constellation,
+        fromName: byId.get(p.constellation)?.name ?? p.constellation,
+        to: classify(p),
+      }))
+      .sort((a, b) => a.to.localeCompare(b.to) || a.name.localeCompare(b.name)),
+  });
+});
+
+router.post("/admin/categories/apply", async (req, res) => {
+  const { moves } = AdminApplyCategoriesBody.parse(req.body);
+  if (moves.some((m) => !PROPOSED_IDS.has(m.to))) {
+    res.status(400).json({ message: "Hay un lugar con una categoría que no existe." });
+    return;
+  }
+  await db.transaction(async (tx) => {
+    const cons = await tx.select().from(constellationsTable);
+    const props = cons.filter((c) => c.isProperty);
+    for (const [position, c] of PROPOSED.entries()) {
+      await tx
+        .insert(constellationsTable)
+        .values({ id: c.id, name: c.name, hint: c.hint, color: c.color, isProperty: false, position })
+        .onConflictDoUpdate({ target: constellationsTable.id, set: { name: c.name, hint: c.hint, color: c.color, isProperty: false, position } });
+    }
+    for (const [i, c] of props.entries()) {
+      await tx.update(constellationsTable).set({ position: PROPOSED.length + i }).where(eq(constellationsTable.id, c.id));
+    }
+    const propIds = new Set(props.map((c) => c.id));
+    const current = new Map((await tx.select({ id: placesTable.id, c: placesTable.constellation }).from(placesTable)).map((r) => [r.id, r.c]));
+    for (const m of moves) {
+      const from = current.get(m.placeId);
+      // Las casas no se tocan: viven en «Tu lugar en Villas».
+      if (!from || from === m.to || propIds.has(from)) continue;
+      await tx.update(placesTable).set({ constellation: m.to, updatedAt: new Date() }).where(eq(placesTable.id, m.placeId));
+    }
+    // Las de antes que quedaron vacías se van (ninguna con lugares se borra).
+    for (const c of cons) {
+      if (c.isProperty || PROPOSED_IDS.has(c.id)) continue;
+      const [{ n }] = (await tx.select({ n: sql<number>`count(*)::int` }).from(placesTable).where(eq(placesTable.constellation, c.id))) as [{ n: number }];
+      if (n === 0) await tx.delete(constellationsTable).where(eq(constellationsTable.id, c.id));
+    }
+  });
+  res.status(204).end();
 });
 
 /** Eliminar: si tiene estrellas, primero se mueven a otra; ninguna se pierde. */

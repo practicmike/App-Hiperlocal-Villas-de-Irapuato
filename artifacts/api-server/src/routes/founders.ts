@@ -22,17 +22,21 @@ import { refreshEmbedding } from "../lib/places";
 import { notifyCreator } from "../lib/push";
 import { inviterOf } from "../lib/invites";
 import { ensureOwnerResident } from "../lib/owners";
+import { GIRO_TO_CATEGORY } from "../lib/categories-core";
 
 const router: IRouter = Router();
 
 /** El giro que eligen en la presentación → la constelación más probable. El creador la ajusta al revisar. */
 const GIRO_TO: Record<string, string[]> = {
-  "Comida y bebidas": ["antojos"],
-  Salud: ["cuidar"],
-  Educación: ["aprender"],
-  "Servicio u oficio": ["resolver"],
-  Tienda: ["resolver"],
-  Arte: ["aprender", "resolver"],
+  // Primero las 8 categorías nuevas; si aún no se aplican, las de antes.
+  "Comida y bebidas": [GIRO_TO_CATEGORY["Comida y bebidas"]!, "antojos"],
+  Salud: [GIRO_TO_CATEGORY.Salud!, "cuidar"],
+  Educación: [GIRO_TO_CATEGORY["Educación"]!, "aprender"],
+  "Servicio u oficio": [GIRO_TO_CATEGORY["Servicio u oficio"]!, "resolver"],
+  Tienda: [GIRO_TO_CATEGORY.Tienda!, "resolver"],
+  Arte: [GIRO_TO_CATEGORY.Arte!, "aprender", "resolver"],
+  Belleza: [GIRO_TO_CATEGORY.Belleza!, "cuidar"],
+  Mascotas: [GIRO_TO_CATEGORY.Mascotas!, "cuidar"],
 };
 
 async function guessConstellation(giro: string): Promise<string | null> {

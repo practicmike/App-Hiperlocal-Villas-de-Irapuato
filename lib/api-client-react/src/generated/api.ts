@@ -40,6 +40,8 @@ import type {
   CatalogItem,
   CatalogItemInput,
   CatalogItemsInput,
+  CategoryApply,
+  CategoryPlan,
   ChangePassRequest,
   ClearVisitsRequest,
   ClearVisitsResult,
@@ -79,6 +81,7 @@ import type {
   MerchantPass,
   MerchantPhotos,
   MerchantProfile,
+  MissingNeed,
   MyBusiness,
   MyBusinessRequest,
   MyHomeWish,
@@ -90,6 +93,7 @@ import type {
   NoticeReportRequest,
   NoticeReportResult,
   OffererHomes,
+  PassLedger,
   PhotoRef,
   PlaceCatalog,
   PlaceChange,
@@ -6298,6 +6302,325 @@ export const useAdminApproveResident = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAdminApproveResidentMutationOptions(options));
+    }
+
+export const getMerchantPassLedgerUrl = () => {
+
+
+
+
+  return `/api/merchant/ledger`
+}
+
+/**
+ * @summary Libro abierto de «Te lo paso» del mes (quién mandó y quién recibió, por negocio)
+ */
+export const merchantPassLedger = async ( options?: Parameters<typeof customFetch>[1]): Promise<PassLedger> => {
+
+  return customFetch<PassLedger>(getMerchantPassLedgerUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantPassLedgerQueryKey = () => {
+    return [
+    `/api/merchant/ledger`
+    ] as const;
+    }
+
+
+export const getMerchantPassLedgerQueryOptions = <TData = Awaited<ReturnType<typeof merchantPassLedger>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantPassLedger>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMerchantPassLedgerQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof merchantPassLedger>>> = ({ signal }) => merchantPassLedger({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof merchantPassLedger>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type MerchantPassLedgerQueryResult = NonNullable<Awaited<ReturnType<typeof merchantPassLedger>>>
+export type MerchantPassLedgerQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Libro abierto de «Te lo paso» del mes (quién mandó y quién recibió, por negocio)
+ */
+
+export function useMerchantPassLedger<TData = Awaited<ReturnType<typeof merchantPassLedger>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof merchantPassLedger>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getMerchantPassLedgerQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAdminMissingNeedsUrl = () => {
+
+
+
+
+  return `/api/admin/missing`
+}
+
+/**
+ * @summary Qué falta en Villas — lo que más vecinos distintos buscaron sin encontrar (90 días)
+ */
+export const adminMissingNeeds = async ( options?: Parameters<typeof customFetch>[1]): Promise<MissingNeed[]> => {
+
+  return customFetch<MissingNeed[]>(getAdminMissingNeedsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminMissingNeedsQueryKey = () => {
+    return [
+    `/api/admin/missing`
+    ] as const;
+    }
+
+
+export const getAdminMissingNeedsQueryOptions = <TData = Awaited<ReturnType<typeof adminMissingNeeds>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminMissingNeeds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminMissingNeedsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminMissingNeeds>>> = ({ signal }) => adminMissingNeeds({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminMissingNeeds>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminMissingNeedsQueryResult = NonNullable<Awaited<ReturnType<typeof adminMissingNeeds>>>
+export type AdminMissingNeedsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Qué falta en Villas — lo que más vecinos distintos buscaron sin encontrar (90 días)
+ */
+
+export function useAdminMissingNeeds<TData = Awaited<ReturnType<typeof adminMissingNeeds>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminMissingNeeds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminMissingNeedsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAdminCategoryPlanUrl = () => {
+
+
+
+
+  return `/api/admin/categories/plan`
+}
+
+/**
+ * @summary Las 8 categorías propuestas y a cuál iría cada lugar (para revisar antes de aplicar)
+ */
+export const adminCategoryPlan = async ( options?: Parameters<typeof customFetch>[1]): Promise<CategoryPlan> => {
+
+  return customFetch<CategoryPlan>(getAdminCategoryPlanUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminCategoryPlanQueryKey = () => {
+    return [
+    `/api/admin/categories/plan`
+    ] as const;
+    }
+
+
+export const getAdminCategoryPlanQueryOptions = <TData = Awaited<ReturnType<typeof adminCategoryPlan>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminCategoryPlan>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminCategoryPlanQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminCategoryPlan>>> = ({ signal }) => adminCategoryPlan({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminCategoryPlan>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminCategoryPlanQueryResult = NonNullable<Awaited<ReturnType<typeof adminCategoryPlan>>>
+export type AdminCategoryPlanQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Las 8 categorías propuestas y a cuál iría cada lugar (para revisar antes de aplicar)
+ */
+
+export function useAdminCategoryPlan<TData = Awaited<ReturnType<typeof adminCategoryPlan>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminCategoryPlan>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminCategoryPlanQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAdminApplyCategoriesUrl = () => {
+
+
+
+
+  return `/api/admin/categories/apply`
+}
+
+/**
+ * @summary Crea o actualiza las 8 categorías, mueve los lugares y borra las viejas que quedan vacías
+ */
+export const adminApplyCategories = async (categoryApply: CategoryApply, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getAdminApplyCategoriesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(categoryApply)
+  }
+);}
+
+
+
+
+
+export const getAdminApplyCategoriesMutationKey = () => ['adminApplyCategories'] as const;
+
+export const getAdminApplyCategoriesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminApplyCategories>>, TError,AdminApplyCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminApplyCategories>>, TError,AdminApplyCategoriesMutationVariables, TContext> => {
+
+const mutationKey = getAdminApplyCategoriesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminApplyCategories>>, AdminApplyCategoriesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminApplyCategories(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminApplyCategoriesMutationResult = NonNullable<Awaited<ReturnType<typeof adminApplyCategories>>>
+    export type AdminApplyCategoriesMutationBody = BodyType<CategoryApply>
+    export type AdminApplyCategoriesMutationError = ErrorType<unknown>
+    export type AdminApplyCategoriesMutationVariables = {data: BodyType<CategoryApply>}
+
+    /**
+ * @summary Crea o actualiza las 8 categorías, mueve los lugares y borra las viejas que quedan vacías
+ */
+export const useAdminApplyCategories = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminApplyCategories>>, TError,AdminApplyCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminApplyCategories>>,
+        TError,
+        AdminApplyCategoriesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminApplyCategoriesMutationOptions(options));
     }
 
 export const getAdminWelcomeFounderUrl = (id: string,) => {

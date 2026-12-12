@@ -1,3 +1,4 @@
+import { othersWithSameNeed } from "../lib/missing-core";
 import { referralBoost, referralCounts } from "../lib/passes";
 import express, { Router, type IRouter } from "express";
 import { factsLine } from "../lib/homes-core";
@@ -573,6 +574,16 @@ router.post(
       })
       .returning({ id: searchesTable.id });
 
+    // Sin resultados: ¿cuántos vecinos más buscaron algo así? (consenso de lo que falta en Villas)
+    let alsoSearched = 0;
+    if (matches.length === 0) {
+      const past = await db
+        .select({ residentId: searchesTable.residentId, query: searchesTable.query })
+        .from(searchesTable)
+        .where(and(eq(searchesTable.resultCount, 0), gte(searchesTable.createdAt, new Date(Date.now() - 90 * 86_400_000))))
+        .limit(3000);
+      alsoSearched = othersWithSameNeed(raw, isResident ? req.resident!.id : null, past);
+    }
     res.json({
       searchId: logged!.id,
       matches,
@@ -581,6 +592,7 @@ router.post(
       mode,
       intro,
       blocked: false,
+      alsoSearched,
     });
   },
 );
