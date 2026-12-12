@@ -82,6 +82,7 @@ import { AdminNotices } from "@/components/AdminNotices";
 import { AdminHomes } from "@/components/AdminHomes";
 import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { RefineButton } from "@/components/RefineButton";
+import { useEnterBusiness } from "@/components/MyBusinesses";
 import { PushSettings } from "@/components/PushSettings";
 import { ShareButton } from "@/components/PlaceSheet";
 
@@ -107,7 +108,7 @@ const fmtDate = (iso: string) =>
 export function AdminPage({ creator }: { creator: Creator }) {
   // Desde la tarjeta de una estrella: /panel?editar=<id> abre su edición.
   const params = new URLSearchParams(window.location.search);
-  const editId = params.get("editar");
+  const [editId, setEditId] = useState(() => params.get("editar"));
   // ?tab=avisos: lo usan las notificaciones para abrir la pantalla correcta.
   const asked = params.get("tab") as Tab | null;
   const [tab, setTab] = useState<Tab>(editId ? "lugares" : asked && TABS.some(([id]) => id === asked) ? asked : "resumen");
@@ -115,13 +116,19 @@ export function AdminPage({ creator }: { creator: Creator }) {
   // «Editar» desde la ficha de una casa: las casas se editan en Vivir aquí, no en Lugares.
   const { data: allPlaces } = useAdminListPlaces();
   const { data: allCons } = useAdminListConstellations();
-  const routedEdit = useRef(false);
+  const routedEdit = useRef<string | null>(null);
   useEffect(() => {
-    if (!editId || routedEdit.current || !allPlaces || !allCons) return;
-    routedEdit.current = true;
+    if (!editId || routedEdit.current === editId || !allPlaces || !allCons) return;
+    routedEdit.current = editId;
     const p = allPlaces.find((x) => x.id === editId);
     if (p && allCons.find((c) => c.id === p.constellation)?.isProperty) setTab("vivir");
   }, [editId, allPlaces, allCons]);
+  /** «Ver ficha» desde otra pestaña (Vecinos): abre su edición sin salir del panel. */
+  const openPlace = (id: string) => {
+    routedEdit.current = null;
+    setEditId(id);
+    setTab("lugares");
+  };
   return (
     <div className="h-full overflow-y-auto bg-space">
       <header className="pt-safe sticky top-0 z-10 border-b border-white/10 bg-space/95 px-4 pb-2 backdrop-blur">
@@ -156,7 +163,7 @@ export function AdminPage({ creator }: { creator: Creator }) {
         {tab === "resumen" && <Overview />}
         {tab === "kpis" && <KpiPanel />}
         {tab === "avisos" && <AdminNotices />}
-        {tab === "vecinos" && <Residents me={me} />}
+        {tab === "vecinos" && <Residents me={me} onOpenPlace={openPlace} />}
         {tab === "lugares" && <Places editId={editId} aiEnabled={creator.aiEnabled} />}
         {tab === "visitas" && <Visits />}
         {tab === "vivir" && <VivirAdmin editId={editId} creator={creator} />}
@@ -303,7 +310,7 @@ function QuickAdd({ onCreated }: { onCreated: (k: AccessKey) => void }) {
   );
 }
 
-function Residents({ me }: { me: string }) {
+function Residents({ me, onOpenPlace }: { me: string; onOpenPlace: (id: string) => void }) {
   const qc = useQueryClient();
   const { data: residents } = useAdminListResidents();
   const [key, setKey] = useState<AccessKey | null>(null);
@@ -378,9 +385,9 @@ function Residents({ me }: { me: string }) {
                         <span className={b.pendingReview ? "text-casas" : b.active ? "text-confianza" : "text-muted"}>
                           {b.pendingReview ? "Por revisar" : b.active ? "Publicado" : "Oculto"}
                         </span>
-                        <Link href={`/panel?editar=${b.id}`} className="text-primary underline">
+                        <button type="button" onClick={() => onOpenPlace(b.id)} className="font-bold text-primary underline">
                           Ver ficha
-                        </Link>
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -522,18 +529,23 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
   const { data: places } = useAdminListPlaces();
   const { data: cons } = useAdminListConstellations();
   const consMap = new Map((cons ?? []).map((c) => [c.id, c]));
-  const [editing, setEditing] = useState<{ id: string | null; form: PlaceInput } | null>(null);
-  const openedFromCard = useRef(false);
+  const [editing, setEditing] = useState<{ id: string | null; form: PlaceInput; orig?: string } | null>(null);
+  const open = (p: AdminPlace) => setEditing({ id: p.id, form: toInput(p), orig: JSON.stringify(toInput(p)) });
+  const openedFromCard = useRef<string | null>(null);
   useEffect(() => {
-    if (!editId || openedFromCard.current || !places) return;
+    if (!editId || openedFromCard.current === editId || !places) return;
     const p = places.find((x) => x.id === editId);
     if (p && !consMap.get(p.constellation)?.isProperty) {
-      openedFromCard.current = true;
-      setEditing({ id: p.id, form: toInput(p) });
+      openedFromCard.current = editId;
+      open(p);
     }
   }, [editId, places]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filter, setFilter] = useState("");
+  // Al volver a la lista, regresa a la fila del lugar que estabas editando.
+  const [lastId, setLastId] = useState<string | null>(null);
+  useLastRow(lastId, !editing);
   const done = () => {
+    if (editing?.id) setLastId(editing.id);
     setEditing(null);
     setJustCreated(false);
     void qc.invalidateQueries({ queryKey: getAdminListPlacesQueryKey() });
@@ -544,7 +556,7 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
     mutation: {
       // Se queda abierta para poder subir fotos a la estrella recién creada.
       onSuccess: (p) => {
-        setEditing({ id: p.id, form: toInput(p) });
+        open(p);
         setJustCreated(true);
         void qc.invalidateQueries({ queryKey: getAdminListPlacesQueryKey() });
         void qc.invalidateQueries({ queryKey: getGetUniverseQueryKey() });
@@ -752,6 +764,7 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
             <ShareButton slug={places.find((x) => x.id === editing.id)!.slug!} name={f.name} teaser={f.description} />
           </div>
         )}
+        {editing.id && <EnterAsBusiness placeId={editing.id} placeName={f.name} />}
         {editing.id && !current?.isProperty && <AdminNewsBox placeId={editing.id} />}
         {editing.id && (
           <MerchantKeyBox
@@ -766,8 +779,8 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
         {editing.id && <PlaceChanges placeId={editing.id} onReverted={done} />}
         {error && <p className="text-sm text-alert">Revisa los datos: {(error as Error).message}</p>}
         <div className="flex gap-2 pt-2">
-          <button disabled={create.isPending || update.isPending} className="rounded-xl bg-primary px-5 py-2.5 font-bold text-space">
-            Guardar
+          <button disabled={create.isPending || update.isPending || (!!editing.id && JSON.stringify(f) === editing.orig)} className="rounded-xl bg-primary px-5 py-2.5 font-bold text-space disabled:opacity-40">
+            {update.isPending || create.isPending ? "Guardando…" : editing.id && JSON.stringify(f) === editing.orig ? "Sin cambios" : "Guardar"}
           </button>
           <button type="button" onClick={() => (setEditing(null), setJustCreated(false))} className="px-4 text-muted">
             {justCreated ? "Listo" : "Cancelar"}
@@ -814,7 +827,7 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
       ) : (
         <ul className="space-y-2">
           {shown.map((p) => (
-            <PlaceRow key={p.id} p={p} color={consMap.get(p.constellation)?.color ?? FALLBACK.color} onEdit={() => setEditing({ id: p.id, form: toInput(p) })} />
+            <PlaceRow key={p.id} p={p} highlight={p.id === lastId} color={consMap.get(p.constellation)?.color ?? FALLBACK.color} onEdit={() => open(p)} />
           ))}
         </ul>
       )}
@@ -1049,10 +1062,13 @@ function PlaceChanges({ placeId, onReverted }: { placeId: string; onReverted: ()
   );
 }
 
-function PlaceRow({ p, color, onEdit }: { p: AdminPlace; color: string; onEdit: () => void }) {
+function PlaceRow({ p, color, onEdit, highlight = false }: { p: AdminPlace; color: string; onEdit: () => void; highlight?: boolean }) {
   return (
-    <li>
-      <button onClick={onEdit} className={`flex w-full items-center gap-3 rounded-2xl bg-panel p-3 text-left ${p.active || p.pendingReview ? "" : "opacity-50"}`}>
+    <li data-row={p.id}>
+      <button
+        onClick={onEdit}
+        className={`flex w-full items-center gap-3 rounded-2xl bg-panel p-3 text-left transition ${p.active || p.pendingReview ? "" : "opacity-50"} ${highlight ? "ring-2 ring-confianza" : ""}`}
+      >
         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: color }} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{p.name}</span>
@@ -1973,17 +1989,20 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
   const houseCons = (cons ?? []).filter((c) => c.isProperty);
   const isHouse = (p: AdminPlace) => houseCons.some((c) => c.id === p.constellation);
   const houses = (places ?? []).filter(isHouse);
-  const [editing, setEditing] = useState<{ id: string | null; form: PlaceInput } | null>(null);
+  const [editing, setEditing] = useState<{ id: string | null; form: PlaceInput; orig?: string } | null>(null);
+  const open = (p: AdminPlace) => setEditing({ id: p.id, form: toInput(p), orig: JSON.stringify(toInput(p)) });
   const [justCreated, setJustCreated] = useState(false);
-  const opened = useRef(false);
+  const opened = useRef<string | null>(null);
   useEffect(() => {
-    if (!editId || opened.current || !places || !cons) return;
+    if (!editId || opened.current === editId || !places || !cons) return;
     const p = places.find((x) => x.id === editId);
     if (p && isHouse(p)) {
-      opened.current = true;
-      setEditing({ id: p.id, form: toInput(p) });
+      opened.current = editId;
+      open(p);
     }
   }, [editId, places, cons]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [lastId, setLastId] = useState<string | null>(null);
+  useLastRow(lastId, !editing);
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: getAdminListPlacesQueryKey() });
@@ -1991,6 +2010,7 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
     void qc.invalidateQueries({ queryKey: getAdminListHomesQueryKey() });
   };
   const done = () => {
+    if (editing?.id) setLastId(editing.id);
     setEditing(null);
     setJustCreated(false);
     refresh();
@@ -1998,7 +2018,7 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
   const create = useAdminCreatePlace({
     mutation: {
       onSuccess: (p) => {
-        setEditing({ id: p.id, form: toInput(p) });
+        open(p);
         setJustCreated(true);
         refresh();
       },
@@ -2184,8 +2204,8 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
         {editing.id && <MerchantKeyBox house placeId={editing.id} placeName={f.name} whatsapp={f.whatsapp} hasKey={!!current?.hasMerchantKey} />}
         {error && <p className="text-sm text-alert">Revisa los datos: {(error as Error).message}</p>}
         <div className="flex gap-2 pt-2">
-          <button disabled={create.isPending || update.isPending} className="rounded-xl bg-casas px-5 py-2.5 font-bold text-space">
-            Guardar
+          <button disabled={create.isPending || update.isPending || (!!editing.id && JSON.stringify(f) === editing.orig)} className="rounded-xl bg-casas px-5 py-2.5 font-bold text-space disabled:opacity-40">
+            {update.isPending || create.isPending ? "Guardando…" : editing.id && JSON.stringify(f) === editing.orig ? "Sin cambios" : "Guardar"}
           </button>
           <button type="button" onClick={() => (setEditing(null), setJustCreated(false))} className="px-4 text-muted">
             {justCreated ? "Listo" : "Cancelar"}
@@ -2222,8 +2242,11 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
       </div>
       <ul className="space-y-2">
         {houses.map((h) => (
-          <li key={h.id}>
-            <button onClick={() => setEditing({ id: h.id, form: toInput(h) })} className={`w-full rounded-2xl bg-panel p-3 text-left ${h.active ? "" : "opacity-50"}`}>
+          <li key={h.id} data-row={h.id}>
+            <button
+              onClick={() => open(h)}
+              className={`w-full rounded-2xl bg-panel p-3 text-left transition ${h.active ? "" : "opacity-50"} ${h.id === lastId ? "ring-2 ring-casas" : ""}`}
+            >
               <span className="text-[11px] font-black tracking-wider text-casas">{h.operation === "renta" ? "SE RENTA" : h.operation === "venta" ? "SE VENDE" : h.category.toUpperCase()}</span>
               <span className="block font-bold">{h.name}</span>
               <span className="block text-xs text-muted">
@@ -2236,5 +2259,29 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Tras guardar, la lista se abre en la fila de ese lugar (para volver a entrar y revisar). */
+function useLastRow(id: string | null, listShown: boolean) {
+  useEffect(() => {
+    if (!id || !listShown) return;
+    const t = setTimeout(() => document.querySelector(`[data-row="${id}"]`)?.scrollIntoView({ block: "center" }), 60);
+    return () => clearTimeout(t);
+  }, [id, listShown]);
+}
+
+/** Abre el modo comercio de este lugar en tu teléfono (para revisar o dar soporte). */
+function EnterAsBusiness({ placeId, placeName }: { placeId: string; placeName: string }) {
+  const enter = useEnterBusiness();
+  return (
+    <button
+      type="button"
+      onClick={() => enter.mutate({ id: placeId })}
+      disabled={enter.isPending}
+      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-confianza/40 text-sm font-bold text-confianza"
+    >
+      <Store size={16} /> {enter.isPending ? "Abriendo…" : `Entrar como ${placeName}`}
+    </button>
   );
 }

@@ -32,7 +32,7 @@ import {
 } from "@workspace/api-client-react";
 import { NewsComposer } from "@/components/NewsComposer";
 import { ShareButton } from "@/components/PlaceSheet";
-import { ArrowRightLeft, Camera, Check, Gift, Handshake, Store, Star } from "lucide-react";
+import { ArrowRightLeft, Camera, Check, Gift, Handshake, Store, Star, User } from "lucide-react";
 import { Shell, errorMessage } from "@/pages/AccessPages";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { HomesOfferer } from "@/components/HomesOfferer";
@@ -40,7 +40,7 @@ import { CatalogEditor } from "@/components/CatalogEditor";
 import { MerchantProfile } from "@/components/MerchantProfile";
 import { MerchantTour, merchantTourSeen } from "@/components/MerchantTour";
 import { MerchantPhotos } from "@/components/MerchantPhotos";
-import { MyBusinesses, useEnterBusiness, useMyBusinesses } from "@/components/MyBusinesses";
+import { AddBusinessCard, BusinessPicker, useEnterBusiness, useMyBusinesses } from "@/components/MyBusinesses";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("es-MX", { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -92,10 +92,12 @@ export function MerchantHomePage() {
   const creator = useGetCreator({ query: { queryKey: getGetCreatorQueryKey(), staleTime: Infinity } });
   const [code, setCode] = useState("");
   const [tour, setTour] = useState(() => !merchantTourSeen());
+  // ?elegir=1: cambiar de negocio (o Mike entrando a cualquiera).
+  const choose = new URLSearchParams(window.location.search).has("elegir");
   const catalog = useMerchantGetCatalog({ query: { queryKey: getMerchantGetCatalogQueryKey(), enabled: !!m && !m.isProperty } });
 
   if (isLoading) return <Shell><p className="text-center text-muted">Cargando…</p></Shell>;
-  if (isError || !m) return <NoMerchant />;
+  if (isError || !m || choose) return <NoMerchant choose={choose} />;
   // Link de una casa: no hay caja ni visitas, hay gente que quiere vivir en Villas.
   if (m.isProperty) {
     return (
@@ -255,30 +257,46 @@ function Stat({ label, value }: { label: string; value: number }) {
 }
 
 /**
- * Sin modo comercio en este teléfono. Si quien lo abre es vecino y tiene negocio,
- * entra directo (con uno) o elige cuál (con varios); ya no hace falta el link.
+ * Sin modo comercio en este teléfono (o ?elegir=1). Vecino con un negocio: entra directo.
+ * Con varios, o si es Mike: elige (Mike ve todos). Sin negocio: invitación a sumar lo que hace.
  */
-function NoMerchant() {
+function NoMerchant({ choose = false }: { choose?: boolean }) {
   const me = useGetMe({ query: { queryKey: getGetMeQueryKey(), retry: false, staleTime: 5 * 60_000 } });
   const mine = useMyBusinesses(!!me.data);
   const enter = useEnterBusiness();
   const auto = useRef(false);
+  const admin = me.data?.role === "admin";
   const list = mine.data ?? [];
+  const own = list.filter((b) => b.mine);
+  const single = !choose && !admin && own.length === 1;
   useEffect(() => {
-    if (auto.current || list.length !== 1) return;
+    if (auto.current || !single) return;
     auto.current = true;
-    enter.mutate({ id: list[0]!.id });
-  }, [list, enter]);
-  if (me.isLoading || (me.data && mine.isLoading) || list.length === 1) {
+    enter.mutate({ id: own[0]!.id });
+  }, [single, own, enter]);
+  if (me.isLoading || (me.data && mine.isLoading) || single) {
     return <Shell><p className="text-center text-muted">{enter.isError ? errorMessage(enter.error, "No pude abrir tu negocio.") : "Abriendo tu negocio…"}</p></Shell>;
   }
-  if (list.length > 1) {
+  if (admin || list.length > 1) {
     return (
       <Shell>
-        <Store className="mx-auto mb-4 text-confianza" size={40} />
-        <h1 className="mb-4 text-center text-2xl font-black">¿A cuál entras?</h1>
-        <MyBusinesses />
-        <Link href="/" className="mt-2 block text-center text-sm text-muted underline">Volver a mi cuenta</Link>
+        <ModeSwitch active="comercio" />
+        <h1 className="mb-1 text-2xl font-black">¿A cuál entras?</h1>
+        {admin && <p className="mb-4 text-sm text-muted">Ves todos para dar soporte. Los tuyos van primero.</p>}
+        <BusinessPicker />
+      </Shell>
+    );
+  }
+  if (me.data) {
+    return (
+      <Shell>
+        <ModeSwitch active="comercio" />
+        <Store className="mb-3 text-confianza" size={36} />
+        <h1 className="mb-2 text-2xl font-black">Aquí vive tu negocio</h1>
+        <p className="mb-5 text-ink/80">
+          Si vendes, haces o enseñas algo (un local, un oficio o un emprendimiento desde casa), súmalo y los vecinos de Villas te encuentran cuando lo buscan.
+        </p>
+        <AddBusinessCard />
       </Shell>
     );
   }
@@ -287,12 +305,27 @@ function NoMerchant() {
       <div className="text-center">
         <Store className="mx-auto mb-4 text-muted" size={40} />
         <h1 className="mb-2 text-2xl font-black">Este teléfono no tiene el modo comercio</h1>
-        <p className="mb-6 text-ink/80">
-          {me.data ? "Tu cuenta no tiene un negocio ligado. Si tienes uno, pídele a Mike que lo ligue." : "Entra con tu cuenta de vecino o abre el link que te mandaron por WhatsApp."}
-        </p>
+        <p className="mb-6 text-ink/80">Entra con tu cuenta de vecino o abre el link que te mandaron por WhatsApp.</p>
         <Link href="/" className="text-sm text-muted underline">Ir a OrbiTú Villas</Link>
       </div>
     </Shell>
+  );
+}
+
+/** Interruptor arriba: tu cuenta de vecino ⇄ tu negocio. Solo si hay cuenta de vecino en este teléfono. */
+function ModeSwitch({ active, placeName }: { active: "vecino" | "comercio"; placeName?: string }) {
+  const me = useGetMe({ query: { queryKey: getGetMeQueryKey(), retry: false, staleTime: 5 * 60_000 } });
+  if (!me.data) return null;
+  const pill = "flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold";
+  return (
+    <div className="mb-5 flex rounded-full border border-white/10 bg-panel/80 p-1" role="tablist" aria-label="Cambiar de modo">
+      <Link href="/" className={`${pill} ${active === "vecino" ? "bg-me text-space" : "text-muted"}`} role="tab" aria-selected={active === "vecino"}>
+        <User size={15} /> Mi cuenta
+      </Link>
+      <span className={`${pill} min-w-0 ${active === "comercio" ? "bg-confianza text-space" : "text-muted"}`} role="tab" aria-selected={active === "comercio"}>
+        <Store size={15} className="shrink-0" /> <span className="truncate">{placeName ?? "Mi negocio"}</span>
+      </span>
+    </div>
   );
 }
 
@@ -519,15 +552,14 @@ function ShareOwn({ slug, name, welcome, hasCover }: { slug: string; name: strin
 }
 
 /**
- * Franja arriba del modo comercio cuando también hay cuenta de vecino en este teléfono:
- * volver a tu cuenta, cambiar a tu otro negocio o, si eres Mike, salir de un negocio ajeno.
+ * Arriba del modo comercio cuando también hay cuenta de vecino en este teléfono:
+ * el interruptor Mi cuenta ⇄ Mi negocio, cambiar de negocio y, si eres Mike, salir de uno ajeno.
  */
 function OwnerBar({ placeId, placeName }: { placeId: string; placeName: string }) {
   const qc = useQueryClient();
   const [, navigate] = useLocation();
   const me = useGetMe({ query: { queryKey: getGetMeQueryKey(), retry: false, staleTime: 5 * 60_000 } });
   const mine = useMyBusinesses(!!me.data);
-  const enter = useEnterBusiness();
   const logout = useMerchantLogout({
     mutation: {
       onSuccess: () => {
@@ -538,25 +570,29 @@ function OwnerBar({ placeId, placeName }: { placeId: string; placeName: string }
   });
   if (!me.data) return null;
   const list = mine.data ?? [];
-  const isMine = list.some((b) => b.id === placeId);
-  const others = list.filter((b) => b.id !== placeId);
+  const isMine = list.some((b) => b.id === placeId && b.mine);
+  const admin = me.data.role === "admin";
+  const canSwitch = admin || list.filter((b) => b.mine).length > 1;
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-panel/70 px-3 py-2 text-xs">
-      {isMine || me.data.role !== "admin" ? (
-        <Link href="/" className="font-bold text-primary">← Mi cuenta de vecino</Link>
-      ) : (
-        <>
-          <span className="text-muted">Estás viendo {placeName} como {me.data.name.split(" ")[0]}.</span>
-          <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending} className="font-bold text-alert">
-            Salir de este negocio
-          </button>
-        </>
+    <>
+      <ModeSwitch active="comercio" placeName={placeName} />
+      {(canSwitch || (admin && !isMine)) && (
+        <div className="-mt-3 mb-4 flex flex-wrap items-center justify-end gap-3 text-xs">
+          {admin && !isMine && (
+            <>
+              <span className="mr-auto text-muted">Lo ves como soporte.</span>
+              <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending} className="font-bold text-alert">
+                Salir de este negocio
+              </button>
+            </>
+          )}
+          {canSwitch && (
+            <Link href="/comercio?elegir=1" className="font-bold text-confianza">
+              Cambiar de negocio
+            </Link>
+          )}
+        </div>
       )}
-      {others.map((b) => (
-        <button key={b.id} type="button" onClick={() => enter.mutate({ id: b.id })} disabled={enter.isPending} className="ml-auto font-bold text-confianza">
-          Cambiar a {b.name}
-        </button>
-      ))}
-    </div>
+    </>
   );
 }

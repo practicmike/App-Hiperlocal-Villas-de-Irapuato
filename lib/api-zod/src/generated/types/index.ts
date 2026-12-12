@@ -106,6 +106,8 @@ export * from './merchantProfilePaymentsItem';
 export * from './merchantRecentVisit';
 export * from './meRole';
 export * from './myBusiness';
+export * from './myBusinessRequest';
+export * from './myBusinessRequestWhere';
 export * from './myHomeOffer';
 export * from './myHomeOfferSentBy';
 export * from './myHomeWish';

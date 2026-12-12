@@ -1104,6 +1104,37 @@ export interface MyBusiness {
   name: string;
   active: boolean;
   isProperty: boolean;
+  /** Es suyo (para Mike, que ve todos para dar soporte) */
+  mine: boolean;
+  category: string;
+}
+
+export type MyBusinessRequestWhere = typeof MyBusinessRequestWhere[keyof typeof MyBusinessRequestWhere];
+
+
+export const MyBusinessRequestWhere = {
+  dentro: 'dentro',
+  fuera: 'fuera',
+  servicio: 'servicio',
+} as const;
+
+export interface MyBusinessRequest {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  business: string;
+  /** @maxLength 40 */
+  giro: string;
+  where: MyBusinessRequestWhere;
+  /** @maxLength 1500 */
+  story: string;
+  /**
+     * WhatsApp del negocio si es otro (null = el de su cuenta)
+     * @maxLength 20
+     * @nullable
+     */
+  whatsapp: string | null;
 }
 
 export interface AccessKey {

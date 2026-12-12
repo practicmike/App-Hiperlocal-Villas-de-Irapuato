@@ -31,7 +31,7 @@ import { requireMerchant, firstName } from "../lib/merchant";
 import { rateLimit } from "../lib/rate-limit";
 import { hasProfanity, isBlockedSearch } from "../lib/content-filter";
 import { notifyCreator } from "../lib/push";
-import { config } from "../lib/config";
+import { aiStatus, config } from "../lib/config";
 import {
   activeHomes,
   canOffer,
@@ -185,7 +185,14 @@ router.post("/ai/refine", rateLimit("refine", 60, 60 * 60_000), async (req, res)
   }
   const refined = await refineText(text, kind, kind === "casa" ? (context ?? null) : null, kind === "lugar" ? (placeContext ?? null) : null);
   if (!refined) {
-    res.status(503).json({ message: "La IA no está disponible ahorita. Intenta en un rato." });
+    const admin = req.resident?.role === "admin" && req.resident.status === "approved";
+    res.status(503).json({
+      message: aiStatus.noCredits
+        ? admin
+          ? "Tu cuenta de OpenAI se quedó sin saldo. Recárgala en platform.openai.com → Billing y vuelve a intentar. Mientras, la búsqueda sigue funcionando por palabras."
+          : "La IA está en pausa por ahora. Tu texto se guarda igual tal como lo escribiste."
+        : "La IA no respondió esta vez. Intenta de nuevo en un momento.",
+    });
     return;
   }
   res.json({ text: refined });

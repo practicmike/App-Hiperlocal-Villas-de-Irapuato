@@ -2,7 +2,7 @@
  * «Refinar con IA»: deja más claro lo que alguien escribió, con su misma voz.
  * Nunca inventa datos: solo ordena, corrige y completa la redacción.
  */
-import { config, aiEnabled } from "./config";
+import { config, aiEnabled, noteAiFailure, noteAiSuccess } from "./config";
 import { logger } from "./logger";
 import { and, eq, notInArray } from "drizzle-orm";
 import { db, placesTable, constellationsTable } from "@workspace/db";
@@ -151,7 +151,11 @@ export async function refineText(
       }),
       signal: AbortSignal.timeout(15_000),
     });
-    if (!res.ok) throw new Error(`OpenAI ${res.status}`);
+    if (!res.ok) {
+      noteAiFailure(res.status, await res.text().catch(() => ""));
+      throw new Error(`OpenAI ${res.status}`);
+    }
+    noteAiSuccess();
     const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
     let out = (data.choices[0]?.message.content ?? "").trim().replace(/^["“]|["”]$/g, "");
     if (!out) return null;

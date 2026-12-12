@@ -218,9 +218,43 @@ export const ListMyBusinessesResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "active": zod.boolean(),
-  "isProperty": zod.boolean()
+  "isProperty": zod.boolean(),
+  "mine": zod.boolean().describe('Es suyo (para Mike, que ve todos para dar soporte)'),
+  "category": zod.string()
 })
 export const ListMyBusinessesResponse = zod.array(ListMyBusinessesResponseItem)
+
+
+/**
+ * @summary Un vecino suma su negocio, servicio o emprendimiento; queda «Por revisar» y ya ligado a su cuenta
+ */
+export const requestMyBusinessBodyBusinessMin = 2;
+export const requestMyBusinessBodyBusinessMax = 80;
+
+export const requestMyBusinessBodyGiroMax = 40;
+
+export const requestMyBusinessBodyStoryMax = 1500;
+
+export const requestMyBusinessBodyWhatsappMax = 20;
+
+
+
+export const RequestMyBusinessBody = zod.object({
+  "business": zod.string().min(requestMyBusinessBodyBusinessMin).max(requestMyBusinessBodyBusinessMax),
+  "giro": zod.string().max(requestMyBusinessBodyGiroMax),
+  "where": zod.enum(['dentro', 'fuera', 'servicio']),
+  "story": zod.string().max(requestMyBusinessBodyStoryMax),
+  "whatsapp": zod.string().max(requestMyBusinessBodyWhatsappMax).nullable().describe('WhatsApp del negocio si es otro (null = el de su cuenta)')
+})
+
+export const RequestMyBusinessResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "active": zod.boolean(),
+  "isProperty": zod.boolean(),
+  "mine": zod.boolean().describe('Es suyo (para Mike, que ve todos para dar soporte)'),
+  "category": zod.string()
+})
 
 
 /**

@@ -1,6 +1,6 @@
 import express, { Router, type IRouter } from "express";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
-import { db, placesTable, placePhotosTable, residentsTable, visitsTable, merchantSessionsTable, type Place } from "@workspace/db";
+import { db, constellationsTable, placesTable, placePhotosTable, residentsTable, visitsTable, merchantSessionsTable, type Place } from "@workspace/db";
 import {
   MerchantLoginBody,
   MerchantLookupMemberParams,
@@ -67,11 +67,15 @@ router.get("/me/businesses", requireResident, async (req, res) => {
     res.json([]);
     return;
   }
-  const places = await placesOwnedBy(r);
+  const own = await placesOwnedBy(r);
+  const mineIds = new Set(own.map((p) => p.id));
+  // Mike ve todos (los suyos primero) para entrar a cualquiera y dar soporte.
+  const places = r.role === "admin" ? [...own, ...(await db.select().from(placesTable).orderBy(placesTable.name)).filter((p) => !mineIds.has(p.id))] : own;
+  const props = new Set(
+    (await db.select({ id: constellationsTable.id }).from(constellationsTable).where(eq(constellationsTable.isProperty, true))).map((c) => c.id),
+  );
   res.json(
-    await Promise.all(
-      places.map(async (p) => ({ id: p.id, name: p.name, active: p.active, isProperty: await isHome(p).catch(() => false) })),
-    ),
+    places.map((p) => ({ id: p.id, name: p.name, active: p.active, isProperty: props.has(p.constellation), mine: mineIds.has(p.id), category: p.category })),
   );
 });
 

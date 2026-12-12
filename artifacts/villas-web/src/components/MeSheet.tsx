@@ -97,7 +97,7 @@ export function MeSheet({
             <h2 className="text-xl font-black">{me.name}</h2>
           </div>
         </div>
-        <MyBusinesses />
+        <MyBusinesses isAdmin={me.role === "admin"} />
         {memberCode ? <Credential code={memberCode} name={me.name} /> : <p className="mb-5 text-sm text-muted">Cargando tu credencial…</p>}
         <Gifts passes={passes} onOpenPlace={onOpenPlace} />
         <CommunityCard me={me} creatorFirstName={creatorFirstName} />

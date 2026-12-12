@@ -12,10 +12,11 @@ import {
   MerchantUpdateProfileBody,
   AdminListPlaceChangesParams,
   AdminRevertPlaceChangeParams,
+  RequestMyBusinessBody,
 } from "@workspace/api-zod";
 import { rateLimit } from "../lib/rate-limit";
 import { requireMerchant } from "../lib/merchant";
-import { requireAdmin, normalizePhone } from "../lib/auth";
+import { requireAdmin, requireResident, normalizePhone } from "../lib/auth";
 import { cleanHours } from "../lib/hours";
 import { refreshEmbedding } from "../lib/places";
 import { notifyCreator } from "../lib/push";
@@ -200,6 +201,50 @@ router.post("/business/request", rateLimit("business-request", 5, 60 * 60_000), 
     tag: `negocio-${place!.id}`,
   });
   res.status(201).end();
+});
+
+/**
+ * Un vecino con cuenta suma lo que hace (negocio, servicio, emprendimiento).
+ * Queda oculto y «Por revisar», ya ligado a su cuenta: puede entrar y llenar
+ * su información mientras Mike lo revisa.
+ */
+router.post("/me/businesses/request", requireResident, rateLimit("my-business", 5, 60 * 60_000), async (req, res) => {
+  const r = req.resident!;
+  const b = RequestMyBusinessBody.parse(req.body);
+  const whatsapp = b.whatsapp?.trim() ? normalizePhone(b.whatsapp) : r.phone;
+  if (whatsapp.length < 12) {
+    res.status(400).json({ message: "Revisa el WhatsApp del negocio: son 10 dígitos." });
+    return;
+  }
+  const constellation = await guessConstellation(b.giro);
+  if (!constellation) {
+    res.status(400).json({ message: "Aún no se pueden registrar negocios. Escríbele a Mike." });
+    return;
+  }
+  const [place] = await db
+    .insert(placesTable)
+    .values({
+      constellation,
+      name: b.business.trim(),
+      category: b.giro.trim() || "Negocio",
+      description: b.story.trim(),
+      contactName: r.name,
+      whatsapp,
+      kind: b.where === "servicio" ? "oficio" : "comercio",
+      outsideVillas: b.where === "fuera",
+      active: false,
+      pendingReview: true,
+      verified: false,
+      ownerResidentId: r.id,
+    })
+    .returning();
+  notifyCreator("solicitud", {
+    title: `🏪 ${r.name.split(" ")[0]} sumó «${place!.name}»`,
+    body: `${place!.category}${b.where === "fuera" ? " · fuera de Villas" : ""}. Revísalo y publícalo desde su ficha.`,
+    url: `/panel?editar=${place!.id}`,
+    tag: `negocio-${place!.id}`,
+  });
+  res.status(201).json({ id: place!.id, name: place!.name, active: false, isProperty: false, mine: true, category: place!.category });
 });
 
 // ------------------------------------------------------------ el negocio edita lo suyo
