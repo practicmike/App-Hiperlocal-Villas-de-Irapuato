@@ -513,6 +513,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MerchantCatalog"
+    delete:
+      operationId: merchantClearCatalog
+      tags: [merchant]
+      summary: Borra todos los productos para volver a cargar el catálogo (envío y depósito se quedan)
+      responses:
+        "200":
+          description: Catálogo vacío
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantCatalog"
   /merchant/catalog/items/{id}:
     put:
       operationId: merchantUpdateCatalogItem

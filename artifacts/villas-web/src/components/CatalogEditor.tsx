@@ -13,12 +13,13 @@ import {
   merchantUpdateCatalogItem,
   merchantDeleteCatalogItem,
   merchantSetOrderRules,
+  merchantClearCatalog,
   type CatalogItem,
   type CatalogItemInput,
   type Deposit,
   type OrderRules,
 } from "@workspace/api-client-react";
-import { BookOpen, Camera, Package, Pencil, Plus, Trash2, Truck, X } from "lucide-react";
+import { BookOpen, Camera, Pencil, Plus, Trash2, Truck, X } from "lucide-react";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
 
 import { money } from "@/lib/order";
@@ -53,6 +54,7 @@ export function CatalogEditor() {
   if (!data?.enabled) return null;
   const refresh = () => qc.invalidateQueries({ queryKey: getMerchantGetCatalogQueryKey() });
   const sections = [...new Set(data.items.map((i) => i.section).filter(Boolean))];
+  const hasPacks = data.items.some((i) => i.packSize != null);
 
   const scan = async (f: File) => {
     setBusy(true);
@@ -114,7 +116,11 @@ export function CatalogEditor() {
           {busy && !drafts && <p className="py-6 text-center text-sm text-muted">Leyendo tu menú…</p>}
           {drafts && (
             <>
-              <p className="mb-2 text-sm font-bold">Revisa lo que leí y corrige lo que haga falta.</p>
+              <p className="mb-1 text-sm font-bold">Revisa lo que leí y corrige lo que haga falta.</p>
+              <p className="mb-2 flex px-2 text-xs font-bold text-muted">
+                <span className="flex-1">Nombre</span>
+                <span className="w-24 pr-7">Precio</span>
+              </p>
               <ul className="space-y-2">
                 {drafts.map((d, i) => (
                   <li key={i} className="rounded-2xl bg-space-2/70 p-2">
@@ -125,17 +131,20 @@ export function CatalogEditor() {
                         className={`${input} flex-1`}
                         aria-label="Producto"
                       />
-                      <input
-                        value={d.price ?? ""}
-                        inputMode="numeric"
-                        placeholder="$"
-                        onChange={(e) => {
-                          const n = e.target.value.replace(/\D/g, "");
-                          setDrafts(drafts.map((x, k) => (k === i ? { ...x, price: n ? Number(n) : null } : x)));
-                        }}
-                        className={`${input} w-20`}
-                        aria-label="Precio"
-                      />
+                      <span className="flex w-24 shrink-0 items-center rounded-xl border border-white/15 bg-space-2 px-2 focus-within:border-confianza">
+                        <span className="text-muted">$</span>
+                        <input
+                          value={d.price ?? ""}
+                          inputMode="numeric"
+                          placeholder="—"
+                          onChange={(e) => {
+                            const n = e.target.value.replace(/\D/g, "");
+                            setDrafts(drafts.map((x, k) => (k === i ? { ...x, price: n ? Number(n) : null } : x)));
+                          }}
+                          className="w-full bg-transparent py-2.5 pl-1 text-sm outline-none"
+                          aria-label="Precio"
+                        />
+                      </span>
                       <button
                         type="button"
                         onClick={() => setDrafts(drafts.filter((_, k) => k !== i))}
@@ -145,9 +154,15 @@ export function CatalogEditor() {
                         <X size={18} />
                       </button>
                     </div>
-                    {(d.section || d.description || d.packSize) && (
+                    {(d.section || d.description || d.packSize || drafts.some((x) => x.packSize)) && (
                       <p className="mt-1 px-1 text-xs text-muted">
-                        {[d.packSize ? `Paquete de ${d.packSize} piezas` : "", d.section, d.description].filter(Boolean).join(" · ")}
+                        {[
+                          d.packSize ? `Paquete de ${d.packSize} piezas` : drafts.some((x) => x.packSize) && d.price == null ? "Va dentro del paquete" : "",
+                          d.section,
+                          d.description,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                     )}
                   </li>
@@ -195,6 +210,7 @@ export function CatalogEditor() {
       ) : mode === "add" ? (
         <ItemForm
           sections={sections}
+          hasPacks={hasPacks}
           onCancel={() => setMode("list")}
           onSave={async (item) => {
             await merchantAddCatalogItems({ items: [item] });
@@ -224,6 +240,7 @@ export function CatalogEditor() {
               <Plus size={16} /> Agregar a mano
             </button>
           </div>
+          {data.items.length > 0 && <ClearAll count={data.items.length} onCleared={refresh} />}
         </>
       )}
       {err && <p className="mt-2 text-sm text-alert">{err}</p>}
@@ -258,6 +275,7 @@ function ItemList({ items, sections, onChange }: { items: CatalogItem[]; section
                   <ItemForm
                     initial={i}
                     sections={sections}
+                    hasPacks={sellsPacks}
                     onCancel={() => setEditing(null)}
                     onSave={async (patch) => {
                       await save(i, patch);
@@ -301,25 +319,59 @@ function ItemList({ items, sections, onChange }: { items: CatalogItem[]; section
   );
 }
 
+type Kind = "producto" | "paquete" | "opcion";
+
+const label = "mb-1 block text-xs font-bold text-muted";
+
+/** Botones de una sola opción (chips). */
+function Chips<T extends string>({ value, options, onChange, aria }: { value: T; options: Array<{ id: T; label: string }>; onChange: (v: T) => void; aria: string }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={aria}>
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={`min-h-9 rounded-full border px-3 text-sm ${value === o.id ? "border-confianza bg-confianza/15 font-bold text-confianza" : "border-white/15 text-ink/80"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Agregar o editar un producto. Cada campo con su etiqueta fija (no solo el texto
+ * gris, que desaparece al escribir) y «¿Qué es?» decide qué campos se piden.
+ */
 function ItemForm({
   initial,
   sections,
+  hasPacks,
   onSave,
   onCancel,
   onDelete,
 }: {
   initial?: CatalogItem;
   sections: string[];
+  /** Si el catálogo ya tiene paquetes, aparece «Va dentro de un paquete». */
+  hasPacks: boolean;
   onSave: (item: CatalogItemInput) => Promise<void>;
   onCancel: () => void;
   onDelete?: () => Promise<void>;
 }) {
+  const startKind: Kind = initial?.packSize != null ? "paquete" : hasPacks && initial && initial.price == null ? "opcion" : "producto";
+  const [kind, setKind] = useState<Kind>(startKind);
   const [name, setName] = useState(initial?.name ?? "");
   const [price, setPrice] = useState(initial?.price != null ? String(initial.price) : "");
-  const [section, setSection] = useState(initial?.section ?? "");
-  const [description, setDescription] = useState(initial?.description ?? "");
   const [pack, setPack] = useState(initial?.packSize != null ? String(initial.packSize) : "");
-  const [isPack, setIsPack] = useState(initial?.packSize != null);
+  const [section, setSection] = useState(initial?.section ?? "");
+  const [newSection, setNewSection] = useState(sections.length === 0);
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [available, setAvailable] = useState(initial?.available ?? true);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const run = async (fn: () => Promise<void>) => {
@@ -332,94 +384,147 @@ function ItemForm({
       setBusy(false);
     }
   };
+  const kinds: Array<{ id: Kind; label: string }> = [
+    { id: "producto", label: "Producto" },
+    { id: "paquete", label: "Paquete" },
+    ...(hasPacks || kind === "opcion" ? [{ id: "opcion" as const, label: "Va dentro de un paquete" }] : []),
+  ];
+  const digits = (v: string, n: number) => v.replace(/\D/g, "").slice(0, n);
+
   return (
     <form
-      className="space-y-2 rounded-2xl bg-space-2/70 p-3"
+      className="space-y-3 rounded-2xl bg-space-2/70 p-3"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!name.trim()) return;
-        const size = isPack ? Number(pack) : null;
-        if (isPack && (!price || !size || size < 2)) {
-          setErr("Un paquete necesita su precio y cuántas piezas trae (2 o más).");
-          return;
-        }
+        if (!name.trim()) return setErr("Escribe el nombre.");
+        const size = kind === "paquete" ? Number(pack) : null;
+        if (kind === "paquete" && (!price || !size || size < 2)) return setErr("Un paquete necesita su precio y cuántas piezas trae (2 o más).");
         void run(() =>
           onSave({
             name: name.trim(),
-            price: price ? Number(price) : null,
+            price: kind === "opcion" || !price ? null : Number(price),
             section: section.trim(),
             description: description.trim(),
             packSize: size,
+            available,
           }),
         );
       }}
     >
-      <div className="flex gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Producto" maxLength={80} className={`${input} flex-1`} autoFocus />
-        <input
-          value={price}
-          onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))}
-          placeholder="$"
-          inputMode="numeric"
-          className={`${input} w-20`}
-          aria-label="Precio"
-        />
-      </div>
-      <input
-        value={section}
-        onChange={(e) => setSection(e.target.value)}
-        placeholder="Sección (Tortas, Bebidas…)"
-        list="catalog-sections"
-        maxLength={60}
-        className={input}
-      />
-      <datalist id="catalog-sections">
-        {sections.map((s) => (
-          <option key={s} value={s} />
-        ))}
-      </datalist>
-      <input
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Detalle (opcional): tamaño, ingredientes"
-        maxLength={200}
-        className={input}
-      />
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={isPack} onChange={(e) => setIsPack(e.target.checked)} className="h-5 w-5 accent-[#50e3c2]" />
-        <span className="flex-1">Es un paquete y el cliente escoge qué lleva</span>
+      <label className="block">
+        <span className={label}>Nombre</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Pack 6 botellas, Torta de pierna…" maxLength={80} className={input} autoFocus={!initial} />
       </label>
-      {isPack && (
-        <div className="flex items-center gap-2 text-sm">
-          <Package size={16} className="text-muted" />
-          <span>Trae</span>
-          <div className="w-16 shrink-0">
-            <input
-              value={pack}
-              onChange={(e) => setPack(e.target.value.replace(/\D/g, "").slice(0, 3))}
-              inputMode="numeric"
-              placeholder="6"
-              className={`${input} text-center`}
-              aria-label="Piezas del paquete"
-            />
-          </div>
-          <span>piezas</span>
+
+      <div>
+        <span className={label}>¿Qué es?</span>
+        <Chips<Kind> value={kind} options={kinds} onChange={setKind} aria="Qué es" />
+        {kind === "opcion" && <p className="mt-1 text-xs text-muted">El vecino lo escoge para llenar su paquete. No lleva precio.</p>}
+      </div>
+
+      {kind !== "opcion" && (
+        <div className="flex gap-3">
+          <label className="block w-32">
+            <span className={label}>Precio</span>
+            <span className="flex items-center rounded-xl border border-white/15 bg-space-2 px-3 focus-within:border-confianza">
+              <span className="text-muted">$</span>
+              <input
+                value={price}
+                onChange={(e) => setPrice(digits(e.target.value, 6))}
+                inputMode="numeric"
+                placeholder="0"
+                className="w-full bg-transparent py-2.5 pl-1 text-sm outline-none"
+              />
+            </span>
+          </label>
+          {kind === "paquete" && (
+            <label className="block w-28">
+              <span className={label}>Piezas que trae</span>
+              <input value={pack} onChange={(e) => setPack(digits(e.target.value, 3))} inputMode="numeric" placeholder="6" className={input} />
+            </label>
+          )}
         </div>
       )}
-      {isPack && <p className="text-xs text-muted">El vecino lo llena con tus productos sin precio (sabores, guisos).</p>}
-      <div className="flex items-center gap-2">
-        <button disabled={busy || !name.trim()} className="flex-1 rounded-xl bg-confianza py-2.5 text-sm font-black text-space disabled:opacity-50">
-          {busy ? "Guardando…" : "Guardar"}
-        </button>
-        <button type="button" onClick={onCancel} className="px-3 text-sm text-muted">
-          Cancelar
-        </button>
-        {onDelete && (
-          <button type="button" onClick={() => void run(onDelete)} className="p-2 text-alert" aria-label="Borrar">
-            <Trash2 size={16} />
-          </button>
+      {kind === "producto" && !price && <p className="-mt-2 text-xs text-muted">Sin precio: el vecino ve que se lo confirmas por WhatsApp.</p>}
+
+      <div>
+        <span className={label}>Sección del menú</span>
+        <div className="flex flex-wrap gap-1.5">
+          {sections.map((x) => (
+            <button
+              key={x}
+              type="button"
+              aria-pressed={!newSection && section === x}
+              onClick={() => {
+                setNewSection(false);
+                setSection(section === x ? "" : x);
+              }}
+              className={`min-h-9 rounded-full border px-3 text-sm ${!newSection && section === x ? "border-confianza bg-confianza/15 font-bold text-confianza" : "border-white/15 text-ink/80"}`}
+            >
+              {x}
+            </button>
+          ))}
+          {sections.length > 0 && (
+            <button
+              type="button"
+              aria-pressed={newSection}
+              onClick={() => {
+                setNewSection(true);
+                setSection("");
+              }}
+              className={`min-h-9 rounded-full border border-dashed px-3 text-sm ${newSection ? "border-confianza text-confianza" : "border-white/25 text-muted"}`}
+            >
+              + Nueva
+            </button>
+          )}
+        </div>
+        {newSection && (
+          <input
+            value={section}
+            onChange={(e) => setSection(e.target.value)}
+            placeholder="Tortas, Bebidas, Noche…"
+            maxLength={60}
+            className={`${input} mt-1.5`}
+            aria-label="Nombre de la sección"
+          />
         )}
       </div>
+
+      <label className="block">
+        <span className={label}>Descripción (opcional)</span>
+        <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tamaño, ingredientes, sabor" maxLength={200} className={input} />
+      </label>
+
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} className="h-5 w-5 accent-[#50e3c2]" />
+        Hay hoy
+      </label>
+
+      {confirmDelete ? (
+        <div className="flex items-center gap-2 rounded-xl bg-alert/10 p-2 text-sm">
+          <span className="flex-1">¿Borrar «{name || initial?.name}»?</span>
+          <button type="button" disabled={busy} onClick={() => onDelete && void run(onDelete)} className="rounded-lg bg-alert px-3 py-1.5 font-black text-space">
+            Sí, borrar
+          </button>
+          <button type="button" onClick={() => setConfirmDelete(false)} className="px-2 text-muted">
+            No
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <button disabled={busy || !name.trim()} className="flex-1 rounded-xl bg-confianza py-2.5 text-sm font-black text-space disabled:opacity-50">
+            {busy ? "Guardando…" : "Guardar"}
+          </button>
+          <button type="button" onClick={onCancel} className="px-3 text-sm text-muted">
+            Cancelar
+          </button>
+          {onDelete && (
+            <button type="button" onClick={() => setConfirmDelete(true)} className="flex items-center gap-1 p-2 text-sm text-alert">
+              <Trash2 size={16} /> Borrar
+            </button>
+          )}
+        </div>
+      )}
       {err && <p className="text-sm text-alert">{err}</p>}
     </form>
   );
@@ -512,6 +617,52 @@ function RulesForm({ rules, onSaved }: { rules: OrderRules; onSaved: () => Promi
         {busy ? "Guardando…" : "Guardar envío y depósito"}
       </button>
       {msg && <p className="text-sm text-muted">{msg}</p>}
+    </div>
+  );
+}
+
+/** Borrar todo para volver a cargar el catálogo. Pide confirmación; envío y depósito se quedan. */
+function ClearAll({ count, onCleared }: { count: number; onCleared: () => Promise<unknown> }) {
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (!ask)
+    return (
+      <button type="button" onClick={() => setAsk(true)} className="mt-4 w-full py-1 text-center text-xs text-alert/80 underline">
+        Borrar todo y volver a cargar
+      </button>
+    );
+  return (
+    <div className="mt-4 space-y-2 rounded-2xl border border-alert/40 bg-alert/10 p-3 text-sm">
+      <p>
+        Se {count === 1 ? "borra tu producto" : `borran tus ${count} productos`}. Tu envío y tu depósito se quedan como están. ¿Seguro?
+      </p>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setErr(null);
+            try {
+              await merchantClearCatalog();
+              await onCleared();
+              setAsk(false);
+            } catch (e) {
+              setErr(errText(e, "No se pudo borrar."));
+            } finally {
+              setBusy(false);
+            }
+          }}
+          className="flex-1 rounded-xl bg-alert py-2.5 font-black text-space disabled:opacity-50"
+        >
+          {busy ? "Borrando…" : "Sí, borrar todo"}
+        </button>
+        <button type="button" onClick={() => setAsk(false)} className="px-4 text-muted">
+          No
+        </button>
+      </div>
+      {err && <p className="text-alert">{err}</p>}
     </div>
   );
 }
