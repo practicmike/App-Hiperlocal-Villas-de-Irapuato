@@ -4,7 +4,7 @@
  * de la credencial y el link abre aquí, ya con su sesión de comercio.
  */
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useMerchantLogin,
@@ -95,7 +95,9 @@ export function MerchantHomePage() {
   const [code, setCode] = useState("");
   const [tour, setTour] = useState(() => !merchantTourSeen());
   // ?elegir=1: cambiar de negocio (o Mike entrando a cualquiera).
-  const choose = new URLSearchParams(window.location.search).has("elegir");
+  // useSearch (no window.location): así el cambio a ?elegir=1 se ve sin recargar la página.
+  const search = useSearch();
+  const choose = new URLSearchParams(search).has("elegir");
   const catalog = useMerchantGetCatalog({ query: { queryKey: getMerchantGetCatalogQueryKey(), enabled: !!m && !m.isProperty } });
 
   if (isLoading) return <Shell><p className="text-center text-muted">Cargando…</p></Shell>;
