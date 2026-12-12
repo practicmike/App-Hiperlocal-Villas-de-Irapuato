@@ -79,6 +79,7 @@ import type {
   MerchantPass,
   MerchantPhotos,
   MerchantProfile,
+  MyBusiness,
   MyHomeWish,
   MyHomeWishState,
   NewsInput,
@@ -1108,6 +1109,157 @@ export function useGetMySky<TData = Awaited<ReturnType<typeof getMySky>>, TError
 
 
 
+
+export const getListMyBusinessesUrl = () => {
+
+
+
+
+  return `/api/me/businesses`
+}
+
+/**
+ * @summary Negocios de los que este vecino es dueño (entra directo a su modo comercio)
+ */
+export const listMyBusinesses = async ( options?: Parameters<typeof customFetch>[1]): Promise<MyBusiness[]> => {
+
+  return customFetch<MyBusiness[]>(getListMyBusinessesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyBusinessesQueryKey = () => {
+    return [
+    `/api/me/businesses`
+    ] as const;
+    }
+
+
+export const getListMyBusinessesQueryOptions = <TData = Awaited<ReturnType<typeof listMyBusinesses>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyBusinesses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyBusinessesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyBusinesses>>> = ({ signal }) => listMyBusinesses({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyBusinesses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMyBusinessesQueryResult = NonNullable<Awaited<ReturnType<typeof listMyBusinesses>>>
+export type ListMyBusinessesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Negocios de los que este vecino es dueño (entra directo a su modo comercio)
+ */
+
+export function useListMyBusinesses<TData = Awaited<ReturnType<typeof listMyBusinesses>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyBusinesses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMyBusinessesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getOpenMyBusinessUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/businesses/${id}/open`
+}
+
+/**
+ * @summary Abre el modo comercio de su negocio en este teléfono, sin link (Mike puede abrir cualquiera)
+ */
+export const openMyBusiness = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getOpenMyBusinessUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getOpenMyBusinessMutationKey = () => ['openMyBusiness'] as const;
+
+export const getOpenMyBusinessMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openMyBusiness>>, TError,OpenMyBusinessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof openMyBusiness>>, TError,OpenMyBusinessMutationVariables, TContext> => {
+
+const mutationKey = getOpenMyBusinessMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof openMyBusiness>>, OpenMyBusinessMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  openMyBusiness(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OpenMyBusinessMutationResult = NonNullable<Awaited<ReturnType<typeof openMyBusiness>>>
+
+    export type OpenMyBusinessMutationError = ErrorType<ErrorResponse>
+    export type OpenMyBusinessMutationVariables = {id: string}
+
+    /**
+ * @summary Abre el modo comercio de su negocio en este teléfono, sin link (Mike puede abrir cualquiera)
+ */
+export const useOpenMyBusiness = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof openMyBusiness>>, TError,OpenMyBusinessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof openMyBusiness>>,
+        TError,
+        OpenMyBusinessMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOpenMyBusinessMutationOptions(options));
+    }
 
 export const getMerchantLoginUrl = () => {
 
@@ -6057,6 +6209,80 @@ export const useAdminApproveResident = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAdminApproveResidentMutationOptions(options));
+    }
+
+export const getAdminWelcomeFounderUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/residents/${id}/welcome`
+}
+
+/**
+ * @summary Aprobar al vecino y publicar sus negocios por revisar, para mandar un solo WhatsApp
+ */
+export const adminWelcomeFounder = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<AccessKey> => {
+
+  return customFetch<AccessKey>(getAdminWelcomeFounderUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminWelcomeFounderMutationKey = () => ['adminWelcomeFounder'] as const;
+
+export const getAdminWelcomeFounderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminWelcomeFounder>>, TError,AdminWelcomeFounderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminWelcomeFounder>>, TError,AdminWelcomeFounderMutationVariables, TContext> => {
+
+const mutationKey = getAdminWelcomeFounderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminWelcomeFounder>>, AdminWelcomeFounderMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  adminWelcomeFounder(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminWelcomeFounderMutationResult = NonNullable<Awaited<ReturnType<typeof adminWelcomeFounder>>>
+
+    export type AdminWelcomeFounderMutationError = ErrorType<unknown>
+    export type AdminWelcomeFounderMutationVariables = {id: string}
+
+    /**
+ * @summary Aprobar al vecino y publicar sus negocios por revisar, para mandar un solo WhatsApp
+ */
+export const useAdminWelcomeFounder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminWelcomeFounder>>, TError,AdminWelcomeFounderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminWelcomeFounder>>,
+        TError,
+        AdminWelcomeFounderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminWelcomeFounderMutationOptions(options));
     }
 
 export const getAdminRegenerateKeyUrl = (id: string,) => {

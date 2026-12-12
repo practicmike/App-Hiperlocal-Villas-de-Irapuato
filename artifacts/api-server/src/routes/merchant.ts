@@ -1,6 +1,6 @@
 import express, { Router, type IRouter } from "express";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
-import { db, placesTable, residentsTable, visitsTable, merchantSessionsTable, type Place } from "@workspace/db";
+import { db, placesTable, placePhotosTable, residentsTable, visitsTable, merchantSessionsTable, type Place } from "@workspace/db";
 import {
   MerchantLoginBody,
   MerchantLookupMemberParams,
@@ -9,7 +9,10 @@ import {
   MerchantNewsPhotoParams,
   MerchantChangePassParams,
   MerchantChangePassBody,
+  OpenMyBusinessParams,
 } from "@workspace/api-zod";
+import { placesOwnedBy } from "../lib/owners";
+import { issueMerchantKey } from "../lib/merchant";
 import { changePass, givePass, livePassTo, monthScore, redeemPass, residentPasses } from "../lib/passes";
 import { activeNews, newsById, publishNews, removeNews, setNewsPhoto } from "../lib/news";
 import { ensureSlug } from "../lib/slug";
@@ -55,6 +58,39 @@ router.get("/me/sky", requireResident, async (req, res) => {
     passes,
     visits: visits.map((v) => ({ placeId: v.placeId, count: v.count, lastAt: new Date(v.lastAt).toISOString() })),
   });
+});
+
+// ---------------------------------------------------------- vecino dueño: su negocio sin link
+router.get("/me/businesses", requireResident, async (req, res) => {
+  const r = req.resident!;
+  if (r.status !== "approved") {
+    res.json([]);
+    return;
+  }
+  const places = await placesOwnedBy(r);
+  res.json(
+    await Promise.all(
+      places.map(async (p) => ({ id: p.id, name: p.name, active: p.active, isProperty: await isHome(p).catch(() => false) })),
+    ),
+  );
+});
+
+/** Abre su modo comercio en este teléfono. Mike puede abrir cualquiera (para dar soporte). */
+router.post("/me/businesses/:id/open", requireResident, async (req, res) => {
+  const r = req.resident!;
+  const { id } = OpenMyBusinessParams.parse(req.params);
+  const [place] = await db.select().from(placesTable).where(eq(placesTable.id, id)).limit(1);
+  const mine = r.status === "approved" && (await placesOwnedBy(r)).some((p) => p.id === id);
+  if (!place || (!mine && r.role !== "admin")) {
+    res.status(403).json({ message: "Este negocio no está ligado a tu cuenta." });
+    return;
+  }
+  // Sin link generado aún: se crea uno (nadie lo ve) para que la sesión valga.
+  if (!place.merchantKeyHash) await issueMerchantKey(place.id);
+  // Cambiar de negocio en el mismo teléfono: la sesión anterior se cierra.
+  await endMerchantSession(req, res);
+  await startMerchantSession(res, place.id);
+  res.status(204).end();
 });
 
 // ---------------------------------------------------------- modo comercio
@@ -111,7 +147,9 @@ async function merchantSummary(place: Place, slug: string | null) {
   ]);
   const [news] = await activeNews([placeId]);
   const isProperty = await isHome(place);
+  const [cover] = await db.select({ id: placePhotosTable.id }).from(placePhotosTable).where(eq(placePhotosTable.placeId, placeId)).limit(1);
   return {
+    hasCover: !!cover,
     isProperty,
     placeId,
     placeName: place.name,

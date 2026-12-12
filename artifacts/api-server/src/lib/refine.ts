@@ -19,8 +19,10 @@ const GUIDE: Record<RefineKind, string> = {
     "Voz neutral, hablándole de tú a quien lo lee (\"Aquí tienes…\", \"Te queda…\"); nunca en primera persona, porque lo puede publicar el vecino, un broker o Mike. " +
     "Cálido y concreto, con frases que pinten la vida diaria. Nada de listas ni etiquetas de portal (\"3 rec · 2 baños\").",
   lugar:
-    "Es la descripción de un negocio u oficio de Villas de Irapuato. Que quede claro qué hace, cómo atiende, horarios, zona y cómo contactarlo, " +
-    "con frases cortas y naturales.",
+    "Es la descripción de un negocio u oficio de Villas de Irapuato, escrita por su dueño. Respeta su voz (si habla en primera persona, sigue así). " +
+    "Que quede claro qué hace, qué lo hace distinto, para quién es y cómo atiende, con frases cortas y naturales. " +
+    "Esta descripción es la que hace match cuando un vecino busca con sus palabras: usa las palabras que diría un vecino al buscarlo " +
+    "(p. ej. «barbacoa», «a domicilio», «para llevar») sin volverlo una lista de palabras clave. Horarios y formas de pago ya se muestran aparte: no los repitas.",
 };
 
 export interface HomeContext {
@@ -92,11 +94,38 @@ async function homeBrief(ctx: HomeContext): Promise<string> {
     .join("\n");
 }
 
-export async function refineText(text: string, kind: RefineKind, ctx: HomeContext | null = null): Promise<string | null> {
+export interface PlaceContext {
+  name: string;
+  category?: string | null;
+  kind?: "comercio" | "oficio" | null;
+  delivers?: boolean | null;
+  outsideVillas?: boolean | null;
+}
+
+/** Lo que ya sabemos del negocio: con eso, dos líneas pueden volverse una descripción que haga match. */
+function placeBrief(ctx: PlaceContext): string {
+  return [
+    `Negocio: «${ctx.name}»${ctx.category ? `, giro: ${ctx.category}` : ""}${ctx.kind === "oficio" ? " (oficio, va a domicilio)" : ""}.`,
+    ctx.outsideVillas ? "Está fuera de Villas, pero es de un vecino de Villas." : "",
+    ctx.delivers ? "Lleva a domicilio dentro de Villas." : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export async function refineText(
+  text: string,
+  kind: RefineKind,
+  ctx: HomeContext | null = null,
+  placeCtx: PlaceContext | null = null,
+): Promise<string | null> {
   if (!aiEnabled()) return null;
-  const brief = kind === "casa" && ctx ? await homeBrief(ctx) : "";
+  const brief = kind === "casa" && ctx ? await homeBrief(ctx) : kind === "lugar" && placeCtx ? placeBrief(placeCtx) : "";
   // Con contexto puede crecer: dos líneas se vuelven una descripción que inspire.
-  const maxLen = brief ? Math.max(Math.round(text.length * 1.2), 700) : Math.round(text.length * 1.2);
+  // Un negocio con texto corto también puede crecer: antes solo se pulía y parecía que «no hacía nada».
+  const maxLen = brief
+    ? Math.max(Math.round(text.length * 1.2), kind === "lugar" ? 600 : 700)
+    : Math.max(Math.round(text.length * 1.2), kind === "lugar" ? 400 : 0);
   try {
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -112,8 +141,8 @@ export async function refineText(text: string, kind: RefineKind, ctx: HomeContex
               (brief ? `${brief}\n` : "") +
               "Reglas: español de México, de tú, natural y humano, sin frases de relleno, sin signos de exclamación de anuncio, sin emojis. " +
               "Corrige ortografía y ordena las ideas. NO inventes cualidades que nadie escribió (luminosa, tranquila, remodelada…): si no está en el texto ni en los datos de arriba, no va. " +
-              (brief
-                ? `Puede crecer para que inspire, hasta ${maxLen} caracteres. `
+              (brief || kind === "lugar"
+                ? `Puede crecer para que inspire y se entienda, hasta ${maxLen} caracteres, pero solo con lo que ya está escrito o en los datos de arriba. `
                 : "Largo parecido al original (máximo 20% más). ") +
               "Devuelve solo el texto final, sin comillas.",
           },

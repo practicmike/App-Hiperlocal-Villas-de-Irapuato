@@ -120,6 +120,10 @@ input.t:focus,textarea.t:focus{border-color:var(--gold);outline:none}
 .opt b{font-size:17px}.opt span{font-size:14px;color:var(--muted)}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .checks span{padding:6px 12px;border-radius:999px;border:1px solid #ffffff22;font-size:13px;color:var(--muted)}
+.refine{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px;padding:0 16px;border-radius:999px;border:1.5px solid #c38cf388;background:transparent;color:#c38cf3;font-weight:800;font-size:15px}
+.refine[disabled]{opacity:.45}
+.refmsg{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.refmsg.bad{color:#ffabab;font-weight:700}
 .checks span.ok{background:#50e3c222;border-color:transparent;color:var(--aqua);font-weight:700}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ffoot{padding:12px max(5vw,16px) calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;border-top:1px solid #ffffff12}
@@ -385,6 +389,11 @@ const flow = document.getElementById("flow");
 const fin = document.getElementById("fin");
 const ffoot = document.getElementById("ffoot");
 const KEY = "orbitu_fundador";
+// «Refinar con IA» solo dentro de la app (usa su API) y si la IA está encendida.
+let AI = false;
+if (location.pathname.startsWith("/fundadores")) {
+  fetch("/api/creator").then((r) => (r.ok ? r.json() : null)).then((c) => { AI = !!c?.aiEnabled; }).catch(() => {});
+}
 let d = { nombre: "", giro: "", donde: "", historia: "", dias: [], abre: "", cierra: "", domicilio: null, menu: null, regalo: "", tuNombre: "", wa: "", waNeg: "", mismo: true, pagos: [] };
 try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
@@ -423,14 +432,44 @@ const STEPS = [
   },
   {
     t: "Cuéntanos cómo es",
-    lead: "Como se lo contarías a un vecino que nunca ha ido. Después lo pulimos juntos.",
+    lead: "Como se lo contarías a un vecino que nunca ha ido: qué haces, qué te hace distinto y para quién es. Escribe lo que quieras; entre mejor describas tu negocio, mejores matches vas a conseguir cuando un vecino busque algo como lo tuyo.",
     html: () => `<textarea class="t" id="historia" maxlength="1200" placeholder="Hacemos tacos al pastor desde 2015 con la receta de mi papá. La tortilla es hecha a mano y llevamos a domicilio dentro de Villas…">${esc(d.historia)}</textarea>
-      <div class="checks" id="checks"></div>`,
+      <div class="checks" id="checks"></div>
+      ${AI ? `<button type="button" class="refine" id="refine">✨ Refinar con IA</button><button type="button" class="refine" id="undo" hidden style="border-color:transparent;color:var(--muted)">↩ Deshacer</button><span class="refmsg" id="refmsg"></span>` : ""}`,
     bind: () => {
       const ta = fin.querySelector("#historia"), ch = fin.querySelector("#checks");
       const paint = () => (ch.innerHTML = CHECKS.map(([l, r]) => `<span class="${r.test(d.historia) ? "ok" : ""}">${r.test(d.historia) ? "✓ " : ""}${l}</span>`).join(""));
-      ta.oninput = (e) => { d.historia = e.target.value; save(); paint(); };
+      const rb = fin.querySelector("#refine"), ub = fin.querySelector("#undo"), rm = fin.querySelector("#refmsg");
+      const ready = () => {
+        if (!rb) return;
+        const short = d.historia.trim().length < 10;
+        rb.disabled = short;
+        rm.className = "refmsg";
+        rm.textContent = short ? "Escribe al menos una frase y la IA te ayuda a pulirla, sin inventar nada." : "";
+      };
+      ta.oninput = (e) => { d.historia = e.target.value; save(); paint(); ready(); };
       paint();
+      ready();
+      let before = null;
+      if (rb) rb.onclick = async () => {
+        rb.disabled = true; rb.textContent = "✨ Refinando…"; rm.className = "refmsg"; rm.textContent = "";
+        try {
+          const r = await fetch("/api/ai/refine", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              text: d.historia.trim().slice(0, 2000), kind: "lugar",
+              placeContext: { name: d.nombre.trim() || "Mi negocio", category: d.giro || null, kind: d.donde.startsWith("Trabajo") ? "oficio" : "comercio", outsideVillas: d.donde.startsWith("Soy vecino") },
+            }),
+          });
+          const j = await r.json().catch(() => null);
+          if (!r.ok || !j?.text) throw new Error(j?.message || "No pude refinarlo. Intenta otra vez.");
+          before = d.historia; d.historia = j.text; ta.value = j.text; save(); paint();
+          ub.hidden = false; rm.textContent = "Revísalo y cámbiale lo que no suene a ti.";
+        } catch (e) { rm.className = "refmsg bad"; rm.textContent = e.message; }
+        rb.textContent = "✨ Refinar con IA"; rb.disabled = d.historia.trim().length < 10;
+      };
+      if (ub) ub.onclick = () => { if (before === null) return; d.historia = before; ta.value = before; before = null; save(); paint(); ub.hidden = true; rm.textContent = ""; };
     },
     ok: () => (d.historia.trim().length < 30 ? "Cuéntanos un poco más (una o dos frases)." : ""),
   },
@@ -516,17 +555,26 @@ const requestAccess = async () => {
     ? Array.from({ length: 7 }, (_, i) => (d.dias.some((x) => DIA_IDX[x] === i) ? { open: d.abre, close: d.cierra } : null))
     : null;
   const where = d.donde.startsWith("Soy vecino") ? "fuera" : d.donde.startsWith("Trabajo") ? "servicio" : "dentro";
+  // Un solo registro: negocio + tu cuenta de vecino (a Mike le llega un solo aviso y lo aprueba en un paso).
   try {
-    await fetch("/api/founders/apply", {
+    const r = await fetch("/api/founders/apply", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         business: d.nombre.trim(), giro: d.giro, where, story: d.historia.trim(), hours,
         delivers: d.domicilio === "Sí" ? true : d.domicilio === "No" ? false : null,
         welcomeOffer: d.regalo.trim() || null, contactName: d.tuNombre.trim(), whatsapp: bizWa(), payments: d.pagos,
+        ownerPhone: d.wa.replace(/\D/g, ""),
       }),
     });
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    if (j && j.residentPending !== undefined && j.residentPending !== null) {
+      state.textContent = j.residentPending ? "Ya estás en mi lista de vecinos por aprobar." : "Tu WhatsApp ya es de un vecino de OrbiTú: entra con tu llave de siempre y ahí verás tu negocio.";
+      try { localStorage.setItem(key, "1"); } catch {}
+      return;
+    }
   } catch { /* igual te llega todo por WhatsApp */ }
+  // Respaldo (API anterior o sin respuesta): pide la cuenta de vecino por separado.
   try {
     const r = await fetch("/api/auth/request", {
       method: "POST",
@@ -560,6 +608,7 @@ const final = () => {
         <li>Me mandas tu registro con el botón de abajo.</li>
         <li>Te mando tu llave de vecino por WhatsApp.</li>
         <li>La abres: entras a OrbiTú como vecino y te sale el botón para instalarla en tu celular.</li>
+        <li>Con esa misma cuenta entras a tu negocio: la tiendita 🏪 arriba en el inicio.</li>
       </ol>
       <p class="hint" id="reqstate"></p>
       <a class="btn ghost" href="${APP}/" target="_top" rel="noopener">Échale un ojo a OrbiTú</a>

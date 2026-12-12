@@ -21,6 +21,7 @@ import { ArrowLeft, Bell, Bookmark, Gift, Check, Heart, Sparkles, ChevronDown, C
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { MeSheet } from "@/components/MeSheet";
+import { BusinessDoor } from "@/components/MyBusinesses";
 import { expiresLabel } from "@/lib/passes";
 import { Intro, introSeen } from "@/components/Intro";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -380,6 +381,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
           <header className="pt-safe relative z-10 mx-auto flex w-full max-w-lg items-center gap-2 px-4 pt-3">
             <NeonWordmark on={neon.on} flick={neon.flick} onToggle={neon.toggle} />
             {bell}
+            {!guest && <BusinessDoor onMany={() => setMeOpen(true)} />}
             <CreatorAvatar creator={creator} onClick={() => setCreatorOpen(true)} />
           </header>
           <NoticesBar notices={notices} onOpen={() => setNoticesOpen("ver")} />

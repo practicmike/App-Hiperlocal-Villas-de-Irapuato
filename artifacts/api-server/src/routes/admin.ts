@@ -24,6 +24,7 @@ import { catalogItemsTable,
 } from "@workspace/db";
 import {
   AdminApproveResidentParams,
+  AdminWelcomeFounderParams,
   AdminRegenerateKeyParams,
   AdminBlockResidentParams,
   AdminCreateInviteBody,
@@ -73,6 +74,7 @@ import { embedMany, suggestConstellation } from "../lib/ai";
 import { placeEmbeddingText } from "../lib/search-core";
 import { logger } from "../lib/logger";
 import { buildKpis } from "../lib/kpis";
+import { ownedByMany, ownedDto, placesOwnedBy } from "../lib/owners";
 
 const router: IRouter = Router();
 router.use("/admin", requireAdmin);
@@ -213,6 +215,7 @@ router.get("/admin/residents", async (_req, res) => {
     .from(accessKeysTable)
     .where(isNull(accessKeysTable.revokedAt));
   const keyBy = new Map(keys.map((k) => [k.residentId, k]));
+  const owned = await ownedByMany(rows.map(({ r }) => r));
   res.json(
     rows.map(({ r, inviterName }) => ({
       id: r.id,
@@ -227,6 +230,7 @@ router.get("/admin/residents", async (_req, res) => {
       keyStatus: !keyBy.has(r.id) ? "none" : keyBy.get(r.id)!.firstUsedAt ? "used" : "unused",
       keyUsedAt: keyBy.get(r.id)?.firstUsedAt?.toISOString() ?? null,
       keyRejectedAttempts: keyBy.get(r.id)?.rejectedAttempts ?? 0,
+      businesses: (owned.get(r.id) ?? []).map(ownedDto),
     })),
   );
 });
@@ -284,6 +288,44 @@ router.post("/admin/residents/:id/approve", async (req, res) => {
     return;
   }
   res.json(key);
+});
+
+/**
+ * Fundador (vecino + negocio): un solo paso y un solo WhatsApp.
+ * Aprueba al vecino, publica sus negocios «Por revisar» y los liga a su cuenta,
+ * así entra a su negocio desde su cuenta personal sin otro link.
+ */
+router.post("/admin/residents/:id/welcome", async (req, res) => {
+  const { id } = AdminWelcomeFounderParams.parse(req.params);
+  const [r] = await db.select().from(residentsTable).where(eq(residentsTable.id, id));
+  if (!r) {
+    res.status(404).json({ message: "Vecino no encontrado." });
+    return;
+  }
+  if (r.status !== "pending") {
+    // Ya tiene su llave: generar otra le cerraría la sesión. Su negocio se publica desde su ficha
+    // y él entra desde su cuenta (tiendita arriba en el inicio).
+    res.status(400).json({ message: r.status === "blocked" ? "Este vecino está bloqueado." : "Ya es vecino: publica su negocio desde su ficha y avísale que entra desde su cuenta." });
+    return;
+  }
+  await db.update(residentsTable).set({ status: "approved", approvedAt: r.approvedAt ?? new Date() }).where(eq(residentsTable.id, id));
+  const owned = await placesOwnedBy(r);
+  const published = [];
+  for (const p of owned) {
+    const [saved] = await db
+      .update(placesTable)
+      .set({
+        ownerResidentId: r.id,
+        ...(p.pendingReview && { pendingReview: false, active: true }),
+        updatedAt: new Date(),
+      })
+      .where(eq(placesTable.id, p.id))
+      .returning();
+    const slug = await ensureSlug(saved!).catch(() => saved!.slug);
+    published.push(ownedDto({ ...saved!, slug }));
+  }
+  const key = await keyResponse(id);
+  res.json({ ...key!, businesses: published });
 });
 
 /** Teléfono perdido o link compartido por error: llave nueva, la anterior deja de servir. */

@@ -274,6 +274,8 @@ export interface MerchantMe {
   receivedThisMonth: number;
   /** El link es de una casa (venta o renta), no de un comercio */
   isProperty: boolean;
+  /** Ya tiene foto (la primera es la portada de la vista previa al compartir) */
+  hasCover: boolean;
 }
 
 export interface MemberLookup {
@@ -1063,6 +1065,17 @@ export const AdminResidentKeyStatus = {
   used: 'used',
 } as const;
 
+export interface OwnedBusiness {
+  id: string;
+  name: string;
+  pendingReview: boolean;
+  active: boolean;
+  /** @nullable */
+  slug: string | null;
+  /** Comercio a domicilio a Villas (puede cargar catálogo) */
+  canCatalog: boolean;
+}
+
 export interface AdminResident {
   id: string;
   name: string;
@@ -1082,6 +1095,15 @@ export interface AdminResident {
   keyUsedAt: string | null;
   /** Intentos de abrir su llave después de usada (posible reenvío) */
   keyRejectedAttempts: number;
+  /** Negocios de los que es dueño */
+  businesses: OwnedBusiness[];
+}
+
+export interface MyBusiness {
+  id: string;
+  name: string;
+  active: boolean;
+  isProperty: boolean;
 }
 
 export interface AccessKey {
@@ -1089,6 +1111,8 @@ export interface AccessKey {
   token: string;
   phone: string;
   name: string;
+  /** Negocios que se publicaron junto con su alta (mensaje de bienvenida único) */
+  businesses?: OwnedBusiness[];
 }
 
 export interface Invite {
@@ -1695,6 +1719,36 @@ export interface RefineHomeContext {
   builtM2?: number | null;
 }
 
+/**
+ * @nullable
+ */
+export type RefinePlaceContextKind = typeof RefinePlaceContextKind[keyof typeof RefinePlaceContextKind] | null;
+
+
+export const RefinePlaceContextKind = {
+  comercio: 'comercio',
+  oficio: 'oficio',
+} as const;
+
+/**
+ * Solo negocios. Lo que ya sabemos del negocio, para escribir con ese enfoque.
+ */
+export interface RefinePlaceContext {
+  /** @maxLength 80 */
+  name: string;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  category?: string | null;
+  /** @nullable */
+  kind?: RefinePlaceContextKind;
+  /** @nullable */
+  delivers?: boolean | null;
+  /** @nullable */
+  outsideVillas?: boolean | null;
+}
+
 export interface RefineInput {
   /**
      * @minLength 10
@@ -1703,6 +1757,7 @@ export interface RefineInput {
   text: string;
   kind: RefineInputKind;
   context?: RefineHomeContext;
+  placeContext?: RefinePlaceContext;
 }
 
 export interface RefineResult {
@@ -1858,6 +1913,12 @@ export interface FounderApplication {
      * @maxLength 20
      */
   whatsapp: string;
+  /**
+     * WhatsApp personal del fundador; si llega, también queda como vecino pendiente (un solo aviso)
+     * @maxLength 20
+     * @nullable
+     */
+  ownerPhone?: string | null;
 }
 
 export type BusinessRequestWhere = typeof BusinessRequestWhere[keyof typeof BusinessRequestWhere];
@@ -1913,6 +1974,11 @@ export interface BusinessRequest {
 export interface FounderApplied {
   /** @nullable */
   placeId: string | null;
+  /**
+     * true = su cuenta de vecino quedó por aprobar; false = ya era vecino; null = no mandó su WhatsApp personal
+     * @nullable
+     */
+  residentPending?: boolean | null;
 }
 
 export type MerchantProfilePaymentsItem = typeof MerchantProfilePaymentsItem[keyof typeof MerchantProfilePaymentsItem];

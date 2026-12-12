@@ -21,6 +21,8 @@ export function SharedPlacePage({ slug, me, creator }: { slug: string; me: Me | 
     query: { queryKey: getGetSharedPlaceQueryKey(slug), retry: false },
   });
   const { data: universe } = useGetUniverse();
+  // ?de=vecino: lo compartió un vecino, no el negocio (la vista previa también lo dice).
+  const fromNeighbor = new URLSearchParams(window.location.search).get("de") === "vecino";
   const cById = useMemo(() => byId(placeConstellations(universe?.constellations ?? [])), [universe]);
 
   if (isLoading) return <Shell><p className="text-center text-muted">Cargando…</p></Shell>;
@@ -45,6 +47,9 @@ export function SharedPlacePage({ slug, me, creator }: { slug: string; me: Me | 
         </Link>
       </header>
       <main className="pb-safe relative mx-auto max-w-xl px-5 py-5">
+        {fromNeighbor && (
+          <p className="mb-3 text-center text-sm font-bold text-confianza">Un vecino de Villas te lo recomienda</p>
+        )}
         <div className="rounded-3xl border border-white/10 bg-panel/95 p-5 shadow-2xl">
           <Card
             place={place}

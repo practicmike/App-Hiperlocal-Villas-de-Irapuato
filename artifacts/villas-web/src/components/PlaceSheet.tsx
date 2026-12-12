@@ -321,7 +321,7 @@ export function Card({
         </button>
       )}
 
-      {place.slug && <ShareButton slug={place.slug} name={place.name} />}
+      {place.slug && <ShareButton slug={place.slug} name={place.name} teaser={place.description} />}
 
       {isAdmin && (
         <Link href={`/panel?editar=${place.id}`} className="flex items-center gap-1.5 pb-2 text-xs text-primary">
@@ -623,26 +623,83 @@ function GuestContact({
   );
 }
 
-/** Compartir la estrella con su link público (en el celular abre el menú de compartir). */
-export function ShareButton({ slug, name }: { slug: string; name: string }) {
+/** Primera frase de una descripción, para que el mensaje al compartir antoje. */
+export function shareTeaser(text: string | null | undefined, max = 140): string {
+  const clean = (text ?? "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return end > 50 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+}
+
+/**
+ * El texto que acompaña al link. Dos voces:
+ * - El negocio presume su lugar e invita a escribirle.
+ * - Un vecino lo recomienda (la vista previa también dice «Te recomiendan…»).
+ * La foto de portada la pone la vista previa del link, no este texto.
+ */
+export function shareMessage(o: { from: "negocio" | "vecino"; name: string; teaser?: string | null; welcome?: string | null; delivers?: boolean }) {
+  const t = shareTeaser(o.teaser);
+  if (o.from === "negocio") {
+    return [
+      `✨ ${o.name} ya está en OrbiTú Villas, la guía de vecinos de Villas de Irapuato.`,
+      t && `«${t}»`,
+      o.welcome ? `🎁 Si llegas por OrbiTú: ${o.welcome}.` : o.delivers ? "🛵 Llevamos a domicilio dentro de Villas." : "",
+      "Mira nuestras fotos y escríbenos directo 👇",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  return [`Te paso ${o.name} 👌 Lo encontré en OrbiTú Villas, la guía de vecinos de Villas.`, t && `«${t}»`, "Aquí lo ves 👇"]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Compartir el lugar con su link público (en el celular abre el menú de compartir). */
+export function ShareButton({
+  slug,
+  name,
+  from = "vecino",
+  teaser,
+  welcome,
+  delivers,
+  label,
+  big = false,
+}: {
+  slug: string;
+  name: string;
+  /** Quién comparte: cambia el texto y la vista previa del link. */
+  from?: "negocio" | "vecino";
+  teaser?: string | null;
+  welcome?: string | null;
+  delivers?: boolean;
+  label?: string;
+  big?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
-  const url = `${window.location.origin}${import.meta.env.BASE_URL}e/${slug}`;
+  const url = `${window.location.origin}${import.meta.env.BASE_URL}e/${slug}${from === "vecino" ? "?de=vecino" : ""}`;
+  const text = shareMessage({ from, name, teaser, welcome, delivers });
   return (
     <button
       type="button"
       onClick={async () => {
         const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
         if (nav.share) {
-          await nav.share({ title: name, text: `${name} en la guía de Villas`, url }).catch(() => {});
+          await nav.share({ title: name, text, url }).catch(() => {});
         } else {
-          await navigator.clipboard?.writeText(url).catch(() => {});
+          await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         }
       }}
-      className="flex items-center gap-1.5 pb-2 text-xs font-bold text-muted"
+      className={
+        big
+          ? "flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-confianza px-4 font-black text-space"
+          : "flex items-center gap-1.5 pb-2 text-xs font-bold text-muted"
+      }
     >
-      <Share2 size={14} /> {copied ? "Link copiado" : "Compartir"}
+      <Share2 size={big ? 18 : 14} /> {copied ? "Mensaje y link copiados" : (label ?? "Compartir")}
     </button>
   );
 }

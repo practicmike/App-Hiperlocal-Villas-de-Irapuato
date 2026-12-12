@@ -231,6 +231,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /me/businesses:
+    get:
+      operationId: listMyBusinesses
+      tags: [auth]
+      summary: Negocios de los que este vecino es dueño (entra directo a su modo comercio)
+      responses:
+        "200":
+          description: Sus negocios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MyBusiness"
+  /me/businesses/{id}/open:
+    post:
+      operationId: openMyBusiness
+      tags: [auth]
+      summary: Abre el modo comercio de su negocio en este teléfono, sin link (Mike puede abrir cualquiera)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Modo comercio abierto
+        "403":
+          description: No es su negocio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   # -------------------------------------------------------------- comercio
   /merchant/login:
     post:
@@ -1169,6 +1200,20 @@ paths:
       responses:
         "200":
           description: Llave generada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessKey"
+  /admin/residents/{id}/welcome:
+    post:
+      operationId: adminWelcomeFounder
+      tags: [admin]
+      summary: Aprobar al vecino y publicar sus negocios por revisar, para mandar un solo WhatsApp
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Llave generada y negocios publicados
           content:
             application/json:
               schema:
@@ -2170,7 +2215,10 @@ components:
         isProperty:
           type: boolean
           description: El link es de una casa (venta o renta), no de un comercio
-      required: [placeId, placeName, welcomeOffer, todayVisits, totalVisits, neighbors, recent, kind, news, slug, sentThisMonth, receivedThisMonth, isProperty]
+        hasCover:
+          type: boolean
+          description: Ya tiene foto (la primera es la portada de la vista previa al compartir)
+      required: [placeId, placeName, welcomeOffer, todayVisits, totalVisits, neighbors, recent, kind, news, slug, sentThisMonth, receivedThisMonth, isProperty, hasCover]
     MerchantRecentVisit:
       type: object
       properties:
@@ -3141,7 +3189,41 @@ components:
         keyRejectedAttempts:
           type: integer
           description: Intentos de abrir su llave después de usada (posible reenvío)
-      required: [id, name, phone, zone, role, status, invitedBy, inviteCode, createdAt, keyStatus, keyUsedAt, keyRejectedAttempts]
+        businesses:
+          type: array
+          description: Negocios de los que es dueño
+          items:
+            $ref: "#/components/schemas/OwnedBusiness"
+      required: [id, name, phone, zone, role, status, invitedBy, inviteCode, createdAt, keyStatus, keyUsedAt, keyRejectedAttempts, businesses]
+    OwnedBusiness:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pendingReview:
+          type: boolean
+        active:
+          type: boolean
+        slug:
+          type: [string, "null"]
+        canCatalog:
+          type: boolean
+          description: Comercio a domicilio a Villas (puede cargar catálogo)
+      required: [id, name, pendingReview, active, slug, canCatalog]
+    MyBusiness:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        active:
+          type: boolean
+        isProperty:
+          type: boolean
+      required: [id, name, active, isProperty]
     AccessKey:
       type: object
       properties:
@@ -3152,6 +3234,11 @@ components:
           type: string
         name:
           type: string
+        businesses:
+          type: array
+          description: Negocios que se publicaron junto con su alta (mensaje de bienvenida único)
+          items:
+            $ref: "#/components/schemas/OwnedBusiness"
       required: [token, phone, name]
     Invite:
       type: object
@@ -3871,7 +3958,27 @@ components:
           enum: [busqueda, casa, lugar]
         context:
           $ref: "#/components/schemas/RefineHomeContext"
+        placeContext:
+          $ref: "#/components/schemas/RefinePlaceContext"
       required: [text, kind]
+    RefinePlaceContext:
+      type: object
+      description: Solo negocios. Lo que ya sabemos del negocio, para escribir con ese enfoque.
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        category:
+          type: [string, "null"]
+          maxLength: 80
+        kind:
+          type: [string, "null"]
+          enum: [comercio, oficio, null]
+        delivers:
+          type: [boolean, "null"]
+        outsideVillas:
+          type: [boolean, "null"]
+      required: [name]
     RefineHomeContext:
       type: object
       description: Solo casas. Lo capturado en el editor, para que el texto no repita datos ni invente.
@@ -4061,6 +4168,10 @@ components:
           type: string
           minLength: 10
           maxLength: 20
+        ownerPhone:
+          type: [string, "null"]
+          maxLength: 20
+          description: WhatsApp personal del fundador; si llega, también queda como vecino pendiente (un solo aviso)
       required: [business, giro, where, story, hours, delivers, welcomeOffer, contactName, whatsapp]
     BusinessRequest:
       type: object
@@ -4105,6 +4216,9 @@ components:
       properties:
         placeId:
           type: [string, "null"]
+        residentPending:
+          type: [boolean, "null"]
+          description: true = su cuenta de vecino quedó por aprobar; false = ya era vecino; null = no mandó su WhatsApp personal
       required: [placeId]
     MerchantProfile:
       type: object

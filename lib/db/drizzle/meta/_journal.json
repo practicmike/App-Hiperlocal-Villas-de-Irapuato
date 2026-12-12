@@ -162,6 +162,13 @@
       "when": 1796171934148,
       "tag": "0022_negocio_invitado",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797106304348,
+      "tag": "0023_negocio_dueno",
+      "breakpoints": true
     }
   ]
 }

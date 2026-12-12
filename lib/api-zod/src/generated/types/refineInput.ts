@@ -7,6 +7,7 @@
  */
 import type { RefineHomeContext } from './refineHomeContext';
 import type { RefineInputKind } from './refineInputKind';
+import type { RefinePlaceContext } from './refinePlaceContext';
 
 export interface RefineInput {
   /**
@@ -16,4 +17,5 @@ export interface RefineInput {
   text: string;
   kind: RefineInputKind;
   context?: RefineHomeContext;
+  placeContext?: RefinePlaceContext;
 }
