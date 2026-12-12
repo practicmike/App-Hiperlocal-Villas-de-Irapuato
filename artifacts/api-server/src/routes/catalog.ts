@@ -83,6 +83,13 @@ router.post("/merchant/catalog/items", requireMerchant, rateLimit("catalog-add",
   res.status(201).json(await merchantCatalog(p));
 });
 
+/** Borrar todo para volver a cargar el catálogo. Envío y depósito no se tocan. */
+router.delete("/merchant/catalog/items", requireMerchant, async (req, res) => {
+  const p = req.merchantPlace!;
+  await db.delete(catalogItemsTable).where(eq(catalogItemsTable.placeId, p.id));
+  res.json(await merchantCatalog(p));
+});
+
 router.put("/merchant/catalog/items/:id", requireMerchant, async (req, res) => {
   const { id } = MerchantUpdateCatalogItemParams.parse(req.params);
   const b = MerchantUpdateCatalogItemBody.parse(req.body);

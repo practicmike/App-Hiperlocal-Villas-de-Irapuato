@@ -638,6 +638,48 @@ export const MerchantAddCatalogItemsResponse = zod.object({
 })
 
 
+/**
+ * @summary Borra todos los productos para volver a cargar el catálogo (envío y depósito se quedan)
+ */
+export const merchantClearCatalogResponseRulesDeliveryFeeMin = 0;
+export const merchantClearCatalogResponseRulesDeliveryFeeMax = 5000;
+
+export const merchantClearCatalogResponseRulesDeliveryFreeFromMin = 0;
+export const merchantClearCatalogResponseRulesDeliveryFreeFromMax = 100000;
+
+export const merchantClearCatalogResponseRulesDepositOneAmountMax = 5000;
+
+export const merchantClearCatalogResponseRulesDepositOneUnitMax = 30;
+
+
+
+export const MerchantClearCatalogResponse = zod.object({
+  "enabled": zod.boolean().describe('Solo negocios con servicio a domicilio dentro de Villas'),
+  "aiEnabled": zod.boolean(),
+  "max": zod.number().int(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "section": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number().int().nullable(),
+  "available": zod.boolean(),
+  "packSize": zod.number().int().nullable()
+})),
+  "rules": zod.object({
+  "delivery": zod.object({
+  "mode": zod.enum(['sin_definir', 'gratis', 'fijo', 'confirma']).describe('gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)'),
+  "fee": zod.number().int().min(merchantClearCatalogResponseRulesDeliveryFeeMin).max(merchantClearCatalogResponseRulesDeliveryFeeMax).nullable(),
+  "freeFrom": zod.number().int().min(merchantClearCatalogResponseRulesDeliveryFreeFromMin).max(merchantClearCatalogResponseRulesDeliveryFreeFromMax).nullable()
+}),
+  "deposit": zod.union([zod.object({
+  "amount": zod.number().int().min(1).max(merchantClearCatalogResponseRulesDepositOneAmountMax),
+  "unit": zod.string().min(1).max(merchantClearCatalogResponseRulesDepositOneUnitMax).describe('botella, frasco, garrafón…')
+}).describe('Depósito por envase retornable; solo se cobra en el primer pedido.'),zod.null()])
+}).describe('Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.')
+})
+
+
 export const MerchantUpdateCatalogItemParams = zod.object({
   "id": zod.coerce.string().uuid()
 })

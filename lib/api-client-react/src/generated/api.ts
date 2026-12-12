@@ -2448,6 +2448,80 @@ export const useMerchantAddCatalogItems = <TError = ErrorType<unknown>,
       return useMutation(getMerchantAddCatalogItemsMutationOptions(options));
     }
 
+export const getMerchantClearCatalogUrl = () => {
+
+
+
+
+  return `/api/merchant/catalog/items`
+}
+
+/**
+ * @summary Borra todos los productos para volver a cargar el catálogo (envío y depósito se quedan)
+ */
+export const merchantClearCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<MerchantCatalog> => {
+
+  return customFetch<MerchantCatalog>(getMerchantClearCatalogUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getMerchantClearCatalogMutationKey = () => ['merchantClearCatalog'] as const;
+
+export const getMerchantClearCatalogMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantClearCatalog>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantClearCatalog>>, TError,void, TContext> => {
+
+const mutationKey = getMerchantClearCatalogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantClearCatalog>>, void> = () => {
+
+
+          return  merchantClearCatalog(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantClearCatalogMutationResult = NonNullable<Awaited<ReturnType<typeof merchantClearCatalog>>>
+
+    export type MerchantClearCatalogMutationError = ErrorType<unknown>
+
+
+    /**
+ * @summary Borra todos los productos para volver a cargar el catálogo (envío y depósito se quedan)
+ */
+export const useMerchantClearCatalog = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantClearCatalog>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantClearCatalog>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getMerchantClearCatalogMutationOptions(options));
+    }
+
 export const getMerchantUpdateCatalogItemUrl = (id: string,) => {
 
 
