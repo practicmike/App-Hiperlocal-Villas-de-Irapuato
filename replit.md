@@ -99,6 +99,8 @@ pnpm workspaces · Node 24 · TypeScript 5.9 · Express 5 · Postgres + Drizzle 
 - **8 categorías por necesidad** (`lib/categories-core.ts`, con pruebas): Antojos, Tu casa, Niños y escuela, Salud y bienestar, Belleza y cuidado, Mascotas, Mandados y Hecho en Villas (+ «Tu lugar en Villas» aparte). Panel → Categorías → «Usar las 8 categorías por necesidad»: propone dónde va cada lugar (por giro, nombre y descripción), corriges y aplicas; las viejas que quedan vacías se borran. Máximo 10 categorías.
 - **Ideas tomadas de Web3, sin blockchain**: (1) *prueba de visita*: la recomendación dice si quien recomienda sí fue (visita con credencial); (2) *sellos que no se compran* (`lib/badges-core.ts`): Fundador, Favorito del barrio, Pasa vecinos, Recomendado de verdad (negocios) y Vecino fundador, Explorador, Puente, Voz del barrio (vecinos), calculados de datos reales; (3) *libro abierto* de «Te lo paso» del mes en el modo comercio (`/merchant/ledger`, sin nombres de vecinos); (4) *consenso*: sin resultados dice cuántos vecinos más lo buscaron, y Panel → Búsquedas muestra «Qué falta en Villas» (`lib/missing-core.ts`).
 
+- **Temporadas (primer experimento: Navidad)**, `src/components/temporadas/Navidad.tsx` + `navidad.css`. Del 12 dic al 6 ene (hora CDMX) aparece una estrella amarilla en el cielo del inicio; tocarla prende ~9 s de foquitos, nieve, trineo y el neón rojo/verde, y se apaga solo. Prueba fuera de temporada con `?navidad=1`. Apagar: `NAVIDAD_ACTIVA = false`.
+
 ## Cómo se escribe en OrbiTú
 
 - Español de México, de tú con todos (vecinos, visitantes, comercios, quien ofrece casa).
