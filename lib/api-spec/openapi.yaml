@@ -612,6 +612,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MerchantPhotos"
+  /merchant/photos/order:
+    put:
+      operationId: merchantReorderPhotos
+      tags: [merchant]
+      summary: El negocio acomoda sus fotos (la primera es la portada)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorderRequest"
+      responses:
+        "200":
+          description: Fotos en su nuevo orden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantPhotos"
   /admin/news:
     get:
       operationId: adminListNews

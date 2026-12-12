@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState } from "react";
 /**
  * Sello de OrbiTú (easter egg en «Quién hizo esto»).
  * Se adelanta a la crítica: la plataforma se hizo con IA, la comunidad la hacen personas.
- * Al tocarlo gira el anillo y en el centro aparece un saludo de vecino por unos segundos.
+ * Al tocarlo gira el anillo, el sello crece un momento para que se lea y en el
+ * centro aparece un saludo de vecino; luego regresa a su tamaño.
  */
 
 const VERDE = "#50e3c2";
@@ -77,13 +78,17 @@ export function SelloOrbitu({ size = 128 }: { size?: number }) {
     timer.current = window.setTimeout(() => setSaludo(null), 3500);
   };
 
-  const y0 = saludo ? 70 - (saludo.length - 1) * 6.5 + 3.5 : 70;
+  // El saludo se ajusta al centro: entre más larga la línea, más chica la letra.
+  const largo = saludo ? Math.max(...saludo.map((l) => l.length)) : 0;
+  const fs = saludo ? Math.min(12.5, 64 / (largo * 0.56)) : 12;
+  const alto = fs * 1.15;
+  const y0 = saludo ? 70 - ((saludo.length - 1) * alto) / 2 + fs * 0.35 : 70;
 
   return (
     <button
       type="button"
       onClick={tocar}
-      className="sello-orbitu mx-auto block rounded-full"
+      className={`sello-orbitu relative mx-auto block rounded-full ${saludo ? "sello-grande" : ""}`}
       aria-label="Plataforma hecha con IA, comunidad hecha por personas. Tócalo."
     >
       <svg viewBox="0 0 140 140" width={size} height={size} aria-hidden>
@@ -103,16 +108,16 @@ export function SelloOrbitu({ size = 128 }: { size?: number }) {
           <circle cx="91" cy="62.5" r="2.8" fill={VERDE} />
         </g>
         <text
-          className="sello-fade"
+          className="sello-fade sello-saludo"
           x="70"
           textAnchor="middle"
-          fontSize="10"
-          fontWeight="700"
-          fill="#ffffff"
+          fontSize={fs}
+          fontWeight="900"
+          letterSpacing="-0.2"
           style={{ opacity: saludo ? 1 : 0 }}
         >
           {saludo?.map((l, k) => (
-            <tspan key={k} x="70" y={y0 + k * 13}>
+            <tspan key={k} x="70" y={y0 + k * alto} fill={k === saludo.length - 1 ? VERDE : "#ffffff"}>
               {l}
             </tspan>
           ))}

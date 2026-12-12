@@ -1,4 +1,5 @@
 import { BadgeRow } from "@/components/Badges";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { useState } from "react";
 import { expiresLabel } from "@/lib/passes";
 import { useQueryClient } from "@tanstack/react-query";
@@ -379,23 +380,34 @@ function Complaint({ placeId, creatorName }: { placeId: string; creatorName: str
   );
 }
 
-/** Fotos deslizables; la primera es la portada. */
+/** Fotos deslizables; la primera es la portada. Al tocar una se abre en grande. */
 function Photos({ photos, name }: { photos: PlaceDetail["photos"]; name: string }) {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const [open, setOpen] = useState<number | null>(null);
   return (
-    <div className="-mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
-      {photos.map((p, i) => (
-        <img
-          key={p.id}
-          src={`${base}${p.url}`}
-          alt={i === 0 ? name : `${name}, foto ${i + 1}`}
-          loading={i === 0 ? "eager" : "lazy"}
-          width={p.width}
-          height={p.height}
-          className={`aspect-[4/3] max-h-[38vh] shrink-0 snap-center rounded-2xl bg-space-2 object-cover ${photos.length === 1 ? "w-full" : "w-[85%]"}`}
-        />
-      ))}
-    </div>
+    <>
+      <div className="-mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+        {photos.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setOpen(i)}
+            aria-label={i === 0 ? `Ver foto de ${name} en grande` : `Ver foto ${i + 1} en grande`}
+            className={`shrink-0 snap-center ${photos.length === 1 ? "w-full" : "w-[85%]"}`}
+          >
+            <img
+              src={`${base}${p.url}`}
+              alt={i === 0 ? name : `${name}, foto ${i + 1}`}
+              loading={i === 0 ? "eager" : "lazy"}
+              width={p.width}
+              height={p.height}
+              className="aspect-[4/3] max-h-[38vh] w-full rounded-2xl bg-space-2 object-cover"
+            />
+          </button>
+        ))}
+      </div>
+      {open !== null && <PhotoViewer photos={photos} start={open} name={name} onClose={() => setOpen(null)} />}
+    </>
   );
 }
 

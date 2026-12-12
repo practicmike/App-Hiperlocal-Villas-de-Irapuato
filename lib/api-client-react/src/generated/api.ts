@@ -2992,6 +2992,94 @@ export const useMerchantSetCoverPhoto = <TError = ErrorType<unknown>,
       return useMutation(getMerchantSetCoverPhotoMutationOptions(options));
     }
 
+export const getMerchantReorderPhotosUrl = () => {
+
+
+
+
+  return `/api/merchant/photos/order`
+}
+
+/**
+ * @summary El negocio acomoda sus fotos (la primera es la portada)
+ */
+export const merchantReorderPhotos = async (reorderRequest: ReorderRequest, options?: Parameters<typeof customFetch>[1]): Promise<MerchantPhotos> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MerchantPhotos>(getMerchantReorderPhotosUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reorderRequest)
+  }
+);}
+
+
+
+
+
+export const getMerchantReorderPhotosMutationKey = () => ['merchantReorderPhotos'] as const;
+
+export const getMerchantReorderPhotosMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantReorderPhotos>>, TError,MerchantReorderPhotosMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantReorderPhotos>>, TError,MerchantReorderPhotosMutationVariables, TContext> => {
+
+const mutationKey = getMerchantReorderPhotosMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantReorderPhotos>>, MerchantReorderPhotosMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  merchantReorderPhotos(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantReorderPhotosMutationResult = NonNullable<Awaited<ReturnType<typeof merchantReorderPhotos>>>
+    export type MerchantReorderPhotosMutationBody = BodyType<ReorderRequest>
+    export type MerchantReorderPhotosMutationError = ErrorType<unknown>
+    export type MerchantReorderPhotosMutationVariables = {data: BodyType<ReorderRequest>}
+
+    /**
+ * @summary El negocio acomoda sus fotos (la primera es la portada)
+ */
+export const useMerchantReorderPhotos = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantReorderPhotos>>, TError,MerchantReorderPhotosMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantReorderPhotos>>,
+        TError,
+        MerchantReorderPhotosMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantReorderPhotosMutationOptions(options));
+    }
+
 export const getAdminListNewsUrl = () => {
 
 

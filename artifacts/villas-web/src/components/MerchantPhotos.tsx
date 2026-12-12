@@ -1,5 +1,6 @@
 /**
- * Fotos del negocio desde su link: el negocio sube, borra y elige su portada.
+ * Fotos del negocio desde su link: el negocio sube, borra, acomoda con flechas
+ * y elige su portada (la primera).
  */
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,9 +9,11 @@ import {
   getMerchantGetPhotosQueryKey,
   merchantDeletePhoto,
   merchantSetCoverPhoto,
+  merchantReorderPhotos,
   getGetUniverseQueryKey,
 } from "@workspace/api-client-react";
-import { ImagePlus, Images, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImagePlus, Images, Trash2 } from "lucide-react";
+import { movePhoto } from "@/lib/photo";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
 
 export function MerchantPhotos() {
@@ -26,6 +29,20 @@ export function MerchantPhotos() {
     void qc.invalidateQueries({ queryKey: getGetUniverseQueryKey() });
   };
   const full = data.photos.length >= data.max;
+
+  const move = async (i: number, dir: -1 | 1) => {
+    setErr(null);
+    const ids = movePhoto(data.photos.map((p) => p.id), i, dir);
+    // Se ve el cambio al instante; el servidor confirma el orden.
+    qc.setQueryData(getMerchantGetPhotosQueryKey(), { ...data, photos: ids.map((id) => data.photos.find((p) => p.id === id)!) });
+    try {
+      qc.setQueryData(getMerchantGetPhotosQueryKey(), await merchantReorderPhotos({ ids }));
+      void qc.invalidateQueries({ queryKey: getGetUniverseQueryKey() });
+    } catch (e) {
+      setErr((e as Error).message || "No se pudo mover la foto.");
+      refresh();
+    }
+  };
 
   const upload = async (f: File) => {
     setBusy(true);
@@ -46,7 +63,7 @@ export function MerchantPhotos() {
       <p className="flex items-center gap-2 font-black">
         <Images size={18} className="text-[#6eb5ff]" /> Fotos de tu negocio
       </p>
-      <p className="mb-3 text-xs text-muted">La primera es tu portada: es la que ven los vecinos en tu tarjeta.</p>
+      <p className="mb-3 text-xs text-muted">La primera es tu portada: es la que ven los vecinos en tu tarjeta. Acomódalas con las flechas.</p>
       <input
         ref={file}
         type="file"
@@ -71,6 +88,20 @@ export function MerchantPhotos() {
               >
                 Hacer portada
               </button>
+            )}
+            {data.photos.length > 1 && (
+              <div className="absolute bottom-1 left-1 flex gap-1">
+                {i > 0 && (
+                  <button type="button" onClick={() => void move(i, -1)} className="rounded-full bg-space/85 p-1.5" aria-label="Mover a la izquierda">
+                    <ChevronLeft size={14} />
+                  </button>
+                )}
+                {i < data.photos.length - 1 && (
+                  <button type="button" onClick={() => void move(i, 1)} className="rounded-full bg-space/85 p-1.5" aria-label="Mover a la derecha">
+                    <ChevronRight size={14} />
+                  </button>
+                )}
+              </div>
             )}
             <button
               type="button"

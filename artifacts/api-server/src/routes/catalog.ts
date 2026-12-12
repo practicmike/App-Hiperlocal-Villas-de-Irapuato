@@ -13,6 +13,7 @@ import {
   MerchantDeleteCatalogItemParams,
   MerchantDeletePhotoParams,
   MerchantSetCoverPhotoParams,
+  MerchantReorderPhotosBody,
   GetPlaceCatalogParams,
 } from "@workspace/api-zod";
 import { requireMerchant } from "../lib/merchant";
@@ -227,6 +228,25 @@ router.delete("/merchant/photos/:id", requireMerchant, notHome, async (req, res)
   const { id } = MerchantDeletePhotoParams.parse(req.params);
   await db.delete(placePhotosTable).where(and(eq(placePhotosTable.id, id), eq(placePhotosTable.placeId, req.merchantPlace!.id)));
   res.status(204).end();
+});
+
+/** El negocio acomoda sus fotos con las flechas; la primera queda de portada. */
+router.put("/merchant/photos/order", requireMerchant, notHome, async (req, res) => {
+  const { ids } = MerchantReorderPhotosBody.parse(req.body);
+  const placeId = req.merchantPlace!.id;
+  const rows = await db.select({ id: placePhotosTable.id }).from(placePhotosTable).where(eq(placePhotosTable.placeId, placeId));
+  const mine = new Set(rows.map((r) => r.id));
+  // Solo se acepta el orden completo de sus propias fotos: si algo cambió en otro teléfono, se recarga.
+  if (ids.length !== mine.size || new Set(ids).size !== ids.length || !ids.every((x) => mine.has(x))) {
+    res.status(409).json({ message: "Tus fotos cambiaron. Vuelve a intentarlo." });
+    return;
+  }
+  await db.transaction(async (tx) => {
+    for (const [position, pid] of ids.entries()) {
+      await tx.update(placePhotosTable).set({ position }).where(eq(placePhotosTable.id, pid));
+    }
+  });
+  res.json(await photosOf(placeId));
 });
 
 /** Cada negocio elige su portada: la foto elegida pasa al primer lugar y las demás conservan su orden. */

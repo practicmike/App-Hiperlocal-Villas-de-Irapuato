@@ -80,7 +80,7 @@ import {
 import { ArrowLeft, Copy, Eye, MessageCircle, Store, UserPlus } from "lucide-react";
 import { startPreview } from "@/lib/preview";
 import { FALLBACK, PALETTE, whatsappLink } from "@/lib/constellations";
-import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
+import { movePhoto, shrinkPhoto, uploadPhoto } from "@/lib/photo";
 import { NewsComposer } from "@/components/NewsComposer";
 import { KpiPanel } from "@/components/KpiPanel";
 import { AdminNotices } from "@/components/AdminNotices";
@@ -1825,7 +1825,7 @@ function PhotoManager({ placeId, highlight }: { placeId: string; highlight: bool
       <div className="flex flex-wrap gap-2">
         {photos.map((ph, i) => (
           <div key={ph.id} className="relative">
-            <img src={`${base}${ph.url}`} alt="" className={`h-20 w-20 rounded-xl object-cover ${i === 0 ? "ring-2 ring-primary" : ""}`} />
+            <img src={`${base}${ph.url}`} alt="" className={`h-24 w-24 rounded-xl object-cover ${i === 0 ? "ring-2 ring-primary" : ""}`} />
             <button
               type="button"
               aria-label="Borrar foto"
@@ -1834,14 +1834,37 @@ function PhotoManager({ placeId, highlight }: { placeId: string; highlight: bool
             >
               ✕
             </button>
-            {i > 0 && (
-              <button
-                type="button"
-                onClick={() => reorder.mutate({ id: placeId, data: { ids: [ph.id, ...photos.filter((x) => x.id !== ph.id).map((x) => x.id)] } })}
-                className="absolute inset-x-0 bottom-0 rounded-b-xl bg-black/60 py-0.5 text-[10px] font-bold"
-              >
-                Portada
-              </button>
+            {photos.length > 1 && (
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between rounded-b-xl bg-black/65 text-[11px] font-bold">
+                <button
+                  type="button"
+                  aria-label="Mover a la izquierda"
+                  disabled={i === 0 || reorder.isPending}
+                  onClick={() => reorder.mutate({ id: placeId, data: { ids: movePhoto(photos.map((x) => x.id), i, -1) } })}
+                  className="px-1.5 py-0.5 disabled:invisible"
+                >
+                  ◀
+                </button>
+                {i > 0 && (
+                  <button
+                    type="button"
+                    disabled={reorder.isPending}
+                    onClick={() => reorder.mutate({ id: placeId, data: { ids: [ph.id, ...photos.filter((x) => x.id !== ph.id).map((x) => x.id)] } })}
+                    className="text-[10px]"
+                  >
+                    Portada
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="Mover a la derecha"
+                  disabled={i === photos.length - 1 || reorder.isPending}
+                  onClick={() => reorder.mutate({ id: placeId, data: { ids: movePhoto(photos.map((x) => x.id), i, 1) } })}
+                  className="px-1.5 py-0.5 disabled:invisible"
+                >
+                  ▶
+                </button>
+              </div>
             )}
           </div>
         ))}
@@ -1850,7 +1873,7 @@ function PhotoManager({ placeId, highlight }: { placeId: string; highlight: bool
             type="button"
             disabled={!!busy}
             onClick={() => input.current?.click()}
-            className="grid h-20 w-20 place-items-center rounded-xl border border-dashed border-white/30 text-center text-xs text-muted"
+            className="grid h-24 w-24 place-items-center rounded-xl border border-dashed border-white/30 text-center text-xs text-muted"
           >
             {busy ?? "+ Foto"}
           </button>
