@@ -2,6 +2,7 @@
  * Catálogo del negocio, desde su link. Dos formas de cargarlo:
  * foto del menú (la IA lo lee y el negocio revisa) o a mano.
  * Después lo mantiene él: "Hoy no hay", precios, productos nuevos.
+ * También define cómo vende: paquetes (Pack 6 botellas), envío y depósito por envase.
  */
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,13 +12,17 @@ import {
   merchantAddCatalogItems,
   merchantUpdateCatalogItem,
   merchantDeleteCatalogItem,
+  merchantSetOrderRules,
   type CatalogItem,
   type CatalogItemInput,
+  type Deposit,
+  type OrderRules,
 } from "@workspace/api-client-react";
-import { BookOpen, Camera, Pencil, Plus, Trash2, X } from "lucide-react";
+import { BookOpen, Camera, Package, Pencil, Plus, Trash2, Truck, X } from "lucide-react";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
 
-export const money = (n: number) => `$${n.toLocaleString("es-MX")}`;
+import { money } from "@/lib/order";
+export { money };
 
 const errText = (e: unknown, fallback: string) =>
   (e as { data?: { message?: string } }).data?.message ?? ((e as Error).message || fallback);
@@ -40,6 +45,7 @@ export function CatalogEditor() {
   const { data } = useMerchantGetCatalog({ query: { queryKey: getMerchantGetCatalogQueryKey() } });
   const [mode, setMode] = useState<"list" | "add" | "scan">("list");
   const [drafts, setDrafts] = useState<CatalogItemInput[] | null>(null);
+  const [foundDeposit, setFoundDeposit] = useState<Deposit | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -53,7 +59,8 @@ export function CatalogEditor() {
     setErr(null);
     setMode("scan");
     try {
-      const r = await uploadPhoto<{ items: CatalogItemInput[] }>("/api/merchant/catalog/scan", await shrinkPhoto(f));
+      const r = await uploadPhoto<{ items: CatalogItemInput[]; deposit: Deposit | null }>("/api/merchant/catalog/scan", await shrinkPhoto(f));
+      setFoundDeposit(r.deposit && !data.rules.deposit ? r.deposit : null);
       if (r.items.length === 0) {
         setErr("No encontré productos en esa foto. Prueba con otra más de cerca o agrégalos a mano.");
         setDrafts(null);
@@ -72,6 +79,8 @@ export function CatalogEditor() {
     setErr(null);
     try {
       await merchantAddCatalogItems({ items: drafts.filter((d) => d.name.trim()) });
+      if (foundDeposit) await merchantSetOrderRules({ ...data.rules, deposit: foundDeposit });
+      setFoundDeposit(null);
       setDrafts(null);
       setMode("list");
       await refresh();
@@ -136,14 +145,30 @@ export function CatalogEditor() {
                         <X size={18} />
                       </button>
                     </div>
-                    {(d.section || d.description) && (
+                    {(d.section || d.description || d.packSize) && (
                       <p className="mt-1 px-1 text-xs text-muted">
-                        {[d.section, d.description].filter(Boolean).join(" · ")}
+                        {[d.packSize ? `Paquete de ${d.packSize} piezas` : "", d.section, d.description].filter(Boolean).join(" · ")}
                       </p>
                     )}
                   </li>
                 ))}
               </ul>
+              {foundDeposit && (
+                <div className="mt-2 flex items-center gap-2 rounded-2xl bg-space-2/70 p-3 text-sm">
+                  <span className="flex-1">
+                    Depósito de {money(foundDeposit.amount)} por {foundDeposit.unit}
+                    <span className="block text-xs text-muted">Se cobra solo en el primer pedido.</span>
+                  </span>
+                  <button type="button" onClick={() => setFoundDeposit(null)} className="px-1 text-muted" aria-label="No cobrar depósito">
+                    <X size={18} />
+                  </button>
+                </div>
+              )}
+              {drafts.some((d) => d.packSize) && (
+                <p className="mt-2 text-xs text-muted">
+                  Vendes por paquete: el vecino primero elige su paquete y luego escoge qué lleva entre tus productos sin precio.
+                </p>
+              )}
               <button
                 type="button"
                 disabled={busy || drafts.length === 0}
@@ -159,6 +184,7 @@ export function CatalogEditor() {
             onClick={() => {
               setMode("list");
               setDrafts(null);
+              setFoundDeposit(null);
               setErr(null);
             }}
             className="mt-2 w-full py-2 text-sm text-muted"
@@ -179,6 +205,7 @@ export function CatalogEditor() {
       ) : (
         <>
           {data.items.length > 0 && <ItemList items={data.items} sections={sections} onChange={refresh} />}
+          {data.items.length > 0 && <RulesForm rules={data.rules} onSaved={refresh} />}
           <div className="mt-3 grid grid-cols-2 gap-2">
             {data.aiEnabled && (
               <button
@@ -206,6 +233,7 @@ export function CatalogEditor() {
 
 function ItemList({ items, sections, onChange }: { items: CatalogItem[]; sections: string[]; onChange: () => Promise<unknown> }) {
   const [editing, setEditing] = useState<string | null>(null);
+  const sellsPacks = items.some((i) => i.packSize != null);
   const save = async (i: CatalogItem, patch: Partial<CatalogItemInput>) => {
     await merchantUpdateCatalogItem(i.id, {
       section: i.section,
@@ -213,6 +241,7 @@ function ItemList({ items, sections, onChange }: { items: CatalogItem[]; section
       description: i.description,
       price: i.price,
       available: i.available,
+      packSize: i.packSize,
       ...patch,
     });
     await onChange();
@@ -245,7 +274,10 @@ function ItemList({ items, sections, onChange }: { items: CatalogItem[]; section
                 <li key={i.id} className="flex items-center gap-2 rounded-2xl bg-space-2/70 px-3 py-2">
                   <button type="button" onClick={() => setEditing(i.id)} className="min-w-0 flex-1 text-left">
                     <span className={`block truncate text-sm font-bold ${i.available ? "" : "text-muted line-through"}`}>{i.name}</span>
-                    <span className="text-xs text-muted">{i.price != null ? money(i.price) : "Sin precio"}</span>
+                    <span className="text-xs text-muted">
+                      {i.price != null ? money(i.price) : sellsPacks ? "Va dentro del paquete" : "Sin precio"}
+                      {i.packSize != null && ` · paquete de ${i.packSize}`}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -286,6 +318,8 @@ function ItemForm({
   const [price, setPrice] = useState(initial?.price != null ? String(initial.price) : "");
   const [section, setSection] = useState(initial?.section ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [pack, setPack] = useState(initial?.packSize != null ? String(initial.packSize) : "");
+  const [isPack, setIsPack] = useState(initial?.packSize != null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const run = async (fn: () => Promise<void>) => {
@@ -304,12 +338,18 @@ function ItemForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
+        const size = isPack ? Number(pack) : null;
+        if (isPack && (!price || !size || size < 2)) {
+          setErr("Un paquete necesita su precio y cuántas piezas trae (2 o más).");
+          return;
+        }
         void run(() =>
           onSave({
             name: name.trim(),
             price: price ? Number(price) : null,
             section: section.trim(),
             description: description.trim(),
+            packSize: size,
           }),
         );
       }}
@@ -345,6 +385,28 @@ function ItemForm({
         maxLength={200}
         className={input}
       />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={isPack} onChange={(e) => setIsPack(e.target.checked)} className="h-5 w-5 accent-[#50e3c2]" />
+        <span className="flex-1">Es un paquete y el cliente escoge qué lleva</span>
+      </label>
+      {isPack && (
+        <div className="flex items-center gap-2 text-sm">
+          <Package size={16} className="text-muted" />
+          <span>Trae</span>
+          <div className="w-16 shrink-0">
+            <input
+              value={pack}
+              onChange={(e) => setPack(e.target.value.replace(/\D/g, "").slice(0, 3))}
+              inputMode="numeric"
+              placeholder="6"
+              className={`${input} text-center`}
+              aria-label="Piezas del paquete"
+            />
+          </div>
+          <span>piezas</span>
+        </div>
+      )}
+      {isPack && <p className="text-xs text-muted">El vecino lo llena con tus productos sin precio (sabores, guisos).</p>}
       <div className="flex items-center gap-2">
         <button disabled={busy || !name.trim()} className="flex-1 rounded-xl bg-confianza py-2.5 text-sm font-black text-space disabled:opacity-50">
           {busy ? "Guardando…" : "Guardar"}
@@ -360,5 +422,96 @@ function ItemForm({
       </div>
       {err && <p className="text-sm text-alert">{err}</p>}
     </form>
+  );
+}
+
+/** Envío a domicilio y depósito por envase. */
+function RulesForm({ rules, onSaved }: { rules: OrderRules; onSaved: () => Promise<unknown> }) {
+  const [mode, setMode] = useState(rules.delivery.mode);
+  const [fee, setFee] = useState(rules.delivery.fee != null ? String(rules.delivery.fee) : "");
+  const [freeFrom, setFreeFrom] = useState(rules.delivery.freeFrom != null ? String(rules.delivery.freeFrom) : "");
+  const [hasDeposit, setHasDeposit] = useState(rules.deposit != null);
+  const [amount, setAmount] = useState(rules.deposit ? String(rules.deposit.amount) : "");
+  const [unit, setUnit] = useState(rules.deposit?.unit ?? "");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const digits = (v: string) => v.replace(/\D/g, "").slice(0, 6);
+  const MODES = [
+    { id: "gratis", label: "Gratis" },
+    { id: "fijo", label: "Costo fijo" },
+    { id: "confirma", label: "Lo confirmo yo" },
+  ] as const;
+
+  const save = async () => {
+    if (mode === "fijo" && !fee) return setMsg("Escribe cuánto cobras de envío.");
+    if (hasDeposit && (!Number(amount) || !unit.trim())) return setMsg("Escribe el depósito y por qué envase (botella, frasco…).");
+    setBusy(true);
+    setMsg(null);
+    try {
+      await merchantSetOrderRules({
+        delivery: { mode, fee: mode === "fijo" ? Number(fee) : null, freeFrom: mode === "fijo" && freeFrom ? Number(freeFrom) : null },
+        deposit: hasDeposit ? { amount: Number(amount), unit: unit.trim().toLowerCase() } : null,
+      });
+      await onSaved();
+      setMsg("Listo, guardado.");
+    } catch (e) {
+      setMsg(errText(e, "No se pudo guardar."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 space-y-2 border-t border-white/10 pt-3">
+      <p className="flex items-center gap-2 text-sm font-black">
+        <Truck size={16} className="text-[#E6C882]" /> Envío a domicilio
+      </p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Costo de envío">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            aria-pressed={mode === m.id}
+            onClick={() => setMode(m.id)}
+            className={`min-h-10 rounded-full border px-3 text-sm ${mode === m.id ? "border-confianza bg-confianza/15 font-bold text-confianza" : "border-white/15 text-ink/80"}`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      {mode === "fijo" && (
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs text-muted">
+            Cobras de envío
+            <input value={fee} onChange={(e) => setFee(digits(e.target.value))} inputMode="numeric" placeholder="$30" className={`${input} mt-1`} />
+          </label>
+          <label className="text-xs text-muted">
+            Gratis desde (opcional)
+            <input value={freeFrom} onChange={(e) => setFreeFrom(digits(e.target.value))} inputMode="numeric" placeholder="$500" className={`${input} mt-1`} />
+          </label>
+        </div>
+      )}
+      {mode === "confirma" && <p className="text-xs text-muted">El vecino ve que el envío se lo confirmas por WhatsApp.</p>}
+      <label className="flex items-center gap-2 pt-1 text-sm">
+        <input type="checkbox" checked={hasDeposit} onChange={(e) => setHasDeposit(e.target.checked)} className="h-5 w-5 accent-[#50e3c2]" />
+        <span className="flex-1">Cobro depósito por envase retornable</span>
+      </label>
+      {hasDeposit && (
+        <div className="flex items-center gap-2 text-sm">
+          <div className="w-24 shrink-0">
+            <input value={amount} onChange={(e) => setAmount(digits(e.target.value))} inputMode="numeric" placeholder="$25" className={input} aria-label="Depósito" />
+          </div>
+          <span>por</span>
+          <div className="min-w-0 flex-1">
+            <input value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={30} placeholder="botella" className={input} aria-label="Envase" />
+          </div>
+        </div>
+      )}
+      {hasDeposit && <p className="text-xs text-muted">Solo se cobra cuando el vecino marca que es su primer pedido.</p>}
+      <button type="button" disabled={busy} onClick={() => void save()} className="w-full rounded-xl bg-confianza py-2.5 text-sm font-black text-space disabled:opacity-50">
+        {busy ? "Guardando…" : "Guardar envío y depósito"}
+      </button>
+      {msg && <p className="text-sm text-muted">{msg}</p>}
+    </div>
   );
 }

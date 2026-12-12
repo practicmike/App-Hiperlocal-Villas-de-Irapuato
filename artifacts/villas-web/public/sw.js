@@ -5,7 +5,7 @@
  * - API: siempre de la red (datos al día, sesiones seguras).
  * - Push: solo el creador las recibe (los vecinos no se suscriben).
  */
-const VERSION = "orbitu-v5";
+const VERSION = "orbitu-v6";
 const SHELL = "/index.html";
 
 self.addEventListener("install", (e) => {
@@ -70,7 +70,8 @@ self.addEventListener("push", (e) => {
     self.registration.showNotification(data.title || "OrbiTú Villas", {
       body: data.body || "",
       icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      // Android pinta el badge solo con su silueta: necesita fondo transparente o sale en blanco.
+      badge: "/badge-96.png",
       tag: data.tag,
       renotify: Boolean(data.tag),
       data: { url: data.url || "/panel" },

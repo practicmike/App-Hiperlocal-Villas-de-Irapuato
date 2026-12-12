@@ -253,5 +253,12 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
       "ALTER TABLE \"places\" ADD CONSTRAINT \"places_owner_resident_id_residents_id_fk\" FOREIGN KEY (\"owner_resident_id\") REFERENCES \"public\".\"residents\"(\"id\") ON DELETE set null ON UPDATE no action;",
       "UPDATE \"places\" AS p SET \"owner_resident_id\" = r.\"id\" FROM \"residents\" AS r WHERE r.\"phone\" = p.\"whatsapp\" AND r.\"role\" <> 'admin' AND p.\"owner_resident_id\" IS NULL;"
     ]
+  },
+  {
+    "tag": "0024_packs_y_envio",
+    "statements": [
+      "ALTER TABLE \"places\" ADD COLUMN \"order_rules\" jsonb DEFAULT '{}'::jsonb NOT NULL;",
+      "ALTER TABLE \"catalog_items\" ADD COLUMN \"pack_size\" integer;"
+    ]
   }
 ];

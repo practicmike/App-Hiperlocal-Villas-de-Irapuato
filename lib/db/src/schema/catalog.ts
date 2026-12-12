@@ -21,6 +21,12 @@ export const catalogItemsTable = pgTable(
     price: integer("price"),
     /** false = "Hoy no hay": se ve pero no se puede pedir. */
     available: boolean("available").notNull().default(true),
+    /**
+     * Paquete donde el cliente escoge qué lleva: "Pack 6 botellas" = 6.
+     * Si el catálogo tiene paquetes, los productos sin precio son las opciones
+     * para llenarlos (sabores). null = producto normal.
+     */
+    packSize: integer("pack_size"),
     position: integer("position").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

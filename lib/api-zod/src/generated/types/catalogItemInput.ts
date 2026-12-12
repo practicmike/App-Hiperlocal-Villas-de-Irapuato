@@ -23,4 +23,11 @@ export interface CatalogItemInput {
      */
   price: number | null;
   available?: boolean;
+  /**
+     * Paquete donde el cliente escoge qué lleva (Pack 6 botellas = 6). null = producto normal.
+     * @minimum 2
+     * @maximum 100
+     * @nullable
+     */
+  packSize?: number | null;
 }

@@ -6,7 +6,9 @@
  * OpenAPI spec version: 0.2.0
  */
 import type { CatalogItem } from './catalogItem';
+import type { OrderRules } from './orderRules';
 
 export interface PlaceCatalog {
   items: CatalogItem[];
+  rules: OrderRules;
 }

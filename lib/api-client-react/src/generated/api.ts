@@ -40,6 +40,7 @@ import type {
   CatalogItem,
   CatalogItemInput,
   CatalogItemsInput,
+  CatalogScan,
   CategoryApply,
   CategoryPlan,
   ChangePassRequest,
@@ -93,6 +94,7 @@ import type {
   NoticeReportRequest,
   NoticeReportResult,
   OffererHomes,
+  OrderRules,
   PassLedger,
   PhotoRef,
   PlaceCatalog,
@@ -2597,18 +2599,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getMerchantDeleteCatalogItemMutationOptions(options));
     }
 
-export const getMerchantScanCatalogUrl = () => {
+export const getMerchantSetOrderRulesUrl = () => {
 
 
 
 
-  return `/api/merchant/catalog/scan`
+  return `/api/merchant/catalog/rules`
 }
 
 /**
- * @summary La IA lee la foto del menú y devuelve productos para revisar (no guarda nada)
+ * @summary Envío a domicilio y depósito por envase del negocio
  */
-export const merchantScanCatalog = async (merchantScanCatalogBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<CatalogItemsInput> => {
+export const merchantSetOrderRules = async (orderRules: OrderRules, options?: Parameters<typeof customFetch>[1]): Promise<MerchantCatalog> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -2624,7 +2626,95 @@ export const merchantScanCatalog = async (merchantScanCatalogBody: Blob, options
     }
     return headers;
   };
-return customFetch<CatalogItemsInput>(getMerchantScanCatalogUrl(),
+return customFetch<MerchantCatalog>(getMerchantSetOrderRulesUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(orderRules)
+  }
+);}
+
+
+
+
+
+export const getMerchantSetOrderRulesMutationKey = () => ['merchantSetOrderRules'] as const;
+
+export const getMerchantSetOrderRulesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantSetOrderRules>>, TError,MerchantSetOrderRulesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof merchantSetOrderRules>>, TError,MerchantSetOrderRulesMutationVariables, TContext> => {
+
+const mutationKey = getMerchantSetOrderRulesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof merchantSetOrderRules>>, MerchantSetOrderRulesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  merchantSetOrderRules(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MerchantSetOrderRulesMutationResult = NonNullable<Awaited<ReturnType<typeof merchantSetOrderRules>>>
+    export type MerchantSetOrderRulesMutationBody = BodyType<OrderRules>
+    export type MerchantSetOrderRulesMutationError = ErrorType<unknown>
+    export type MerchantSetOrderRulesMutationVariables = {data: BodyType<OrderRules>}
+
+    /**
+ * @summary Envío a domicilio y depósito por envase del negocio
+ */
+export const useMerchantSetOrderRules = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof merchantSetOrderRules>>, TError,MerchantSetOrderRulesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof merchantSetOrderRules>>,
+        TError,
+        MerchantSetOrderRulesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMerchantSetOrderRulesMutationOptions(options));
+    }
+
+export const getMerchantScanCatalogUrl = () => {
+
+
+
+
+  return `/api/merchant/catalog/scan`
+}
+
+/**
+ * @summary La IA lee la foto del menú y devuelve productos para revisar (no guarda nada)
+ */
+export const merchantScanCatalog = async (merchantScanCatalogBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<CatalogScan> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogScan>(getMerchantScanCatalogUrl(),
   {
     ...options,
     method: 'POST',

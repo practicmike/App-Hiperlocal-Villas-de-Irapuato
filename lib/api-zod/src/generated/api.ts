@@ -530,6 +530,18 @@ export const MerchantNewsPhotoResponse = zod.object({
 /**
  * @summary El catálogo del negocio (solo negocios con servicio a domicilio dentro de Villas)
  */
+export const merchantGetCatalogResponseRulesDeliveryFeeMin = 0;
+export const merchantGetCatalogResponseRulesDeliveryFeeMax = 5000;
+
+export const merchantGetCatalogResponseRulesDeliveryFreeFromMin = 0;
+export const merchantGetCatalogResponseRulesDeliveryFreeFromMax = 100000;
+
+export const merchantGetCatalogResponseRulesDepositOneAmountMax = 5000;
+
+export const merchantGetCatalogResponseRulesDepositOneUnitMax = 30;
+
+
+
 export const MerchantGetCatalogResponse = zod.object({
   "enabled": zod.boolean().describe('Solo negocios con servicio a domicilio dentro de Villas'),
   "aiEnabled": zod.boolean(),
@@ -540,8 +552,20 @@ export const MerchantGetCatalogResponse = zod.object({
   "name": zod.string(),
   "description": zod.string(),
   "price": zod.number().int().nullable(),
-  "available": zod.boolean()
-}))
+  "available": zod.boolean(),
+  "packSize": zod.number().int().nullable()
+})),
+  "rules": zod.object({
+  "delivery": zod.object({
+  "mode": zod.enum(['sin_definir', 'gratis', 'fijo', 'confirma']).describe('gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)'),
+  "fee": zod.number().int().min(merchantGetCatalogResponseRulesDeliveryFeeMin).max(merchantGetCatalogResponseRulesDeliveryFeeMax).nullable(),
+  "freeFrom": zod.number().int().min(merchantGetCatalogResponseRulesDeliveryFreeFromMin).max(merchantGetCatalogResponseRulesDeliveryFreeFromMax).nullable()
+}),
+  "deposit": zod.union([zod.object({
+  "amount": zod.number().int().min(1).max(merchantGetCatalogResponseRulesDepositOneAmountMax),
+  "unit": zod.string().min(1).max(merchantGetCatalogResponseRulesDepositOneUnitMax).describe('botella, frasco, garrafón…')
+}).describe('Depósito por envase retornable; solo se cobra en el primer pedido.'),zod.null()])
+}).describe('Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.')
 })
 
 
@@ -557,6 +581,9 @@ export const merchantAddCatalogItemsBodyItemsItemDescriptionMax = 200;
 export const merchantAddCatalogItemsBodyItemsItemPriceMin = 0;
 export const merchantAddCatalogItemsBodyItemsItemPriceMax = 100000;
 
+export const merchantAddCatalogItemsBodyItemsItemPackSizeMin = 2;
+export const merchantAddCatalogItemsBodyItemsItemPackSizeMax = 100;
+
 export const merchantAddCatalogItemsBodyItemsMax = 120;
 
 
@@ -567,9 +594,22 @@ export const MerchantAddCatalogItemsBody = zod.object({
   "name": zod.string().min(1).max(merchantAddCatalogItemsBodyItemsItemNameMax),
   "description": zod.string().max(merchantAddCatalogItemsBodyItemsItemDescriptionMax).optional(),
   "price": zod.number().int().min(merchantAddCatalogItemsBodyItemsItemPriceMin).max(merchantAddCatalogItemsBodyItemsItemPriceMax).nullable(),
-  "available": zod.boolean().optional()
+  "available": zod.boolean().optional(),
+  "packSize": zod.number().int().min(merchantAddCatalogItemsBodyItemsItemPackSizeMin).max(merchantAddCatalogItemsBodyItemsItemPackSizeMax).nullish().describe('Paquete donde el cliente escoge qué lleva (Pack 6 botellas = 6). null = producto normal.')
 })).max(merchantAddCatalogItemsBodyItemsMax)
 })
+
+export const merchantAddCatalogItemsResponseRulesDeliveryFeeMin = 0;
+export const merchantAddCatalogItemsResponseRulesDeliveryFeeMax = 5000;
+
+export const merchantAddCatalogItemsResponseRulesDeliveryFreeFromMin = 0;
+export const merchantAddCatalogItemsResponseRulesDeliveryFreeFromMax = 100000;
+
+export const merchantAddCatalogItemsResponseRulesDepositOneAmountMax = 5000;
+
+export const merchantAddCatalogItemsResponseRulesDepositOneUnitMax = 30;
+
+
 
 export const MerchantAddCatalogItemsResponse = zod.object({
   "enabled": zod.boolean().describe('Solo negocios con servicio a domicilio dentro de Villas'),
@@ -581,8 +621,20 @@ export const MerchantAddCatalogItemsResponse = zod.object({
   "name": zod.string(),
   "description": zod.string(),
   "price": zod.number().int().nullable(),
-  "available": zod.boolean()
-}))
+  "available": zod.boolean(),
+  "packSize": zod.number().int().nullable()
+})),
+  "rules": zod.object({
+  "delivery": zod.object({
+  "mode": zod.enum(['sin_definir', 'gratis', 'fijo', 'confirma']).describe('gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)'),
+  "fee": zod.number().int().min(merchantAddCatalogItemsResponseRulesDeliveryFeeMin).max(merchantAddCatalogItemsResponseRulesDeliveryFeeMax).nullable(),
+  "freeFrom": zod.number().int().min(merchantAddCatalogItemsResponseRulesDeliveryFreeFromMin).max(merchantAddCatalogItemsResponseRulesDeliveryFreeFromMax).nullable()
+}),
+  "deposit": zod.union([zod.object({
+  "amount": zod.number().int().min(1).max(merchantAddCatalogItemsResponseRulesDepositOneAmountMax),
+  "unit": zod.string().min(1).max(merchantAddCatalogItemsResponseRulesDepositOneUnitMax).describe('botella, frasco, garrafón…')
+}).describe('Depósito por envase retornable; solo se cobra en el primer pedido.'),zod.null()])
+}).describe('Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.')
 })
 
 
@@ -599,6 +651,9 @@ export const merchantUpdateCatalogItemBodyDescriptionMax = 200;
 export const merchantUpdateCatalogItemBodyPriceMin = 0;
 export const merchantUpdateCatalogItemBodyPriceMax = 100000;
 
+export const merchantUpdateCatalogItemBodyPackSizeMin = 2;
+export const merchantUpdateCatalogItemBodyPackSizeMax = 100;
+
 
 
 export const MerchantUpdateCatalogItemBody = zod.object({
@@ -606,7 +661,8 @@ export const MerchantUpdateCatalogItemBody = zod.object({
   "name": zod.string().min(1).max(merchantUpdateCatalogItemBodyNameMax),
   "description": zod.string().max(merchantUpdateCatalogItemBodyDescriptionMax).optional(),
   "price": zod.number().int().min(merchantUpdateCatalogItemBodyPriceMin).max(merchantUpdateCatalogItemBodyPriceMax).nullable(),
-  "available": zod.boolean().optional()
+  "available": zod.boolean().optional(),
+  "packSize": zod.number().int().min(merchantUpdateCatalogItemBodyPackSizeMin).max(merchantUpdateCatalogItemBodyPackSizeMax).nullish().describe('Paquete donde el cliente escoge qué lleva (Pack 6 botellas = 6). null = producto normal.')
 })
 
 export const MerchantUpdateCatalogItemResponse = zod.object({
@@ -615,7 +671,8 @@ export const MerchantUpdateCatalogItemResponse = zod.object({
   "name": zod.string(),
   "description": zod.string(),
   "price": zod.number().int().nullable(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "packSize": zod.number().int().nullable()
 })
 
 
@@ -624,6 +681,72 @@ export const MerchantDeleteCatalogItemParams = zod.object({
 })
 
 export const MerchantDeleteCatalogItemResponse = zod.void()
+
+
+/**
+ * @summary Envío a domicilio y depósito por envase del negocio
+ */
+export const merchantSetOrderRulesBodyDeliveryFeeMin = 0;
+export const merchantSetOrderRulesBodyDeliveryFeeMax = 5000;
+
+export const merchantSetOrderRulesBodyDeliveryFreeFromMin = 0;
+export const merchantSetOrderRulesBodyDeliveryFreeFromMax = 100000;
+
+export const merchantSetOrderRulesBodyDepositOneAmountMax = 5000;
+
+export const merchantSetOrderRulesBodyDepositOneUnitMax = 30;
+
+
+
+export const MerchantSetOrderRulesBody = zod.object({
+  "delivery": zod.object({
+  "mode": zod.enum(['sin_definir', 'gratis', 'fijo', 'confirma']).describe('gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)'),
+  "fee": zod.number().int().min(merchantSetOrderRulesBodyDeliveryFeeMin).max(merchantSetOrderRulesBodyDeliveryFeeMax).nullable(),
+  "freeFrom": zod.number().int().min(merchantSetOrderRulesBodyDeliveryFreeFromMin).max(merchantSetOrderRulesBodyDeliveryFreeFromMax).nullable()
+}),
+  "deposit": zod.union([zod.object({
+  "amount": zod.number().int().min(1).max(merchantSetOrderRulesBodyDepositOneAmountMax),
+  "unit": zod.string().min(1).max(merchantSetOrderRulesBodyDepositOneUnitMax).describe('botella, frasco, garrafón…')
+}).describe('Depósito por envase retornable; solo se cobra en el primer pedido.'),zod.null()])
+}).describe('Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.')
+
+export const merchantSetOrderRulesResponseRulesDeliveryFeeMin = 0;
+export const merchantSetOrderRulesResponseRulesDeliveryFeeMax = 5000;
+
+export const merchantSetOrderRulesResponseRulesDeliveryFreeFromMin = 0;
+export const merchantSetOrderRulesResponseRulesDeliveryFreeFromMax = 100000;
+
+export const merchantSetOrderRulesResponseRulesDepositOneAmountMax = 5000;
+
+export const merchantSetOrderRulesResponseRulesDepositOneUnitMax = 30;
+
+
+
+export const MerchantSetOrderRulesResponse = zod.object({
+  "enabled": zod.boolean().describe('Solo negocios con servicio a domicilio dentro de Villas'),
+  "aiEnabled": zod.boolean(),
+  "max": zod.number().int(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "section": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "price": zod.number().int().nullable(),
+  "available": zod.boolean(),
+  "packSize": zod.number().int().nullable()
+})),
+  "rules": zod.object({
+  "delivery": zod.object({
+  "mode": zod.enum(['sin_definir', 'gratis', 'fijo', 'confirma']).describe('gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)'),
+  "fee": zod.number().int().min(merchantSetOrderRulesResponseRulesDeliveryFeeMin).max(merchantSetOrderRulesResponseRulesDeliveryFeeMax).nullable(),
+  "freeFrom": zod.number().int().min(merchantSetOrderRulesResponseRulesDeliveryFreeFromMin).max(merchantSetOrderRulesResponseRulesDeliveryFreeFromMax).nullable()
+}),
+  "deposit": zod.union([zod.object({
+  "amount": zod.number().int().min(1).max(merchantSetOrderRulesResponseRulesDepositOneAmountMax),
+  "unit": zod.string().min(1).max(merchantSetOrderRulesResponseRulesDepositOneUnitMax).describe('botella, frasco, garrafón…')
+}).describe('Depósito por envase retornable; solo se cobra en el primer pedido.'),zod.null()])
+}).describe('Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.')
+})
 
 
 /**
@@ -638,7 +761,12 @@ export const merchantScanCatalogResponseItemsItemDescriptionMax = 200;
 export const merchantScanCatalogResponseItemsItemPriceMin = 0;
 export const merchantScanCatalogResponseItemsItemPriceMax = 100000;
 
-export const merchantScanCatalogResponseItemsMax = 120;
+export const merchantScanCatalogResponseItemsItemPackSizeMin = 2;
+export const merchantScanCatalogResponseItemsItemPackSizeMax = 100;
+
+export const merchantScanCatalogResponseDepositOneAmountMax = 5000;
+
+export const merchantScanCatalogResponseDepositOneUnitMax = 30;
 
 
 
@@ -648,8 +776,13 @@ export const MerchantScanCatalogResponse = zod.object({
   "name": zod.string().min(1).max(merchantScanCatalogResponseItemsItemNameMax),
   "description": zod.string().max(merchantScanCatalogResponseItemsItemDescriptionMax).optional(),
   "price": zod.number().int().min(merchantScanCatalogResponseItemsItemPriceMin).max(merchantScanCatalogResponseItemsItemPriceMax).nullable(),
-  "available": zod.boolean().optional()
-})).max(merchantScanCatalogResponseItemsMax)
+  "available": zod.boolean().optional(),
+  "packSize": zod.number().int().min(merchantScanCatalogResponseItemsItemPackSizeMin).max(merchantScanCatalogResponseItemsItemPackSizeMax).nullish().describe('Paquete donde el cliente escoge qué lleva (Pack 6 botellas = 6). null = producto normal.')
+})),
+  "deposit": zod.union([zod.object({
+  "amount": zod.number().int().min(1).max(merchantScanCatalogResponseDepositOneAmountMax),
+  "unit": zod.string().min(1).max(merchantScanCatalogResponseDepositOneUnitMax).describe('botella, frasco, garrafón…')
+}).describe('Depósito por envase retornable; solo se cobra en el primer pedido.'),zod.null()])
 })
 
 
@@ -1054,6 +1187,18 @@ export const GetPlaceCatalogParams = zod.object({
   "id": zod.coerce.string().uuid()
 })
 
+export const getPlaceCatalogResponseRulesDeliveryFeeMin = 0;
+export const getPlaceCatalogResponseRulesDeliveryFeeMax = 5000;
+
+export const getPlaceCatalogResponseRulesDeliveryFreeFromMin = 0;
+export const getPlaceCatalogResponseRulesDeliveryFreeFromMax = 100000;
+
+export const getPlaceCatalogResponseRulesDepositOneAmountMax = 5000;
+
+export const getPlaceCatalogResponseRulesDepositOneUnitMax = 30;
+
+
+
 export const GetPlaceCatalogResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string(),
@@ -1061,8 +1206,20 @@ export const GetPlaceCatalogResponse = zod.object({
   "name": zod.string(),
   "description": zod.string(),
   "price": zod.number().int().nullable(),
-  "available": zod.boolean()
-}))
+  "available": zod.boolean(),
+  "packSize": zod.number().int().nullable()
+})),
+  "rules": zod.object({
+  "delivery": zod.object({
+  "mode": zod.enum(['sin_definir', 'gratis', 'fijo', 'confirma']).describe('gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)'),
+  "fee": zod.number().int().min(getPlaceCatalogResponseRulesDeliveryFeeMin).max(getPlaceCatalogResponseRulesDeliveryFeeMax).nullable(),
+  "freeFrom": zod.number().int().min(getPlaceCatalogResponseRulesDeliveryFreeFromMin).max(getPlaceCatalogResponseRulesDeliveryFreeFromMax).nullable()
+}),
+  "deposit": zod.union([zod.object({
+  "amount": zod.number().int().min(1).max(getPlaceCatalogResponseRulesDepositOneAmountMax),
+  "unit": zod.string().min(1).max(getPlaceCatalogResponseRulesDepositOneUnitMax).describe('botella, frasco, garrafón…')
+}).describe('Depósito por envase retornable; solo se cobra en el primer pedido.'),zod.null()])
+}).describe('Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.')
 })
 
 
