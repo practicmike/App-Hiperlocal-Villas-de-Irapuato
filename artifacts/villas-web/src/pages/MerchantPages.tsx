@@ -29,6 +29,8 @@ import {
   useGetMe,
   getGetMeQueryKey,
   useMerchantLogout,
+  useMerchantPassLedger,
+  getMerchantPassLedgerQueryKey,
 } from "@workspace/api-client-react";
 import { NewsComposer } from "@/components/NewsComposer";
 import { ShareButton } from "@/components/PlaceSheet";
@@ -243,6 +245,51 @@ function TeLoPaso({ sent, received }: { sent: number; received: number }) {
         Cada visita que registras manda al vecino a otro negocio que no conoce, con regalo. Otros te mandan vecinos igual. Entre
         más mandas, más arriba sales en las búsquedas.
       </p>
+      <Ledger />
+    </div>
+  );
+}
+
+/** Libro abierto del mes: todos los negocios ven quién mandó y quién recibió. Así se ve que el reparto es parejo. */
+function Ledger() {
+  const [open, setOpen] = useState(false);
+  const { data } = useMerchantPassLedger({ query: { queryKey: getMerchantPassLedgerQueryKey(), enabled: open } });
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 text-sm font-bold text-confianza">
+        Ver el libro del mes →
+      </button>
+    );
+  }
+  return (
+    <div className="mt-3 rounded-2xl bg-space-2/60 p-3">
+      <p className="mb-1 font-bold">Libro de {data?.month ?? "este mes"}</p>
+      <p className="mb-2 text-xs text-muted">Lo ven todos los negocios. Sin nombres de vecinos. Solo reciben pases los que tienen regalo de bienvenida.</p>
+      {!data ? (
+        <p className="text-xs text-muted">Cargando…</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-[11px] text-muted">
+              <th className="py-1 font-normal">Negocio</th>
+              <th className="py-1 text-right font-normal">Mandó</th>
+              <th className="py-1 text-right font-normal">Recibió</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((r) => (
+              <tr key={r.name} className={r.isMe ? "font-bold text-confianza" : ""}>
+                <td className="py-1">
+                  {r.name}
+                  {!r.acceptsPasses && <span className="text-[11px] font-normal text-muted"> · sin regalo</span>}
+                </td>
+                <td className="py-1 text-right tabular-nums">{r.sent}</td>
+                <td className="py-1 text-right tabular-nums">{r.received}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

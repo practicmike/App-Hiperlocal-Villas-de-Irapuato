@@ -107,7 +107,7 @@ export function AddBusinessCard({ compact = false }: { compact?: boolean }) {
   );
 }
 
-const GIROS = ["Comida y bebidas", "Servicio u oficio", "Tienda", "Salud", "Educación", "Arte"];
+const GIROS = ["Comida y bebidas", "Servicio u oficio", "Tienda", "Salud", "Belleza", "Mascotas", "Educación", "Arte"];
 const WHERE: Array<[string, "dentro" | "servicio" | "fuera"]> = [
   ["En Villas", "dentro"],
   ["Voy a domicilio", "servicio"],

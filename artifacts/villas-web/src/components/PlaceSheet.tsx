@@ -1,3 +1,4 @@
+import { BadgeRow } from "@/components/Badges";
 import { useState } from "react";
 import { expiresLabel } from "@/lib/passes";
 import { useQueryClient } from "@tanstack/react-query";
@@ -126,7 +127,10 @@ export function Card({
     if (isHome) return n === 1 ? "A un vecino le late esta casa" : `A ${n} vecinos les late esta casa`;
     const names = place.endorserNames;
     const others = n - names.length;
-    if (names.length === 0) return `${n} ${n === 1 ? "vecino lo recomienda" : "vecinos lo recomiendan"}`;
+    // «Que sí fueron»: recomendación de alguien con visita registrada con su credencial.
+    const v = place.verifiedEndorsements ?? 0;
+    if (names.length === 0)
+      return `${n} ${n === 1 ? "vecino lo recomienda" : "vecinos lo recomiendan"}${v > 0 ? (v === n ? (n === 1 ? ", y sí fue" : ", y todos fueron") : ` (${v} sí ${v === 1 ? "fue" : "fueron"})`) : ""}`;
     const list = names.join(", ");
     return others > 0
       ? `Lo recomiendan ${list} y ${others} ${others === 1 ? "vecino" : "vecinos"} más`
@@ -197,6 +201,7 @@ export function Card({
       {place.description && !isHome && <p className="text-[15px] leading-relaxed text-ink/90">{place.description}</p>}
 
       <div className="space-y-1 text-sm">
+        {!isHome && place.badges && <BadgeRow badges={place.badges} />}
         {place.verified && (
           <p className="flex items-center gap-1.5 text-me">
             <BadgeCheck size={16} /> {firstName} {isHome ? "la" : "lo"} conoce en persona

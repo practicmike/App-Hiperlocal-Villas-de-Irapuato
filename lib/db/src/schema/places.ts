@@ -47,7 +47,7 @@ export interface DayHours {
 export type WeekHours = Array<DayHours | null>;
 
 /** Máximo recomendado: más de 6 alrededor de "Tú" se enciman en un celular. */
-export const MAX_CONSTELLATIONS = 6;
+export const MAX_CONSTELLATIONS = 10;
 
 /**
  * Cada estrella del universo: una casa, una persona de confianza o un comercio.

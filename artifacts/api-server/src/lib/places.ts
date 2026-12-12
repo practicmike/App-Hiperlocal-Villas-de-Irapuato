@@ -10,7 +10,9 @@ import { logger } from "./logger";
 import { livePassTo } from "./passes";
 import { canHaveCatalog } from "./catalog-core";
 import { factsSentence } from "./homes-core";
-import { catalogItemsTable } from "@workspace/db";
+import { catalogItemsTable, passesTable } from "@workspace/db";
+import { placeBadges } from "./badges-core";
+import { DEMO_WHATSAPP_PREFIX } from "./demo-places";
 
 /** Conteo de recomendaciones por lugar, en una sola consulta. */
 export async function endorsementCounts(): Promise<Map<string, number>> {
@@ -52,6 +54,31 @@ export async function placeDetail(place: Place, viewerId: string | null, opts: {
     })
     .from(visitsTable)
     .where(eq(visitsTable.placeId, place.id));
+  // Recomendaciones «de verdad»: de vecinos que tienen al menos una visita registrada aquí.
+  const visitors = new Set(
+    endorsements.length
+      ? (
+          await db
+            .selectDistinct({ r: visitsTable.residentId })
+            .from(visitsTable)
+            .where(eq(visitsTable.placeId, place.id))
+        ).map((x) => x.r)
+      : [],
+  );
+  const verifiedEndorsements = endorsements.filter((e) => visitors.has(e.residentId)).length;
+  const [sent] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(passesTable)
+    .where(and(eq(passesTable.fromPlaceId, place.id), sql`${passesTable.redeemedAt} is not null`));
+  const badges = isProperty
+    ? []
+    : placeBadges({
+        createdAt: place.createdAt,
+        isDemo: place.whatsapp.startsWith(DEMO_WHATSAPP_PREFIX),
+        neighbors: v?.neighbors ?? 0,
+        passesSent: sent?.n ?? 0,
+        verifiedEndorsements,
+      });
 
   const full = {
     id: place.id,
@@ -71,6 +98,8 @@ export async function placeDetail(place: Place, viewerId: string | null, opts: {
     verified: place.verified,
     sponsored: place.sponsored,
     endorsementCount: endorsements.length,
+    verifiedEndorsements,
+    badges,
     // Solo el nombre de pila, y solo con permiso explícito del vecino.
     endorserNames: endorsements
       .filter((e) => e.showName)

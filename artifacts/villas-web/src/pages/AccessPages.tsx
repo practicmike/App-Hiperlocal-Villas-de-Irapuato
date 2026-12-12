@@ -211,7 +211,7 @@ function ResidentForm({
   );
 }
 
-const GIROS = ["Comida y bebidas", "Tienda", "Servicio u oficio", "Salud", "Educación", "Arte", "Otro"];
+const GIROS = ["Comida y bebidas", "Tienda", "Servicio u oficio", "Salud", "Belleza", "Mascotas", "Educación", "Arte", "Otro"];
 const REAL_ESTATE = "Bienes raíces";
 const WHERE: Array<{ id: "dentro" | "fuera" | "servicio"; label: string }> = [
   { id: "dentro", label: "En Villas" },

@@ -1,6 +1,6 @@
 import express, { Router, type IRouter } from "express";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
-import { db, constellationsTable, placesTable, placePhotosTable, residentsTable, visitsTable, merchantSessionsTable, type Place } from "@workspace/db";
+import { db, constellationsTable, endorsementsTable, passesTable, placesTable, placePhotosTable, residentsTable, visitsTable, merchantSessionsTable, type Place } from "@workspace/db";
 import {
   MerchantLoginBody,
   MerchantLookupMemberParams,
@@ -12,6 +12,7 @@ import {
   OpenMyBusinessParams,
 } from "@workspace/api-zod";
 import { placesOwnedBy } from "../lib/owners";
+import { nextResidentBadge, residentBadges } from "../lib/badges-core";
 import { issueMerchantKey } from "../lib/merchant";
 import { changePass, givePass, livePassTo, monthScore, redeemPass, residentPasses } from "../lib/passes";
 import { activeNews, newsById, publishNews, removeNews, setNewsPhoto } from "../lib/news";
@@ -53,9 +54,27 @@ router.get("/me/sky", requireResident, async (req, res) => {
       .groupBy(visitsTable.placeId),
     residentPasses(r.id),
   ]);
+  const [[used], [endorsed]] = await Promise.all([
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(passesTable)
+      .where(and(eq(passesTable.residentId, r.id), sql`${passesTable.redeemedAt} is not null`)),
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(endorsementsTable)
+      .where(
+        and(
+          eq(endorsementsTable.residentId, r.id),
+          sql`exists (select 1 from ${visitsTable} v where v."resident_id" = ${r.id} and v."place_id" = ${endorsementsTable.placeId})`,
+        ),
+      ),
+  ]);
+  const stats = { placesVisited: visits.length, passesUsed: used?.n ?? 0, verifiedEndorsements: endorsed?.n ?? 0 };
   res.json({
     memberCode,
     passes,
+    badges: residentBadges({ approvedAt: r.approvedAt ?? null, ...stats }),
+    nextBadge: nextResidentBadge(stats),
     visits: visits.map((v) => ({ placeId: v.placeId, count: v.count, lastAt: new Date(v.lastAt).toISOString() })),
   });
 });
@@ -95,6 +114,39 @@ router.post("/me/businesses/:id/open", requireResident, async (req, res) => {
   await endMerchantSession(req, res);
   await startMerchantSession(res, place.id);
   res.status(204).end();
+});
+
+/**
+ * Libro abierto de «Te lo paso» del mes: cuántos vecinos mandó y recibió cada negocio.
+ * Cualquier negocio puede ver que el reparto es parejo. Nunca salen nombres de vecinos.
+ */
+router.get("/merchant/ledger", requireMerchant, async (req, res) => {
+  const me = req.merchantPlace!;
+  const thisMonth = sql`date_trunc('month', ${passesTable.redeemedAt} at time zone ${TZ}) = date_trunc('month', now() at time zone ${TZ})`;
+  const [sent, received, eligible] = await Promise.all([
+    db
+      .select({ id: passesTable.fromPlaceId, n: sql<number>`count(*)::int` })
+      .from(passesTable)
+      .where(and(sql`${passesTable.redeemedAt} is not null`, thisMonth))
+      .groupBy(passesTable.fromPlaceId),
+    db
+      .select({ id: passesTable.toPlaceId, n: sql<number>`count(*)::int` })
+      .from(passesTable)
+      .where(and(sql`${passesTable.redeemedAt} is not null`, thisMonth))
+      .groupBy(passesTable.toPlaceId),
+    db
+      .select({ id: placesTable.id, name: placesTable.name, welcome: placesTable.welcomeOffer, whatsapp: placesTable.whatsapp })
+      .from(placesTable)
+      .where(eq(placesTable.active, true)),
+  ]);
+  const s = new Map(sent.map((x) => [x.id, x.n]));
+  const r = new Map(received.map((x) => [x.id, x.n]));
+  const rows = eligible
+    .filter((p) => !p.whatsapp.startsWith("5200000000") && (p.welcome || s.has(p.id) || r.has(p.id) || p.id === me.id))
+    .map((p) => ({ name: p.name, sent: s.get(p.id) ?? 0, received: r.get(p.id) ?? 0, isMe: p.id === me.id, acceptsPasses: !!p.welcome }))
+    .sort((a, b) => b.sent + b.received - (a.sent + a.received) || a.name.localeCompare(b.name));
+  const month = new Date().toLocaleDateString("es-MX", { month: "long", timeZone: TZ });
+  res.json({ month, rows });
 });
 
 // ---------------------------------------------------------- modo comercio

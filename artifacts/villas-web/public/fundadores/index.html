@@ -398,7 +398,7 @@ let d = { nombre: "", giro: "", donde: "", historia: "", dias: [], abre: "", cie
 try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const GIROS = ["Comida y bebidas", "Bienes raíces", "Salud", "Educación", "Arte", "Tienda", "Servicio u oficio", "Otro"];
+const GIROS = ["Comida y bebidas", "Bienes raíces", "Salud", "Belleza", "Mascotas", "Educación", "Arte", "Tienda", "Servicio u oficio", "Otro"];
 const DONDE = [
   ["Dentro de Villas", "Mi negocio está en Villas."],
   ["Soy vecino, mi negocio está fuera", "Vivo en Villas; mi negocio está en otra parte de Irapuato."],

@@ -1222,6 +1222,58 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccessKey"
+  /merchant/ledger:
+    get:
+      operationId: merchantPassLedger
+      tags: [merchant]
+      summary: Libro abierto de «Te lo paso» del mes (quién mandó y quién recibió, por negocio)
+      responses:
+        "200":
+          description: Libro
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PassLedger"
+  /admin/missing:
+    get:
+      operationId: adminMissingNeeds
+      tags: [admin]
+      summary: Qué falta en Villas — lo que más vecinos distintos buscaron sin encontrar (90 días)
+      responses:
+        "200":
+          description: Ranking
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MissingNeed"
+  /admin/categories/plan:
+    get:
+      operationId: adminCategoryPlan
+      tags: [admin]
+      summary: Las 8 categorías propuestas y a cuál iría cada lugar (para revisar antes de aplicar)
+      responses:
+        "200":
+          description: Plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryPlan"
+  /admin/categories/apply:
+    post:
+      operationId: adminApplyCategories
+      tags: [admin]
+      summary: Crea o actualiza las 8 categorías, mueve los lugares y borra las viejas que quedan vacías
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryApply"
+      responses:
+        "204":
+          description: Aplicado
   /admin/residents/{id}/welcome:
     post:
       operationId: adminWelcomeFounder
@@ -2129,7 +2181,59 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SkyPass"
+        badges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+        nextBadge:
+          type: [string, "null"]
+          description: Qué hacer para el siguiente sello
       required: [memberCode, visits, passes]
+    Badge:
+      type: object
+      properties:
+        id:
+          type: string
+        emoji:
+          type: string
+        label:
+          type: string
+        why:
+          type: string
+      required: [id, emoji, label, why]
+    PassLedger:
+      type: object
+      description: Libro abierto de «Te lo paso» del mes (solo negocios, nunca vecinos)
+      properties:
+        month:
+          type: string
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              sent:
+                type: integer
+              received:
+                type: integer
+              isMe:
+                type: boolean
+              acceptsPasses:
+                type: boolean
+            required: [name, sent, received, isMe, acceptsPasses]
+      required: [month, rows]
+    MissingNeed:
+      type: object
+      properties:
+        word:
+          type: string
+        residents:
+          type: integer
+        example:
+          type: string
+      required: [word, residents, example]
     SkyPass:
       type: object
       properties:
@@ -2620,6 +2724,14 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PhotoRef"
+        badges:
+          type: array
+          description: Sellos ganados con visitas y pases reales (no se compran)
+          items:
+            $ref: "#/components/schemas/Badge"
+        verifiedEndorsements:
+          type: integer
+          description: Recomendaciones de vecinos que sí lo visitaron (registrado con la credencial)
       required:
         - photos
         - kind
@@ -2740,6 +2852,9 @@ components:
         blocked:
           type: boolean
           description: La búsqueda tenía groserías o contenido fuera de lugar y no se realizó.
+        alsoSearched:
+          type: integer
+          description: Sin resultados — cuántos otros vecinos buscaron algo así en 90 días
       required: [searchId, matches, refinedQuery, constellation, mode]
     AdminOverview:
       type: object
@@ -3213,6 +3328,58 @@ components:
           items:
             $ref: "#/components/schemas/OwnedBusiness"
       required: [id, name, phone, zone, role, status, invitedBy, inviteCode, createdAt, keyStatus, keyUsedAt, keyRejectedAttempts, businesses]
+    CategoryPlan:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              hint:
+                type: string
+              color:
+                type: string
+            required: [id, name, hint, color]
+        moves:
+          type: array
+          items:
+            type: object
+            properties:
+              placeId:
+                type: string
+              name:
+                type: string
+              category:
+                type: string
+              from:
+                type: string
+              fromName:
+                type: string
+              to:
+                type: string
+            required: [placeId, name, category, from, fromName, to]
+      required: [categories, moves]
+    CategoryApply:
+      type: object
+      properties:
+        moves:
+          type: array
+          maxItems: 2000
+          items:
+            type: object
+            properties:
+              placeId:
+                type: string
+              to:
+                type: string
+                maxLength: 40
+            required: [placeId, to]
+      required: [moves]
     OwnedBusiness:
       type: object
       properties:

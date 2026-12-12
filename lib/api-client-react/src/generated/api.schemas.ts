@@ -193,11 +193,46 @@ export interface SkyPass {
   expiresAt: string;
 }
 
+export interface Badge {
+  id: string;
+  emoji: string;
+  label: string;
+  why: string;
+}
+
 export interface Sky {
   memberCode: string;
   visits: SkyVisit[];
   /** Pases vivos («Te lo paso»), del que vence primero al último */
   passes: SkyPass[];
+  badges?: Badge[];
+  /**
+     * Qué hacer para el siguiente sello
+     * @nullable
+     */
+  nextBadge?: string | null;
+}
+
+export type PassLedgerRowsItem = {
+  name: string;
+  sent: number;
+  received: number;
+  isMe: boolean;
+  acceptsPasses: boolean;
+};
+
+/**
+ * Libro abierto de «Te lo paso» del mes (solo negocios, nunca vecinos)
+ */
+export interface PassLedger {
+  month: string;
+  rows: PassLedgerRowsItem[];
+}
+
+export interface MissingNeed {
+  word: string;
+  residents: number;
+  example: string;
 }
 
 export interface PartnerRef {
@@ -618,6 +653,10 @@ export interface PlaceDetail {
      */
   floors: number | null;
   photos: PhotoRef[];
+  /** Sellos ganados con visitas y pases reales (no se compran) */
+  badges?: Badge[];
+  /** Recomendaciones de vecinos que sí lo visitaron (registrado con la credencial) */
+  verifiedEndorsements?: number;
 }
 
 export interface EndorseRequest {
@@ -694,6 +733,8 @@ export interface SearchResult {
   intro?: string | null;
   /** La búsqueda tenía groserías o contenido fuera de lugar y no se realizó. */
   blocked?: boolean;
+  /** Sin resultados — cuántos otros vecinos buscaron algo así en 90 días */
+  alsoSearched?: number;
 }
 
 export interface AdminOverview {
@@ -1097,6 +1138,38 @@ export interface AdminResident {
   keyRejectedAttempts: number;
   /** Negocios de los que es dueño */
   businesses: OwnedBusiness[];
+}
+
+export type CategoryPlanCategoriesItem = {
+  id: string;
+  name: string;
+  hint: string;
+  color: string;
+};
+
+export type CategoryPlanMovesItem = {
+  placeId: string;
+  name: string;
+  category: string;
+  from: string;
+  fromName: string;
+  to: string;
+};
+
+export interface CategoryPlan {
+  categories: CategoryPlanCategoriesItem[];
+  moves: CategoryPlanMovesItem[];
+}
+
+export type CategoryApplyMovesItem = {
+  placeId: string;
+  /** @maxLength 40 */
+  to: string;
+};
+
+export interface CategoryApply {
+  /** @maxItems 2000 */
+  moves: CategoryApplyMovesItem[];
 }
 
 export interface MyBusiness {

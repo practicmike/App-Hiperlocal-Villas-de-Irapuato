@@ -5,6 +5,7 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { Badge } from './badge';
 import type { SkyPass } from './skyPass';
 import type { SkyVisit } from './skyVisit';
 
@@ -13,4 +14,10 @@ export interface Sky {
   visits: SkyVisit[];
   /** Pases vivos («Te lo paso»), del que vence primero al último */
   passes: SkyPass[];
+  badges?: Badge[];
+  /**
+     * Qué hacer para el siguiente sello
+     * @nullable
+     */
+  nextBadge?: string | null;
 }

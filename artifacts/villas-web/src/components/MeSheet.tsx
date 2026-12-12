@@ -2,7 +2,8 @@ import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
-import { useLogout, getGetMeQueryKey, type Me, type SkyPass } from "@workspace/api-client-react";
+import { useLogout, getGetMeQueryKey, type Badge, type Me, type SkyPass } from "@workspace/api-client-react";
+import { BadgeRow } from "@/components/Badges";
 import { ChevronRight, Gift, Home, LogOut, Megaphone, X } from "lucide-react";
 import { expiresLabel } from "@/lib/passes";
 import { CommunityCard } from "@/components/CommunityCard";
@@ -54,6 +55,8 @@ export function MeSheet({
   creatorFirstName,
   memberCode,
   passes,
+  badges = [],
+  nextBadge = null,
   onOpenPlace,
   onReport,
   onClose,
@@ -62,6 +65,8 @@ export function MeSheet({
   creatorFirstName: string;
   memberCode: string | null;
   passes: SkyPass[];
+  badges?: Badge[];
+  nextBadge?: string | null;
   onOpenPlace: (placeId: string) => void;
   /** Abre «Reportar algo en Villas» (corte de agua, apagón, calle cerrada...). */
   onReport: () => void;
@@ -99,6 +104,13 @@ export function MeSheet({
         </div>
         <MyBusinesses isAdmin={me.role === "admin"} />
         {memberCode ? <Credential code={memberCode} name={me.name} /> : <p className="mb-5 text-sm text-muted">Cargando tu credencial…</p>}
+        {(badges.length > 0 || nextBadge) && (
+          <div className="mb-5">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Tus sellos</p>
+            <BadgeRow badges={badges} />
+            {nextBadge && <p className="mt-2 text-xs text-ink/70">{nextBadge}</p>}
+          </div>
+        )}
         <Gifts passes={passes} onOpenPlace={onOpenPlace} />
         <CommunityCard me={me} creatorFirstName={creatorFirstName} />
         <Link
