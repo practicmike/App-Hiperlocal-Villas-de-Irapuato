@@ -117,6 +117,8 @@ export const placesTable = pgTable(
     mapsUrl: text("maps_url"),
     /** Cómo le pagan: efectivo, tarjeta, transferencia. Vacío = no lo ha dicho. */
     payments: jsonb("payments").$type<Array<"efectivo" | "tarjeta" | "transferencia">>().notNull().default([]),
+    /** Reglas del pedido por catálogo: envío y depósito por envase. Jsonb para crecer con otros modelos de negocio. */
+    orderRules: jsonb("order_rules").$type<OrderRules>().notNull().default({}),
     /**
      * Impulso pagado (futuro). Va separado de la relevancia y el ranking
      * lo limita para que nunca tape un resultado mucho más relevante.
@@ -251,6 +253,12 @@ export const placePhotosTable = pgTable(
   (t) => [index("place_photos_place_idx").on(t.placeId, t.position)],
 );
 export const MAX_PHOTOS = 5;
+
+/** Reglas del pedido de un negocio (ver api-server/lib/catalog-core.ts → readRules). */
+export interface OrderRules {
+  delivery?: { mode: "sin_definir" | "gratis" | "fijo" | "confirma"; fee: number | null; freeFrom: number | null };
+  deposit?: { amount: number; unit: string } | null;
+}
 
 /**
  * "Hoy en Villas": una novedad del día por estrella (pan recién salido, menú, oferta).

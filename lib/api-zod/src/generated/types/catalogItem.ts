@@ -14,4 +14,6 @@ export interface CatalogItem {
   /** @nullable */
   price: number | null;
   available: boolean;
+  /** @nullable */
+  packSize: number | null;
 }

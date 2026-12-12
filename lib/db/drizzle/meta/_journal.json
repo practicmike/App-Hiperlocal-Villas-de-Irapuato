@@ -169,6 +169,13 @@
       "when": 1797106304348,
       "tag": "0023_negocio_dueno",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797117442066,
+      "tag": "0024_packs_y_envio",
+      "breakpoints": true
     }
   ]
 }

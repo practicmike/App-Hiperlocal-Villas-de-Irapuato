@@ -1885,6 +1885,13 @@ export interface CatalogItemInput {
      */
   price: number | null;
   available?: boolean;
+  /**
+     * Paquete donde el cliente escoge qué lleva (Pack 6 botellas = 6). null = producto normal.
+     * @minimum 2
+     * @maximum 100
+     * @nullable
+     */
+  packSize?: number | null;
 }
 
 export interface CatalogItemsInput {
@@ -1900,6 +1907,63 @@ export interface CatalogItem {
   /** @nullable */
   price: number | null;
   available: boolean;
+  /** @nullable */
+  packSize: number | null;
+}
+
+/**
+ * gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)
+ */
+export type OrderRulesDeliveryMode = typeof OrderRulesDeliveryMode[keyof typeof OrderRulesDeliveryMode];
+
+
+export const OrderRulesDeliveryMode = {
+  sin_definir: 'sin_definir',
+  gratis: 'gratis',
+  fijo: 'fijo',
+  confirma: 'confirma',
+} as const;
+
+/**
+ * Depósito por envase retornable; solo se cobra en el primer pedido.
+ */
+export interface Deposit {
+  /**
+     * @minimum 1
+     * @maximum 5000
+     */
+  amount: number;
+  /**
+     * botella, frasco, garrafón…
+     * @minLength 1
+     * @maxLength 30
+     */
+  unit: string;
+}
+
+export type OrderRulesDelivery = {
+  /** gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp) */
+  mode: OrderRulesDeliveryMode;
+  /**
+     * @minimum 0
+     * @maximum 5000
+     * @nullable
+     */
+  fee: number | null;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     * @nullable
+     */
+  freeFrom: number | null;
+};
+
+/**
+ * Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.
+ */
+export interface OrderRules {
+  delivery: OrderRulesDelivery;
+  deposit: Deposit | null;
 }
 
 export interface MerchantCatalog {
@@ -1908,10 +1972,17 @@ export interface MerchantCatalog {
   aiEnabled: boolean;
   max: number;
   items: CatalogItem[];
+  rules: OrderRules;
 }
 
 export interface PlaceCatalog {
   items: CatalogItem[];
+  rules: OrderRules;
+}
+
+export interface CatalogScan {
+  items: CatalogItemInput[];
+  deposit: Deposit | null;
 }
 
 export interface MerchantPhoto {

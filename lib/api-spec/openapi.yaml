@@ -540,6 +540,24 @@ paths:
       responses:
         "204":
           description: Borrado
+  /merchant/catalog/rules:
+    put:
+      operationId: merchantSetOrderRules
+      tags: [merchant]
+      summary: Envío a domicilio y depósito por envase del negocio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderRules"
+      responses:
+        "200":
+          description: Guardado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantCatalog"
   /merchant/catalog/scan:
     post:
       operationId: merchantScanCatalog
@@ -554,11 +572,11 @@ paths:
               format: binary
       responses:
         "200":
-          description: Productos leídos
+          description: Productos leídos (y el depósito por envase, si el menú lo trae)
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CatalogItemsInput"
+                $ref: "#/components/schemas/CatalogScan"
   /merchant/photos:
     get:
       operationId: merchantGetPhotos
@@ -4261,6 +4279,11 @@ components:
           maximum: 100000
         available:
           type: boolean
+        packSize:
+          type: [integer, "null"]
+          minimum: 2
+          maximum: 100
+          description: Paquete donde el cliente escoge qué lleva (Pack 6 botellas = 6). null = producto normal.
       required: [name, price]
     CatalogItemsInput:
       type: object
@@ -4286,7 +4309,9 @@ components:
           type: [integer, "null"]
         available:
           type: boolean
-      required: [id, section, name, description, price, available]
+        packSize:
+          type: [integer, "null"]
+      required: [id, section, name, description, price, available, packSize]
     MerchantCatalog:
       type: object
       properties:
@@ -4301,7 +4326,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CatalogItem"
-      required: [enabled, aiEnabled, max, items]
+        rules:
+          $ref: "#/components/schemas/OrderRules"
+      required: [enabled, aiEnabled, max, items, rules]
     PlaceCatalog:
       type: object
       properties:
@@ -4309,7 +4336,60 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CatalogItem"
-      required: [items]
+        rules:
+          $ref: "#/components/schemas/OrderRules"
+      required: [items, rules]
+    OrderRules:
+      type: object
+      description: Reglas del pedido de cada negocio. Crecerá con otros modelos de negocio.
+      properties:
+        delivery:
+          type: object
+          properties:
+            mode:
+              type: string
+              enum: [sin_definir, gratis, fijo, confirma]
+              description: gratis · fijo (costo, opcional gratis desde) · confirma (el negocio lo dice por WhatsApp)
+            fee:
+              type: [integer, "null"]
+              minimum: 0
+              maximum: 5000
+            freeFrom:
+              type: [integer, "null"]
+              minimum: 0
+              maximum: 100000
+          required: [mode, fee, freeFrom]
+        deposit:
+          anyOf:
+            - $ref: "#/components/schemas/Deposit"
+            - type: "null"
+      required: [delivery, deposit]
+    Deposit:
+      type: object
+      description: Depósito por envase retornable; solo se cobra en el primer pedido.
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 5000
+        unit:
+          type: string
+          minLength: 1
+          maxLength: 30
+          description: botella, frasco, garrafón…
+      required: [amount, unit]
+    CatalogScan:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogItemInput"
+        deposit:
+          anyOf:
+            - $ref: "#/components/schemas/Deposit"
+            - type: "null"
+      required: [items, deposit]
     MerchantPhoto:
       type: object
       properties:

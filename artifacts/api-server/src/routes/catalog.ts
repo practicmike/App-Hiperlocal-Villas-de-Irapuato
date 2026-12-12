@@ -5,13 +5,14 @@
  */
 import express, { Router, type IRouter } from "express";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { db, catalogItemsTable, placePhotosTable, MAX_CATALOG_ITEMS, MAX_PHOTOS } from "@workspace/db";
+import { db, catalogItemsTable, placePhotosTable, placesTable, MAX_CATALOG_ITEMS, MAX_PHOTOS } from "@workspace/db";
 import {
   MerchantAddCatalogItemsBody,
   MerchantUpdateCatalogItemParams,
   MerchantUpdateCatalogItemBody,
   MerchantDeleteCatalogItemParams,
   MerchantDeletePhotoParams,
+  MerchantSetOrderRulesBody,
   MerchantSetCoverPhotoParams,
   MerchantReorderPhotosBody,
   GetPlaceCatalogParams,
@@ -20,7 +21,7 @@ import { requireMerchant } from "../lib/merchant";
 import { requireResident } from "../lib/auth";
 import { rateLimit } from "../lib/rate-limit";
 import { aiEnabled, config } from "../lib/config";
-import { canHaveCatalog } from "../lib/catalog-core";
+import { canHaveCatalog, readPackSize, readRules } from "../lib/catalog-core";
 import { catalogDto, catalogOf, scanMenu } from "../lib/catalog";
 import { photoUrl, sniffImage } from "../lib/photos";
 import { getActivePlace } from "../lib/places";
@@ -32,11 +33,14 @@ const router: IRouter = Router();
 const NO_CATALOG = "El catálogo es para negocios que llevan a domicilio a Villas.";
 
 async function merchantCatalog(place: { id: string; kind: "comercio" | "oficio"; delivers: boolean; outsideVillas: boolean }) {
+  // Se leen frescas: el negocio pudo cambiarlas hace un momento en otro teléfono.
+  const [row] = await db.select({ orderRules: placesTable.orderRules }).from(placesTable).where(eq(placesTable.id, place.id)).limit(1);
   return {
     enabled: canHaveCatalog(place),
     aiEnabled: aiEnabled(),
     max: MAX_CATALOG_ITEMS,
     items: await catalogOf(place.id),
+    rules: readRules(row?.orderRules),
   };
 }
 
@@ -70,6 +74,8 @@ router.post("/merchant/catalog/items", requireMerchant, rateLimit("catalog-add",
         description: i.description?.trim() ?? "",
         price: i.price,
         available: i.available ?? true,
+        // Un paquete necesita precio: sin él no hay forma de saber cuánto cuesta.
+        packSize: i.price != null ? readPackSize(i.packSize) : null,
         position: start + k,
       })),
     );
@@ -88,6 +94,7 @@ router.put("/merchant/catalog/items/:id", requireMerchant, async (req, res) => {
       ...(b.section !== undefined && { section: b.section.trim() }),
       ...(b.description !== undefined && { description: b.description.trim() }),
       ...(b.available !== undefined && { available: b.available }),
+      ...(b.packSize !== undefined && { packSize: b.price != null ? readPackSize(b.packSize) : null }),
       updatedAt: new Date(),
     })
     .where(and(eq(catalogItemsTable.id, id), eq(catalogItemsTable.placeId, req.merchantPlace!.id)))
@@ -105,6 +112,18 @@ router.delete("/merchant/catalog/items/:id", requireMerchant, async (req, res) =
     .delete(catalogItemsTable)
     .where(and(eq(catalogItemsTable.id, id), eq(catalogItemsTable.placeId, req.merchantPlace!.id)));
   res.status(204).end();
+});
+
+/** Envío a domicilio y depósito por envase. Se guardan ya limpios. */
+router.put("/merchant/catalog/rules", requireMerchant, async (req, res) => {
+  const p = req.merchantPlace!;
+  if (!canHaveCatalog(p)) {
+    res.status(403).json({ message: NO_CATALOG });
+    return;
+  }
+  const rules = readRules(MerchantSetOrderRulesBody.parse(req.body));
+  await db.update(placesTable).set({ orderRules: rules, updatedAt: new Date() }).where(eq(placesTable.id, p.id));
+  res.json(await merchantCatalog(p));
 });
 
 router.post(
@@ -127,12 +146,12 @@ router.post(
       res.status(503).json({ message: "Ahorita no puedo leer fotos. Agrega tus productos a mano." });
       return;
     }
-    const items = await scanMenu(buf, mime);
-    if (items === null) {
+    const read = await scanMenu(buf, mime);
+    if (read === null) {
       res.status(502).json({ message: "No pude leer la foto. Intenta otra vez o agrégalos a mano." });
       return;
     }
-    res.json({ items });
+    res.json(read);
   },
 );
 
@@ -144,7 +163,7 @@ router.get("/places/:id/catalog", requireResident, async (req, res) => {
     res.status(404).json({ message: "Este negocio no tiene catálogo." });
     return;
   }
-  res.json({ items: await catalogOf(place.id) });
+  res.json({ items: await catalogOf(place.id), rules: readRules(place.orderRules) });
 });
 
 // ---------------------------------------------------------- fotos del negocio

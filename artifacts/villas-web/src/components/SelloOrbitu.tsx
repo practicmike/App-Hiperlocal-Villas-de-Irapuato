@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { OrbituMarkShapes } from "@/components/OrbituMark";
 
 /**
  * Sello de OrbiTú (easter egg en «Quién hizo esto»).
@@ -8,7 +9,6 @@ import { useEffect, useId, useRef, useState } from "react";
  */
 
 const VERDE = "#50e3c2";
-const ROSA = "#e38fc1";
 
 /** Saludos de buena vibra, como si te los dijera un vecino. Máx. 3 líneas cortas. */
 const SALUDOS: string[][] = [
@@ -103,9 +103,10 @@ export function SelloOrbitu({ size = 128 }: { size?: number }) {
         </g>
         <circle cx="70" cy="70" r="37" fill="none" stroke={VERDE} strokeWidth="1" strokeDasharray="2 3" />
         <g className="sello-fade" style={{ opacity: saludo ? 0 : 1 }}>
-          <ellipse cx="70" cy="70" rx="24" ry="9" fill="none" stroke={VERDE} strokeWidth="1" transform="rotate(-20 70 70)" />
-          <circle cx="70" cy="70" r="6.5" fill={ROSA} />
-          <circle cx="91" cy="62.5" r="2.8" fill={VERDE} />
+          {/* El mismo logo de OrbiTú que el ícono de la app. */}
+          <g transform="translate(70 70) scale(0.165) translate(-256 -256)">
+            <OrbituMarkShapes />
+          </g>
         </g>
         <text
           className="sello-fade sello-saludo"
