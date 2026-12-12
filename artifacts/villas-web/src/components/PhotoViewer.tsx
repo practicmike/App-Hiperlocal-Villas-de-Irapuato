@@ -6,6 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useBackChild } from "@/lib/back-stack";
 
 export interface ViewerPhoto {
   id: string;
@@ -39,29 +40,23 @@ export function PhotoViewer({
     if (el) el.scrollLeft = start * el.clientWidth;
   }, [start]);
 
-  // «Atrás» cierra la foto, no la ficha del lugar. Se atiende antes que el resto
-  // de las capas (capture) y no deja pasar el evento.
+  // «Atrás» cierra la foto y te deja en la ficha del lugar.
+  useBackChild(onClose);
+
   useEffect(() => {
-    window.history.pushState({ villasFoto: true }, "");
-    const onPop = (e: PopStateEvent) => {
-      e.stopImmediatePropagation();
-      onCloseRef.current();
-    };
-    window.addEventListener("popstate", onPop, { capture: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") window.history.back();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      window.removeEventListener("popstate", onPop, { capture: true });
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
     };
   }, []);
 
-  const close = () => window.history.back();
+  const close = () => onCloseRef.current();
 
   // Al acercar, se centra donde tocaron.
   useLayoutEffect(() => {
@@ -86,7 +81,11 @@ export function PhotoViewer({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] bg-black/95" role="dialog" aria-modal="true" aria-label={`Fotos de ${name}`}>
+    <div
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      className="fixed inset-0 z-[200] bg-black/95"
+      role="dialog" aria-modal="true" aria-label={`Fotos de ${name}`}>
       <div
         ref={strip}
         onScroll={(e) => {
