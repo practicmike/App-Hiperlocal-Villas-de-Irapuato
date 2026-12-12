@@ -386,7 +386,15 @@ body {
 @media (prefers-reduced-motion: reduce) { .ring-grow { animation: none; } }
 
 /* Sello OrbiTú (easter egg en «Quién hizo esto») */
-.sello-orbitu { -webkit-tap-highlight-color: transparent; }
+.sello-orbitu {
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 85%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+/* Crece un momento para que se lea el saludo; hacia arriba, para no salirse de la pantalla. */
+.sello-orbitu.sello-grande { transform: scale(1.9); z-index: 10; }
+.sello-saludo { font-family: var(--font-sans); }
+.sello-saludo tspan:last-child { filter: drop-shadow(0 0 2px rgba(80, 227, 194, 0.7)); }
 .sello-anillo { transform-origin: 70px 70px; transition: transform 0.8s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .sello-fade { transition: opacity 0.35s ease; }
-@media (prefers-reduced-motion: reduce) { .sello-anillo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sello-anillo, .sello-orbitu { transition: none; } }

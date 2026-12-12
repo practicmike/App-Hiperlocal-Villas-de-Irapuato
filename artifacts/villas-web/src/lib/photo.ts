@@ -37,3 +37,12 @@ export async function uploadPhoto<T = unknown>(path: string, photo: { blob: Blob
   if (!res.ok) throw new Error(data?.message ?? "No se pudo subir la foto.");
   return data as T;
 }
+
+/** Mueve una foto un lugar (flechas ◀ ▶). La que queda primero es la portada. */
+export function movePhoto(ids: string[], i: number, dir: -1 | 1): string[] {
+  const j = i + dir;
+  if (j < 0 || j >= ids.length) return ids;
+  const out = [...ids];
+  [out[i], out[j]] = [out[j]!, out[i]!];
+  return out;
+}

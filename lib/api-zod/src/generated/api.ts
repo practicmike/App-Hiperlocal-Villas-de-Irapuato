@@ -705,6 +705,25 @@ export const MerchantSetCoverPhotoResponse = zod.object({
 })
 
 
+/**
+ * @summary El negocio acomoda sus fotos (la primera es la portada)
+ */
+export const MerchantReorderPhotosBody = zod.object({
+  "ids": zod.array(zod.string())
+})
+
+export const MerchantReorderPhotosResponse = zod.object({
+  "max": zod.number().int(),
+  "photos": zod.array(zod.object({
+  "id": zod.string(),
+  "url": zod.string(),
+  "width": zod.number().int(),
+  "height": zod.number().int(),
+  "mine": zod.boolean().describe('La subió el negocio (si no, la subió el creador)')
+}))
+})
+
+
 export const AdminListNewsResponseItem = zod.object({
   "id": zod.string(),
   "placeId": zod.string(),
