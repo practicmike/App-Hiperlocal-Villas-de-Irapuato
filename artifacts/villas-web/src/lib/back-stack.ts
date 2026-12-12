@@ -43,3 +43,45 @@ export function useBackLayers(depth: number, onBack: () => void) {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 }
+
+/*
+ * Capas hijas (una foto en grande dentro de la ficha de un lugar): «atrás» cierra
+ * solo la hija, no la ficha. Este escucha se registra al cargar el módulo, antes
+ * que los de useBackLayers, así que atiende primero y no deja pasar el evento.
+ */
+const childBacks: Array<() => void> = [];
+let ignoreChild = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", (e) => {
+    if (ignoreChild > 0) {
+      ignoreChild -= 1;
+      e.stopImmediatePropagation();
+      return;
+    }
+    const close = childBacks.pop();
+    if (close) {
+      e.stopImmediatePropagation();
+      close();
+    }
+  });
+}
+
+/** Mientras el componente esté abierto, «atrás» lo cierra a él y nada más. */
+export function useBackChild(onBack: () => void) {
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
+  useEffect(() => {
+    const handler = () => onBackRef.current();
+    window.history.pushState({ villasChild: true }, "");
+    childBacks.push(handler);
+    return () => {
+      const i = childBacks.indexOf(handler);
+      if (i >= 0) {
+        // Se cerró con un botón: se quita su entrada del historial sin cerrar nada más.
+        childBacks.splice(i, 1);
+        ignoreChild += 1;
+        window.history.back();
+      }
+    };
+  }, []);
+}
