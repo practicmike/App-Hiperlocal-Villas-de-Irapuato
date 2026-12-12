@@ -6,6 +6,7 @@ import { useLogout, getGetMeQueryKey, type Me, type SkyPass } from "@workspace/a
 import { ChevronRight, Gift, Home, LogOut, Megaphone, X } from "lucide-react";
 import { expiresLabel } from "@/lib/passes";
 import { CommunityCard } from "@/components/CommunityCard";
+import { MyBusinesses } from "@/components/MyBusinesses";
 
 /** Link que va dentro del QR: el comercio lo abre con la cámara normal de su celular. */
 export const memberLink = (code: string) => `${window.location.origin}${import.meta.env.BASE_URL}v/${code}`;
@@ -96,6 +97,7 @@ export function MeSheet({
             <h2 className="text-xl font-black">{me.name}</h2>
           </div>
         </div>
+        <MyBusinesses />
         {memberCode ? <Credential code={memberCode} name={me.name} /> : <p className="mb-5 text-sm text-muted">Cargando tu credencial…</p>}
         <Gifts passes={passes} onOpenPlace={onOpenPlace} />
         <CommunityCard me={me} creatorFirstName={creatorFirstName} />

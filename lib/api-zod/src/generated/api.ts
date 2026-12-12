@@ -51,7 +51,15 @@ export const RunSetupBody = zod.object({
 export const RunSetupResponse = zod.object({
   "token": zod.string().describe('Se muestra una sola vez; el servidor solo guarda el hash'),
   "phone": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "businesses": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "pendingReview": zod.boolean(),
+  "active": zod.boolean(),
+  "slug": zod.string().nullable(),
+  "canCatalog": zod.boolean().describe('Comercio a domicilio a Villas (puede cargar catálogo)')
+})).optional().describe('Negocios que se publicaron junto con su alta (mensaje de bienvenida único)')
 })
 
 
@@ -203,6 +211,28 @@ export const GetMySkyResponse = zod.object({
 })
 
 
+/**
+ * @summary Negocios de los que este vecino es dueño (entra directo a su modo comercio)
+ */
+export const ListMyBusinessesResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "active": zod.boolean(),
+  "isProperty": zod.boolean()
+})
+export const ListMyBusinessesResponse = zod.array(ListMyBusinessesResponseItem)
+
+
+/**
+ * @summary Abre el modo comercio de su negocio en este teléfono, sin link (Mike puede abrir cualquiera)
+ */
+export const OpenMyBusinessParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const OpenMyBusinessResponse = zod.void()
+
+
 export const merchantLoginBodyTokenMin = 20;
 export const merchantLoginBodyTokenMax = 200;
 
@@ -239,7 +269,8 @@ export const MerchantLoginResponse = zod.object({
   "slug": zod.string().nullable(),
   "sentThisMonth": zod.number().int().describe('Vecinos que mandó y que ya llegaron, este mes'),
   "receivedThisMonth": zod.number().int().describe('Vecinos que le mandaron otros comercios, este mes'),
-  "isProperty": zod.boolean().describe('El link es de una casa (venta o renta), no de un comercio')
+  "isProperty": zod.boolean().describe('El link es de una casa (venta o renta), no de un comercio'),
+  "hasCover": zod.boolean().describe('Ya tiene foto (la primera es la portada de la vista previa al compartir)')
 })
 
 
@@ -273,7 +304,8 @@ export const GetMerchantMeResponse = zod.object({
   "slug": zod.string().nullable(),
   "sentThisMonth": zod.number().int().describe('Vecinos que mandó y que ya llegaron, este mes'),
   "receivedThisMonth": zod.number().int().describe('Vecinos que le mandaron otros comercios, este mes'),
-  "isProperty": zod.boolean().describe('El link es de una casa (venta o renta), no de un comercio')
+  "isProperty": zod.boolean().describe('El link es de una casa (venta o renta), no de un comercio'),
+  "hasCover": zod.boolean().describe('Ya tiene foto (la primera es la portada de la vista previa al compartir)')
 })
 
 
@@ -1543,7 +1575,15 @@ export const AdminListResidentsResponseItem = zod.object({
   "createdAt": zod.coerce.date(),
   "keyStatus": zod.enum(['none', 'unused', 'used']).describe('none = sin llave vigente; unused = enviada y sin abrir; used = ya abrió sesión'),
   "keyUsedAt": zod.coerce.date().nullable(),
-  "keyRejectedAttempts": zod.number().int().describe('Intentos de abrir su llave después de usada (posible reenvío)')
+  "keyRejectedAttempts": zod.number().int().describe('Intentos de abrir su llave después de usada (posible reenvío)'),
+  "businesses": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "pendingReview": zod.boolean(),
+  "active": zod.boolean(),
+  "slug": zod.string().nullable(),
+  "canCatalog": zod.boolean().describe('Comercio a domicilio a Villas (puede cargar catálogo)')
+})).describe('Negocios de los que es dueño')
 })
 export const AdminListResidentsResponse = zod.array(AdminListResidentsResponseItem)
 
@@ -1573,7 +1613,15 @@ export const AdminCreateResidentBody = zod.object({
 export const AdminCreateResidentResponse = zod.object({
   "token": zod.string().describe('Se muestra una sola vez; el servidor solo guarda el hash'),
   "phone": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "businesses": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "pendingReview": zod.boolean(),
+  "active": zod.boolean(),
+  "slug": zod.string().nullable(),
+  "canCatalog": zod.boolean().describe('Comercio a domicilio a Villas (puede cargar catálogo)')
+})).optional().describe('Negocios que se publicaron junto con su alta (mensaje de bienvenida único)')
 })
 
 
@@ -1670,7 +1718,37 @@ export const AdminApproveResidentParams = zod.object({
 export const AdminApproveResidentResponse = zod.object({
   "token": zod.string().describe('Se muestra una sola vez; el servidor solo guarda el hash'),
   "phone": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "businesses": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "pendingReview": zod.boolean(),
+  "active": zod.boolean(),
+  "slug": zod.string().nullable(),
+  "canCatalog": zod.boolean().describe('Comercio a domicilio a Villas (puede cargar catálogo)')
+})).optional().describe('Negocios que se publicaron junto con su alta (mensaje de bienvenida único)')
+})
+
+
+/**
+ * @summary Aprobar al vecino y publicar sus negocios por revisar, para mandar un solo WhatsApp
+ */
+export const AdminWelcomeFounderParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const AdminWelcomeFounderResponse = zod.object({
+  "token": zod.string().describe('Se muestra una sola vez; el servidor solo guarda el hash'),
+  "phone": zod.string(),
+  "name": zod.string(),
+  "businesses": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "pendingReview": zod.boolean(),
+  "active": zod.boolean(),
+  "slug": zod.string().nullable(),
+  "canCatalog": zod.boolean().describe('Comercio a domicilio a Villas (puede cargar catálogo)')
+})).optional().describe('Negocios que se publicaron junto con su alta (mensaje de bienvenida único)')
 })
 
 
@@ -1684,7 +1762,15 @@ export const AdminRegenerateKeyParams = zod.object({
 export const AdminRegenerateKeyResponse = zod.object({
   "token": zod.string().describe('Se muestra una sola vez; el servidor solo guarda el hash'),
   "phone": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "businesses": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "pendingReview": zod.boolean(),
+  "active": zod.boolean(),
+  "slug": zod.string().nullable(),
+  "canCatalog": zod.boolean().describe('Comercio a domicilio a Villas (puede cargar catálogo)')
+})).optional().describe('Negocios que se publicaron junto con su alta (mensaje de bienvenida único)')
 })
 
 
@@ -1766,6 +1852,8 @@ export const founderApplyBodyContactNameMax = 80;
 export const founderApplyBodyWhatsappMin = 10;
 export const founderApplyBodyWhatsappMax = 20;
 
+export const founderApplyBodyOwnerPhoneMax = 20;
+
 
 
 export const FounderApplyBody = zod.object({
@@ -1781,11 +1869,13 @@ export const FounderApplyBody = zod.object({
   "delivers": zod.boolean().nullable(),
   "welcomeOffer": zod.string().max(founderApplyBodyWelcomeOfferMax).nullable(),
   "contactName": zod.string().min(founderApplyBodyContactNameMin).max(founderApplyBodyContactNameMax),
-  "whatsapp": zod.string().min(founderApplyBodyWhatsappMin).max(founderApplyBodyWhatsappMax)
+  "whatsapp": zod.string().min(founderApplyBodyWhatsappMin).max(founderApplyBodyWhatsappMax),
+  "ownerPhone": zod.string().max(founderApplyBodyOwnerPhoneMax).nullish().describe('WhatsApp personal del fundador; si llega, también queda como vecino pendiente (un solo aviso)')
 })
 
 export const FounderApplyResponse = zod.object({
-  "placeId": zod.string().nullable()
+  "placeId": zod.string().nullable(),
+  "residentPending": zod.boolean().nullish().describe('true = su cuenta de vecino quedó por aprobar; false = ya era vecino; null = no mandó su WhatsApp personal')
 })
 
 
@@ -2970,6 +3060,10 @@ export const refineTextBodyContextCategoryMax = 80;
 
 export const refineTextBodyContextZoneMax = 80;
 
+export const refineTextBodyPlaceContextNameMax = 80;
+
+export const refineTextBodyPlaceContextCategoryMax = 80;
+
 
 
 export const RefineTextBody = zod.object({
@@ -2986,7 +3080,14 @@ export const RefineTextBody = zod.object({
   "floors": zod.number().int().nullish(),
   "landM2": zod.number().int().nullish(),
   "builtM2": zod.number().int().nullish()
-}).optional().describe('Solo casas. Lo capturado en el editor, para que el texto no repita datos ni invente.')
+}).optional().describe('Solo casas. Lo capturado en el editor, para que el texto no repita datos ni invente.'),
+  "placeContext": zod.object({
+  "name": zod.string().max(refineTextBodyPlaceContextNameMax),
+  "category": zod.string().max(refineTextBodyPlaceContextCategoryMax).nullish(),
+  "kind": zod.union([zod.literal('comercio'),zod.literal('oficio'),zod.literal(null)]).nullish(),
+  "delivers": zod.boolean().nullish(),
+  "outsideVillas": zod.boolean().nullish()
+}).optional().describe('Solo negocios. Lo que ya sabemos del negocio, para escribir con ese enfoque.')
 })
 
 export const RefineTextResponse = zod.object({

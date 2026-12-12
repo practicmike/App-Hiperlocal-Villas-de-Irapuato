@@ -111,6 +111,8 @@ export const placesTable = pgTable(
     pendingReview: boolean("pending_review").notNull().default(false),
     /** Vecino que lo invitó (pidió entrar como negocio desde /unirme?de=...). */
     invitedById: uuid("invited_by_id").references(() => residentsTable.id, { onDelete: "set null" }),
+    /** Su dueño como vecino: desde su cuenta personal entra directo a su modo comercio. */
+    ownerResidentId: uuid("owner_resident_id").references(() => residentsTable.id, { onDelete: "set null" }),
     /** Su ficha en Google Maps (link de «Compartir»): «Cómo llegar» abre esa ficha, con reseñas y fotos. */
     mapsUrl: text("maps_url"),
     /** Cómo le pagan: efectivo, tarjeta, transferencia. Vacío = no lo ha dicho. */

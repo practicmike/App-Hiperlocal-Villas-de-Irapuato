@@ -24,6 +24,11 @@ import {
   type VisitResult,
   useMerchantGetCatalog,
   getMerchantGetCatalogQueryKey,
+  useMerchantGetProfile,
+  getMerchantGetProfileQueryKey,
+  useGetMe,
+  getGetMeQueryKey,
+  useMerchantLogout,
 } from "@workspace/api-client-react";
 import { NewsComposer } from "@/components/NewsComposer";
 import { ShareButton } from "@/components/PlaceSheet";
@@ -35,6 +40,7 @@ import { CatalogEditor } from "@/components/CatalogEditor";
 import { MerchantProfile } from "@/components/MerchantProfile";
 import { MerchantTour, merchantTourSeen } from "@/components/MerchantTour";
 import { MerchantPhotos } from "@/components/MerchantPhotos";
+import { MyBusinesses, useEnterBusiness, useMyBusinesses } from "@/components/MyBusinesses";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("es-MX", { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -94,6 +100,7 @@ export function MerchantHomePage() {
   if (m.isProperty) {
     return (
       <Shell>
+        <OwnerBar placeId={m.placeId} placeName={m.placeName} />
         <HomesOfferer placeName={m.placeName} creator={creator.data ?? null} />
       </Shell>
     );
@@ -104,6 +111,7 @@ export function MerchantHomePage() {
       {tour && (
         <MerchantTour placeName={m.placeName} hasCatalog={!!catalog.data?.enabled} creatorName={creator.data?.name ?? "Mike"} onDone={() => setTour(false)} />
       )}
+      <OwnerBar placeId={m.placeId} placeName={m.placeName} />
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-confianza">Modo comercio</p>
       <h1 className="mb-5 text-3xl font-black leading-tight">{m.placeName}</h1>
 
@@ -151,7 +159,7 @@ export function MerchantHomePage() {
       </div>
 
       <div className="mb-4">
-        <MerchantProfile creatorName={creator.data?.name ?? "Mike"} aiEnabled={!!creator.data?.aiEnabled} />
+        <MerchantProfile creatorName={creator.data?.name ?? "Mike"} aiEnabled={!!creator.data?.aiEnabled} placeName={m.placeName} kind={m.kind} />
       </div>
 
       <div className="mb-4">
@@ -162,19 +170,7 @@ export function MerchantHomePage() {
         <MerchantPhotos />
       </div>
 
-      {m.slug && (
-        <div className="mb-4 rounded-3xl border border-white/10 bg-panel p-4">
-          <p className="font-black">Tu link para compartir</p>
-          <p className="mb-2 text-xs text-muted">
-            Compártelo en Facebook, Instagram o tus estados. Cualquiera ve tu tarjeta, aunque no viva en Villas.
-          </p>
-          <p className="mb-2 break-all rounded-xl bg-space-2 p-2 font-mono text-xs">
-            {window.location.origin}
-            {import.meta.env.BASE_URL}e/{m.slug}
-          </p>
-          <ShareButton slug={m.slug} name={m.placeName} />
-        </div>
-      )}
+      {m.slug && <ShareOwn slug={m.slug} name={m.placeName} welcome={m.welcomeOffer ?? null} hasCover={m.hasCover} />}
 
       {m.welcomeOffer && (
         <p className="mb-4 flex items-center gap-2 rounded-2xl bg-[#E6C882]/10 p-3 text-sm text-[#E6C882]">
@@ -258,13 +254,42 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
+/**
+ * Sin modo comercio en este teléfono. Si quien lo abre es vecino y tiene negocio,
+ * entra directo (con uno) o elige cuál (con varios); ya no hace falta el link.
+ */
 function NoMerchant() {
+  const me = useGetMe({ query: { queryKey: getGetMeQueryKey(), retry: false, staleTime: 5 * 60_000 } });
+  const mine = useMyBusinesses(!!me.data);
+  const enter = useEnterBusiness();
+  const auto = useRef(false);
+  const list = mine.data ?? [];
+  useEffect(() => {
+    if (auto.current || list.length !== 1) return;
+    auto.current = true;
+    enter.mutate({ id: list[0]!.id });
+  }, [list, enter]);
+  if (me.isLoading || (me.data && mine.isLoading) || list.length === 1) {
+    return <Shell><p className="text-center text-muted">{enter.isError ? errorMessage(enter.error, "No pude abrir tu negocio.") : "Abriendo tu negocio…"}</p></Shell>;
+  }
+  if (list.length > 1) {
+    return (
+      <Shell>
+        <Store className="mx-auto mb-4 text-confianza" size={40} />
+        <h1 className="mb-4 text-center text-2xl font-black">¿A cuál entras?</h1>
+        <MyBusinesses />
+        <Link href="/" className="mt-2 block text-center text-sm text-muted underline">Volver a mi cuenta</Link>
+      </Shell>
+    );
+  }
   return (
     <Shell>
       <div className="text-center">
         <Store className="mx-auto mb-4 text-muted" size={40} />
         <h1 className="mb-2 text-2xl font-black">Este teléfono no tiene el modo comercio</h1>
-        <p className="mb-6 text-ink/80">Abre el link que te mandaron por WhatsApp.</p>
+        <p className="mb-6 text-ink/80">
+          {me.data ? "Tu cuenta no tiene un negocio ligado. Si tienes uno, pídele a Mike que lo ligue." : "Entra con tu cuenta de vecino o abre el link que te mandaron por WhatsApp."}
+        </p>
         <Link href="/" className="text-sm text-muted underline">Ir a OrbiTú Villas</Link>
       </div>
     </Shell>
@@ -461,5 +486,77 @@ function ConfirmVisit({ code, placeName, chamba }: { code: string; placeName: st
         Cancelar
       </Link>
     </Shell>
+  );
+}
+
+/** «Presume tu negocio»: el link sale con tu foto de portada en WhatsApp, Facebook e Instagram. */
+function ShareOwn({ slug, name, welcome, hasCover }: { slug: string; name: string; welcome: string | null; hasCover: boolean }) {
+  const { data: profile } = useMerchantGetProfile({ query: { queryKey: getMerchantGetProfileQueryKey() } });
+  return (
+    <div className="mb-4 rounded-3xl border border-confianza/30 bg-panel p-4">
+      <p className="font-black">Presume tu negocio</p>
+      <p className="mb-3 text-xs text-muted">
+        {hasCover
+          ? "Mándalo a tus clientes o súbelo a tus estados: el link sale con tu foto de portada y lo que cuentas de ti."
+          : "Mándalo a tus clientes o súbelo a tus estados. Sube una foto abajo para que el link salga con tu portada."}
+      </p>
+      <ShareButton
+        big
+        from="negocio"
+        slug={slug}
+        name={name}
+        teaser={profile?.description}
+        welcome={welcome}
+        delivers={profile?.delivers}
+        label="Compartir mi negocio"
+      />
+      <p className="mt-2 break-all text-center font-mono text-[11px] text-muted">
+        {window.location.host}
+        {import.meta.env.BASE_URL}e/{slug}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Franja arriba del modo comercio cuando también hay cuenta de vecino en este teléfono:
+ * volver a tu cuenta, cambiar a tu otro negocio o, si eres Mike, salir de un negocio ajeno.
+ */
+function OwnerBar({ placeId, placeName }: { placeId: string; placeName: string }) {
+  const qc = useQueryClient();
+  const [, navigate] = useLocation();
+  const me = useGetMe({ query: { queryKey: getGetMeQueryKey(), retry: false, staleTime: 5 * 60_000 } });
+  const mine = useMyBusinesses(!!me.data);
+  const enter = useEnterBusiness();
+  const logout = useMerchantLogout({
+    mutation: {
+      onSuccess: () => {
+        qc.removeQueries({ queryKey: getGetMerchantMeQueryKey() });
+        navigate("/");
+      },
+    },
+  });
+  if (!me.data) return null;
+  const list = mine.data ?? [];
+  const isMine = list.some((b) => b.id === placeId);
+  const others = list.filter((b) => b.id !== placeId);
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-panel/70 px-3 py-2 text-xs">
+      {isMine || me.data.role !== "admin" ? (
+        <Link href="/" className="font-bold text-primary">← Mi cuenta de vecino</Link>
+      ) : (
+        <>
+          <span className="text-muted">Estás viendo {placeName} como {me.data.name.split(" ")[0]}.</span>
+          <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending} className="font-bold text-alert">
+            Salir de este negocio
+          </button>
+        </>
+      )}
+      {others.map((b) => (
+        <button key={b.id} type="button" onClick={() => enter.mutate({ id: b.id })} disabled={enter.isPending} className="ml-auto font-bold text-confianza">
+          Cambiar a {b.name}
+        </button>
+      ))}
+    </div>
   );
 }

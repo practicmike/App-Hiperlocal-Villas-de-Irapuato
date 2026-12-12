@@ -10,6 +10,7 @@ import {
   useAdminOverview,
   useAdminListResidents,
   useAdminApproveResident,
+  useAdminWelcomeFounder,
   useAdminCreateResident,
   useAdminRegenerateKey,
   useAdminBlockResident,
@@ -62,6 +63,7 @@ import {
   getGetUniverseQueryKey,
   getAdminListHomesQueryKey,
   type AccessKey,
+  type OwnedBusiness,
   type AdminResident,
   type AdminPlace,
   type PlaceInput,
@@ -70,7 +72,7 @@ import {
   useAdminListPlaceChanges,
   useAdminRevertPlaceChange,
 } from "@workspace/api-client-react";
-import { ArrowLeft, Copy, Eye, MessageCircle, UserPlus } from "lucide-react";
+import { ArrowLeft, Copy, Eye, MessageCircle, Store, UserPlus } from "lucide-react";
 import { startPreview } from "@/lib/preview";
 import { FALLBACK, PALETTE, whatsappLink } from "@/lib/constellations";
 import { shrinkPhoto, uploadPhoto } from "@/lib/photo";
@@ -230,6 +232,11 @@ function KeyBox({ k, me, onDone }: { k: AccessKey; me: string; onDone: () => voi
   return (
     <div className="mb-4 rounded-2xl border border-primary/50 bg-primary/10 p-4 text-sm">
       <p className="text-lg font-black">Listo: {k.name}</p>
+      {!!k.businesses?.length && (
+        <p className="mb-1 text-xs font-bold text-confianza">
+          Publicado: {k.businesses.map((b) => b.name).join(", ")}. Un solo WhatsApp lleva su llave y cómo entrar a su negocio.
+        </p>
+      )}
       <p className="mb-3 text-xs text-muted">Que lo escanee con la cámara de su teléfono. Entra directo, sin códigos.</p>
       {svg && (
         <div
@@ -242,7 +249,7 @@ function KeyBox({ k, me, onDone }: { k: AccessKey; me: string; onDone: () => voi
       <p className="mb-3 text-center text-xs text-muted">Funciona una sola vez, en el primer teléfono que la abra.</p>
       <div className="flex flex-wrap justify-center gap-2">
         <a
-          href={whatsappLink(k.phone, keyMessage(first, me, link))}
+          href={whatsappLink(k.phone, k.businesses?.length ? founderMessage(first, me, link, k.businesses) : keyMessage(first, me, link))}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 font-bold text-[#0b3d1f]"
@@ -305,6 +312,16 @@ function Residents({ me }: { me: string }) {
     void qc.invalidateQueries({ queryKey: getAdminOverviewQueryKey() });
   };
   const approve = useAdminApproveResident({ mutation: { onSuccess: (k) => (setKey(k), refresh()) } });
+  // Vecino + negocio en un paso: aprueba, publica su negocio y arma un solo WhatsApp.
+  const welcome = useAdminWelcomeFounder({
+    mutation: {
+      onSuccess: (k) => {
+        setKey(k);
+        refresh();
+        void qc.invalidateQueries({ queryKey: getAdminListPlacesQueryKey() });
+      },
+    },
+  });
   const regen = useAdminRegenerateKey({ mutation: { onSuccess: (k) => setKey(k) } });
   const block = useAdminBlockResident({ mutation: { onSuccess: refresh } });
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -352,6 +369,22 @@ function Residents({ me }: { me: string }) {
                   </div>
                   <StatusPill status={r.status} />
                 </div>
+                {r.businesses.length > 0 && (
+                  <ul className="mt-2 space-y-1">
+                    {r.businesses.map((b) => (
+                      <li key={b.id} className="flex flex-wrap items-center gap-2 text-xs">
+                        <Store size={13} className="text-confianza" />
+                        <span className="font-bold">{b.name}</span>
+                        <span className={b.pendingReview ? "text-casas" : b.active ? "text-confianza" : "text-muted"}>
+                          {b.pendingReview ? "Por revisar" : b.active ? "Publicado" : "Oculto"}
+                        </span>
+                        <Link href={`/panel?editar=${b.id}`} className="text-primary underline">
+                          Ver ficha
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {r.status === "approved" && <KeyStatus r={r} />}
                 {editingId === r.id && <ResidentEdit r={r} onDone={() => (setEditingId(null), refresh())} />}
                 {r.role === "admin" && (
@@ -366,9 +399,21 @@ function Residents({ me }: { me: string }) {
                 )}
                 {r.role !== "admin" && (
                   <div className="mt-3 flex flex-wrap gap-2">
+                    {r.status === "pending" && r.businesses.length > 0 && (
+                      <button
+                        onClick={() => welcome.mutate({ id: r.id })}
+                        disabled={welcome.isPending}
+                        className="rounded-full bg-confianza px-3 py-1.5 text-xs font-bold text-space"
+                      >
+                        {welcome.isPending ? "Publicando…" : `Aprobar y publicar ${r.businesses.length === 1 ? r.businesses[0]!.name : "sus negocios"}`}
+                      </button>
+                    )}
                     {r.status === "pending" && (
-                      <button onClick={() => approve.mutate({ id: r.id })} className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-space">
-                        Ya lo conocí · aprobar
+                      <button
+                        onClick={() => approve.mutate({ id: r.id })}
+                        className={r.businesses.length ? "rounded-full border border-white/20 px-3 py-1.5 text-xs" : "rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-space"}
+                      >
+                        {r.businesses.length ? "Solo como vecino" : "Ya lo conocí · aprobar"}
                       </button>
                     )}
                     {r.status === "approved" && (
@@ -543,7 +588,7 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
               )}
             </p>
             <p className="mt-1 text-xs text-ink/80">
-              Revisa la categoría y el giro, ponle ubicación, marca «Visible en la app» y guarda. Luego genera su link de comercio aquí abajo.
+              Revisa la categoría y el giro, ponle ubicación y guarda. Si también pidió su cuenta de vecino, publícalo desde Vecinos con «Aprobar y publicar»: un solo WhatsApp con todo. Si no vive en Villas, marca «Visible en la app» y genera su link de comercio aquí abajo.
             </p>
           </div>
         )}
@@ -559,7 +604,13 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
             {f.description.length < 120 ? `Corta para un buen match (${f.description.length}/120 mínimo sugerido)` : `${f.description.length}/1500`}
           </span>
         </label>
-        <RefineButton text={f.description} kind="lugar" aiEnabled={aiEnabled} onChange={(t) => set("description", t)} />
+        <RefineButton
+          text={f.description}
+          kind="lugar"
+          aiEnabled={aiEnabled}
+          onChange={(t) => set("description", t)}
+          placeContext={{ name: f.name, category: f.category, kind: f.kind, delivers: f.delivers, outsideVillas: f.outsideVillas }}
+        />
         <ConstellationPicker
           list={(cons ?? []).filter((c) => !c.isProperty || c.id === f.constellation)}
           value={f.constellation}
@@ -698,7 +749,7 @@ function Places({ editId, aiEnabled }: { editId: string | null; aiEnabled: boole
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 p-3 text-xs">
             <span className="font-bold text-muted">Link público:</span>
             <span className="break-all font-mono">/e/{places.find((x) => x.id === editing.id)!.slug}</span>
-            <ShareButton slug={places.find((x) => x.id === editing.id)!.slug!} name={f.name} />
+            <ShareButton slug={places.find((x) => x.id === editing.id)!.slug!} name={f.name} teaser={f.description} />
           </div>
         )}
         {editing.id && !current?.isProperty && <AdminNewsBox placeId={editing.id} />}
@@ -1424,6 +1475,38 @@ const keyMessage = (first: string, me: string, link: string) =>
     "Al abrirlo te sale el botón para dejarlo en tu pantalla de inicio. Cualquier duda, aquí estoy.",
   ].join("\n");
 
+/**
+ * Fundador (vecino + negocio): un solo WhatsApp. Su llave de vecino también abre su negocio
+ * (la tiendita arriba en el inicio), así que no hace falta mandarle el link de comercio.
+ */
+const founderMessage = (first: string, me: string, link: string, businesses: OwnedBusiness[]) => {
+  const names = businesses.map((b) => `«${b.name}»`).join(" y ");
+  const one = businesses.length === 1 ? businesses[0]!.name : "tu negocio";
+  return [
+    `Hola ${first}, soy ${me} 👋 Ya eres parte de OrbiTú Villas y ${names} ya ${businesses.length === 1 ? "está publicado" : "están publicados"} 🚀`,
+    "",
+    "Este es tu acceso personal. Ábrelo en tu celular; funciona una sola vez, así que no lo reenvíes:",
+    link,
+    "",
+    `Con esa misma cuenta entras a ${one}: toca la tiendita 🏪 arriba en el inicio. No necesitas otro link.`,
+    "",
+    "Como vecino:",
+    "• Pregunta lo que necesites («tacos a domicilio», «plomero hoy») y te contesta Villas, con vecinos, no anuncios.",
+    "• Enseña tu credencial en los negocios: tu primera visita a cada uno trae regalo.",
+    "",
+    "Como negocio:",
+    "• Escanea la credencial de cada vecino que te visita y dale tu regalo: así entras a «Te lo paso» y otros negocios te mandan clientes.",
+    "• Publica tu novedad del día en «Hoy en Villas».",
+    ...(businesses.some((b) => b.canCatalog) ? ["• Carga tu catálogo con una foto de tu menú y te llegan los pedidos armados por WhatsApp."] : []),
+    "• Sube tus fotos: la primera es tu portada cuando compartes tu link.",
+    "• Afina tu descripción con «Refinar con IA»: entre mejor te describas, mejores matches.",
+    "",
+    "Si quieres que otro celular del negocio (la caja) también registre visitas, dime y te mando un link solo para el negocio.",
+    "",
+    "Al abrirlo te sale el botón para dejarlo en tu pantalla de inicio. Cualquier duda, aquí estoy.",
+  ].join("\n");
+};
+
 /** WhatsApp con el link de comercio: para qué sirve y qué hay adentro. */
 const merchantMessage = (placeName: string, contactName: string | null, link: string, canCatalog: boolean) =>
   [
@@ -2095,7 +2178,7 @@ function Houses({ editId, creator }: { editId: string | null; creator: Creator }
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 p-3 text-xs">
             <span className="font-bold text-muted">Link para compartir:</span>
             <span className="break-all font-mono">/e/{current.slug}</span>
-            <ShareButton slug={current.slug} name={f.name} />
+            <ShareButton slug={current.slug} name={f.name} teaser={f.description} />
           </div>
         )}
         {editing.id && <MerchantKeyBox house placeId={editing.id} placeName={f.name} whatsapp={f.whatsapp} hasKey={!!current?.hasMerchantKey} />}

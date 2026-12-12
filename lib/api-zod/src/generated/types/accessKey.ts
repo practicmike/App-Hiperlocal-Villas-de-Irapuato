@@ -5,10 +5,13 @@
  * App Hiperlocal Villas de Irapuato
  * OpenAPI spec version: 0.2.0
  */
+import type { OwnedBusiness } from './ownedBusiness';
 
 export interface AccessKey {
   /** Se muestra una sola vez; el servidor solo guarda el hash */
   token: string;
   phone: string;
   name: string;
+  /** Negocios que se publicaron junto con su alta (mensaje de bienvenida único) */
+  businesses?: OwnedBusiness[];
 }

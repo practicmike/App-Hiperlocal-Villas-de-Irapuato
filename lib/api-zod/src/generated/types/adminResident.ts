@@ -8,6 +8,7 @@
 import type { AdminResidentKeyStatus } from './adminResidentKeyStatus';
 import type { AdminResidentRole } from './adminResidentRole';
 import type { AdminResidentStatus } from './adminResidentStatus';
+import type { OwnedBusiness } from './ownedBusiness';
 
 export interface AdminResident {
   id: string;
@@ -28,4 +29,6 @@ export interface AdminResident {
   keyUsedAt: Date | null;
   /** Intentos de abrir su llave después de usada (posible reenvío) */
   keyRejectedAttempts: number;
+  /** Negocios de los que es dueño */
+  businesses: OwnedBusiness[];
 }

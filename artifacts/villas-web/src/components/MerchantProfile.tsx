@@ -18,9 +18,23 @@ import type { Payment } from "@/lib/payments";
 import { RefineButton } from "@/components/RefineButton";
 import { errorMessage } from "@/pages/AccessPages";
 
+/** Para qué sirve la descripción: no es un trámite, es lo que hace el match. */
+export const DESCRIBE_PURPOSE =
+  "Cuéntalo con tus palabras: qué haces, qué te hace distinto y para quién es. Entre mejor describas tu negocio, mejores matches consigues cuando un vecino busca algo como lo tuyo.";
+
 const input = "w-full rounded-xl border border-white/15 bg-space-2 px-3 py-2.5 text-base outline-none focus:border-confianza";
 
-export function MerchantProfile({ creatorName, aiEnabled }: { creatorName: string; aiEnabled: boolean }) {
+export function MerchantProfile({
+  creatorName,
+  aiEnabled,
+  placeName,
+  kind,
+}: {
+  creatorName: string;
+  aiEnabled: boolean;
+  placeName: string;
+  kind: "comercio" | "oficio";
+}) {
   const qc = useQueryClient();
   const { data } = useMerchantGetProfile({ query: { queryKey: getMerchantGetProfileQueryKey() } });
   const [open, setOpen] = useState(false);
@@ -63,13 +77,23 @@ export function MerchantProfile({ creatorName, aiEnabled }: { creatorName: strin
             save.mutate({ data: { ...f, description: f.description.trim() } });
           }}
         >
-          <label className="block">
-            <span className="mb-1 block text-xs font-bold text-muted">Cómo es tu negocio</span>
-            <textarea rows={6} maxLength={1500} value={f.description} onChange={(e) => set("description", e.target.value)} className={input} />
+          <div>
+            <label className="block">
+              <span className="mb-1 block text-xs font-bold text-muted">Cómo es tu negocio</span>
+              <span className="mb-2 block text-xs text-ink/70">{DESCRIBE_PURPOSE}</span>
+              <textarea rows={6} maxLength={1500} value={f.description} onChange={(e) => set("description", e.target.value)} className={input} />
+            </label>
+            {/* Fuera del <label>: en algunos celulares el toque se iba al texto y no al botón. */}
             <div className="mt-2">
-              <RefineButton text={f.description} kind="lugar" aiEnabled={aiEnabled} onChange={(t) => set("description", t)} />
+              <RefineButton
+                text={f.description}
+                kind="lugar"
+                aiEnabled={aiEnabled}
+                onChange={(t) => set("description", t)}
+                placeContext={{ name: placeName, kind, delivers: f.delivers }}
+              />
             </div>
-          </label>
+          </div>
           <div>
             <span className="mb-1 block text-xs font-bold text-muted">Horario</span>
             <HoursEditor value={f.hours} onChange={(h) => set("hours", h)} />

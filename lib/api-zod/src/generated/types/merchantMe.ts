@@ -28,4 +28,6 @@ export interface MerchantMe {
   receivedThisMonth: number;
   /** El link es de una casa (venta o renta), no de un comercio */
   isProperty: boolean;
+  /** Ya tiene foto (la primera es la portada de la vista previa al compartir) */
+  hasCover: boolean;
 }

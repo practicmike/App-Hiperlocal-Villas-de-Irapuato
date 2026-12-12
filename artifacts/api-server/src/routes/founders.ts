@@ -20,6 +20,7 @@ import { cleanHours } from "../lib/hours";
 import { refreshEmbedding } from "../lib/places";
 import { notifyCreator } from "../lib/push";
 import { inviterOf } from "../lib/invites";
+import { ensureOwnerResident } from "../lib/owners";
 
 const router: IRouter = Router();
 
@@ -43,11 +44,22 @@ async function guessConstellation(giro: string): Promise<string | null> {
 router.post("/founders/apply", rateLimit("founder-apply", 5, 60 * 60_000), async (req, res) => {
   const b = FounderApplyBody.parse(req.body);
   const whatsapp = normalizePhone(b.whatsapp);
+  // Su cuenta de vecino va en el mismo registro: un solo aviso para Mike y un solo paso al aprobar.
+  const ownerPhone = b.ownerPhone ? normalizePhone(b.ownerPhone) : null;
+  const owner =
+    ownerPhone && ownerPhone.length >= 12
+      ? await ensureOwnerResident({
+          name: b.contactName.trim(),
+          phone: ownerPhone,
+          zone: `Fundador · ${b.business.trim()}`.slice(0, 80),
+        })
+      : null;
+  const alsoResident = owner?.created || owner?.resident.status === "pending" ? ` ${b.contactName.trim().split(/\s+/)[0]} también pide su cuenta de vecino.` : "";
   // Bienes raíces no es un lugar: sus casas, locales y terrenos los da de alta el creador.
   if (b.giro === "Bienes raíces") {
     notifyCreator("fundador", {
       title: `🚀 Fundador: ${b.business.trim()}`,
-      body: "Bienes raíces: da de alta sus propiedades en Tu lugar en Villas.",
+      body: `Bienes raíces: da de alta sus propiedades en Tu lugar en Villas.${alsoResident}`,
       url: "/panel?tab=vivir",
       tag: `fundador-${whatsapp}`,
     });
@@ -75,6 +87,7 @@ router.post("/founders/apply", rateLimit("founder-apply", 5, 60 * 60_000), async
     active: false,
     pendingReview: true,
     verified: false,
+    ...(owner && { ownerResidentId: owner.resident.id }),
   };
   // Si ya mandó su registro y sigue por revisar, se actualiza en vez de duplicarse.
   const [existing] = await db
@@ -87,11 +100,13 @@ router.post("/founders/apply", rateLimit("founder-apply", 5, 60 * 60_000), async
     : await db.insert(placesTable).values(values).returning();
   notifyCreator("fundador", {
     title: `🚀 Fundador: ${place!.name}`,
-    body: "Revísalo y publícalo desde su ficha.",
+    body: alsoResident
+      ? `Revisa su ficha y luego, en Vecinos, «Aprobar y publicar»: un solo WhatsApp para los dos.${alsoResident}`
+      : "Revísalo y publícalo desde su ficha.",
     url: `/panel?editar=${place!.id}`,
     tag: `fundador-${place!.id}`,
   });
-  res.status(201).json({ placeId: place!.id });
+  res.status(201).json({ placeId: place!.id, residentPending: owner ? owner.resident.status === "pending" : null });
 });
 
 /**
@@ -110,17 +125,16 @@ router.post("/business/request", rateLimit("business-request", 5, 60 * 60_000), 
   const inviter = await inviterOf(b.invitedBy);
 
   // Su cuenta personal, solo si vive en Villas y aún no la tiene.
-  const residentRequest = async () => {
+  const residentRequest = async (placeId?: string) => {
     if (!personal) return false;
-    const [already] = await db.select({ id: residentsTable.id }).from(residentsTable).where(eq(residentsTable.phone, personal)).limit(1);
-    if (already) return false;
-    await db.insert(residentsTable).values({
+    const { resident, created } = await ensureOwnerResident({
       name: b.contactName.trim(),
       phone: personal,
       zone: b.zone?.trim() || null,
       invitedById: inviter?.id ?? null,
     });
-    return true;
+    if (placeId) await db.update(placesTable).set({ ownerResidentId: resident.id }).where(eq(placesTable.id, placeId));
+    return created;
   };
 
   // Bienes raíces no es un lugar: sus casas, locales y terrenos los da de alta el creador en «Tu lugar en Villas».
@@ -170,13 +184,13 @@ router.post("/business/request", rateLimit("business-request", 5, 60 * 60_000), 
   const [place] = existing
     ? await db.update(placesTable).set({ ...values, updatedAt: new Date() }).where(eq(placesTable.id, existing.id)).returning()
     : await db.insert(placesTable).values(values).returning();
-  const asResident = await residentRequest();
+  const asResident = await residentRequest(place!.id);
 
   const parts = [
     `${b.contactName.trim()} · ${values.category}.`,
     b.where === "fuera" ? "Fuera de Villas." : null,
     inviter ? `Lo invita ${inviter.name}.` : null,
-    asResident ? "También pide su cuenta de vecino." : null,
+    asResident ? "También pide su cuenta de vecino: al aprobarlo en Vecinos, un solo WhatsApp para los dos." : null,
     "Revísalo en el panel.",
   ];
   notifyCreator("solicitud", {

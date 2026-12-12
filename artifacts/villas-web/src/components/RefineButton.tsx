@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Sparkles, Undo2 } from "lucide-react";
-import { useRefineText, type RefineHomeContext } from "@workspace/api-client-react";
+import { useRefineText, type RefineHomeContext, type RefinePlaceContext } from "@workspace/api-client-react";
 import { errorMessage } from "@/pages/AccessPages";
 
 /**
@@ -13,6 +13,7 @@ export function RefineButton({
   aiEnabled,
   onChange,
   context,
+  placeContext,
 }: {
   text: string;
   kind: "busqueda" | "casa" | "lugar";
@@ -20,6 +21,8 @@ export function RefineButton({
   onChange: (text: string) => void;
   /** Casas: lo capturado en el editor (tipo, operación, datos) para escribir con ese enfoque. */
   context?: RefineHomeContext;
+  /** Negocios: nombre, giro y si lleva a domicilio, para que dos líneas puedan volverse una buena descripción. */
+  placeContext?: RefinePlaceContext;
 }) {
   const [before, setBefore] = useState<string | null>(null);
   const refine = useRefineText({
@@ -38,7 +41,7 @@ export function RefineButton({
         <button
           type="button"
           disabled={tooShort || refine.isPending}
-          onClick={() => refine.mutate({ data: { text: text.trim(), kind, ...(context && { context }) } })}
+          onClick={() => refine.mutate({ data: { text: text.trim(), kind, ...(context && { context }), ...(placeContext && { placeContext }) } })}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-ai/50 px-3 text-sm font-bold text-ai disabled:opacity-40"
         >
           <Sparkles size={15} aria-hidden /> {refine.isPending ? "Refinando…" : "Refinar con IA"}
@@ -56,7 +59,9 @@ export function RefineButton({
           </button>
         )}
       </span>
-      {refine.isError && <span className="text-xs text-alert">{errorMessage(refine.error, "No pude refinarlo.")}</span>}
+      {/* Antes el botón solo se apagaba y nadie sabía por qué. */}
+      {tooShort && !refine.isPending && <span className="text-xs text-muted">Escribe al menos una frase y la IA te ayuda a pulirla.</span>}
+      {refine.isError && <span className="text-sm font-bold text-alert">{errorMessage(refine.error, "No pude refinarlo. Intenta otra vez.")}</span>}
     </span>
   );
 }

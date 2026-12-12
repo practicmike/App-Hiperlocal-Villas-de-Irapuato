@@ -70,6 +70,9 @@ function Main() {
     return <BootSplash />;
   }
   if (fromApp && !me.data && merchant.data) return <Redirect to="/comercio" replace />;
+  // Respaldo de la vista previa del link: /?e=<lugar> abre su tarjeta.
+  const sharedSlug = new URLSearchParams(window.location.search).get("e");
+  if (sharedSlug && /^[a-z0-9-]{1,60}$/.test(sharedSlug)) return <Redirect to={`/e/${sharedSlug}`} replace />;
   // Sitio sin terminar de configurar o API que no responde: decir qué falta, no un error genérico.
   if (setup.isError || !creator.data) return <NeedsSetup problem={null} />;
   if (setup.data && (!setup.data.tablesReady || !setup.data.hasAdmin || setup.data.problem)) {

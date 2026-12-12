@@ -29,7 +29,7 @@ import { refineText } from "../lib/refine";
 import { hashToken, newToken, normalizePhone, requireAdmin } from "../lib/auth";
 import { requireMerchant, firstName } from "../lib/merchant";
 import { rateLimit } from "../lib/rate-limit";
-import { isBlockedSearch } from "../lib/content-filter";
+import { hasProfanity, isBlockedSearch } from "../lib/content-filter";
 import { notifyCreator } from "../lib/push";
 import { config } from "../lib/config";
 import {
@@ -175,13 +175,15 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
   res.status(201).json(await myWishDto(wish));
 });
 
-router.post("/ai/refine", rateLimit("refine", 30, 60 * 60_000), async (req, res) => {
-  const { text, kind, context } = RefineTextBody.parse(req.body);
-  if (await isBlockedSearch(text)) {
+router.post("/ai/refine", rateLimit("refine", 60, 60 * 60_000), async (req, res) => {
+  const { text, kind, context, placeContext } = RefineTextBody.parse(req.body);
+  // Negocios: solo la lista de groserías. La moderación automática puede marcar textos normales
+  // (una barbacoa «de borrego en hoyo» le suena a violencia) y Mike revisa cada cambio igual.
+  if (kind === "lugar" ? hasProfanity(text) : await isBlockedSearch(text)) {
     res.status(400).json({ message: "Cuéntalo sin groserías, por favor." });
     return;
   }
-  const refined = await refineText(text, kind, kind === "casa" ? (context ?? null) : null);
+  const refined = await refineText(text, kind, kind === "casa" ? (context ?? null) : null, kind === "lugar" ? (placeContext ?? null) : null);
   if (!refined) {
     res.status(503).json({ message: "La IA no está disponible ahorita. Intenta en un rato." });
     return;

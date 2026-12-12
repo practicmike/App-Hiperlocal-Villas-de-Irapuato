@@ -9,4 +9,9 @@
 export interface FounderApplied {
   /** @nullable */
   placeId: string | null;
+  /**
+     * true = su cuenta de vecino quedó por aprobar; false = ya era vecino; null = no mandó su WhatsApp personal
+     * @nullable
+     */
+  residentPending?: boolean | null;
 }

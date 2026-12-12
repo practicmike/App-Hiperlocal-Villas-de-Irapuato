@@ -46,4 +46,10 @@ export interface FounderApplication {
      * @maxLength 20
      */
   whatsapp: string;
+  /**
+     * WhatsApp personal del fundador; si llega, también queda como vecino pendiente (un solo aviso)
+     * @maxLength 20
+     * @nullable
+     */
+  ownerPhone?: string | null;
 }

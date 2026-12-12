@@ -10,6 +10,7 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { loadSession } from "./lib/auth";
 import { databaseConfigError, runMigrations } from "@workspace/db";
+import { sharePage } from "./lib/share-page";
 
 const app: Express = express();
 
@@ -70,6 +71,8 @@ app.use(async (_req: Request, _res: Response, next: NextFunction) => {
 // La sesión se carga después de migrar: así la primera visita tras un despliegue
 // con columnas nuevas no pierde la sesión del vecino.
 app.use(loadSession);
+// Link público de un lugar: el HTML de la app con su portada y texto para la vista previa de WhatsApp.
+app.get("/e/:slug", sharePage);
 app.use("/api", router);
 
 app.use("/api", (_req: Request, res: Response) => {
