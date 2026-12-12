@@ -51,8 +51,19 @@ function useSputter(on: boolean) {
   return sputter;
 }
 
-export function NeonWordmark({ on, flick, onToggle }: { on: boolean; flick: number; onToggle: () => void }) {
-  const sputter = useSputter(on);
+export function NeonWordmark({
+  on,
+  flick,
+  onToggle,
+  festive = false,
+}: {
+  on: boolean;
+  flick: number;
+  onToggle: () => void;
+  /** Temporada (Navidad): las letras alternan rojo y verde. No cambia lo que hace tocar el nombre. */
+  festive?: boolean;
+}) {
+  const sputter = useSputter(on && !festive);
   return (
     <p className="min-w-0 flex-1 whitespace-nowrap text-[22px] font-black leading-none">
       <button
@@ -61,9 +72,19 @@ export function NeonWordmark({ on, flick, onToggle }: { on: boolean; flick: numb
         aria-label="OrbiTú"
         className="-m-2 p-2 [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-[#39ff14]/50"
       >
-        <span key={flick} className={on ? `neon-on${sputter ? " neon-sputter" : ""}` : "neon-off"}>
-          OrbiTú
-        </span>
+        {festive ? (
+          <span aria-hidden>
+            {"OrbiTú".split("").map((l, i) => (
+              <span key={i} className="nav-letter">
+                {l}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span key={flick} className={on ? `neon-on${sputter ? " neon-sputter" : ""}` : "neon-off"}>
+            OrbiTú
+          </span>
+        )}
       </button>{" "}
       <span className="text-base font-normal text-muted">Villas</span>
     </p>

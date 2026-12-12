@@ -29,6 +29,7 @@ import { VoiceButton, voiceAvailable } from "@/components/VoiceButton";
 import { RadarMap, type RadarPoint } from "@/components/RadarMap";
 import { NovedadesSheet, hasUnseen, markSeen } from "@/components/NovedadesSheet";
 import { NeonStars, NeonWordmark, useNeon } from "@/components/NeonWordmark";
+import { NavidadOverlay, NavidadStar, useNavidad } from "@/components/temporadas/Navidad";
 import { NoticesBar, NoticesSheet, useNotices } from "@/components/Notices";
 import { useSaved } from "@/lib/saved";
 import { MOVING_QUERY } from "@/lib/vivir";
@@ -58,6 +59,8 @@ const SHEET_FOLDED_PX = 72;
 export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   const guest = me === null;
   const neon = useNeon();
+  // Easter egg de temporada (Guadalupe–Reyes). Aislado en components/temporadas.
+  const navidad = useNavidad();
   const { data, isLoading } = useGetUniverse();
   const places = data?.places ?? [];
   const constellations = useMemo(() => placeConstellations(data?.constellations ?? []), [data]);
@@ -378,8 +381,10 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
         <div className="relative flex h-full flex-col">
           <div className="sky" aria-hidden />
           <NeonStars on={neon.on} />
+          {navidad.disponible && <NavidadStar on={navidad.on} onToggle={navidad.toggle} />}
+          {navidad.on && <NavidadOverlay vuelta={navidad.vuelta} />}
           <header className="pt-safe relative z-10 mx-auto flex w-full max-w-lg items-center gap-2 px-4 pt-3">
-            <NeonWordmark on={neon.on} flick={neon.flick} onToggle={neon.toggle} />
+            <NeonWordmark on={neon.on} flick={neon.flick} onToggle={neon.toggle} festive={navidad.on} />
             {bell}
             {!guest && <BusinessDoor isAdmin={me?.role === "admin"} onMany={() => setMeOpen(true)} />}
             <CreatorAvatar creator={creator} onClick={() => setCreatorOpen(true)} />
