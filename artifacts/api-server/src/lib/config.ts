@@ -28,3 +28,18 @@ export const config = {
 };
 
 export const aiEnabled = () => config.openai.apiKey.length > 0;
+
+/**
+ * Último motivo por el que falló OpenAI en esta instancia. «sin-saldo» = la cuenta se quedó
+ * sin créditos (429 insufficient_quota): no es pasajero, hay que recargar en platform.openai.com.
+ */
+export const aiStatus: { noCredits: boolean; at: number } = { noCredits: false, at: 0 };
+export function noteAiFailure(status: number, body: string) {
+  if (status === 429 && /insufficient_quota|no credits|exceeded your current quota/i.test(body)) {
+    aiStatus.noCredits = true;
+    aiStatus.at = Date.now();
+  }
+}
+export const noteAiSuccess = () => {
+  aiStatus.noCredits = false;
+};

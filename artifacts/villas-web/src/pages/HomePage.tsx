@@ -21,7 +21,7 @@ import { ArrowLeft, Bell, Bookmark, Gift, Check, Heart, Sparkles, ChevronDown, C
 import { PlaceSheet } from "@/components/PlaceSheet";
 import { CreatorAvatar, CreatorSheet } from "@/components/CreatorSheet";
 import { MeSheet } from "@/components/MeSheet";
-import { BusinessDoor } from "@/components/MyBusinesses";
+import { AddBusinessCard, BusinessDoor } from "@/components/MyBusinesses";
 import { expiresLabel } from "@/lib/passes";
 import { Intro, introSeen } from "@/components/Intro";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -381,7 +381,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
           <header className="pt-safe relative z-10 mx-auto flex w-full max-w-lg items-center gap-2 px-4 pt-3">
             <NeonWordmark on={neon.on} flick={neon.flick} onToggle={neon.toggle} />
             {bell}
-            {!guest && <BusinessDoor onMany={() => setMeOpen(true)} />}
+            {!guest && <BusinessDoor isAdmin={me?.role === "admin"} onMany={() => setMeOpen(true)} />}
             <CreatorAvatar creator={creator} onClick={() => setCreatorOpen(true)} />
           </header>
           <NoticesBar notices={notices} onOpen={() => setNoticesOpen("ver")} />
@@ -538,6 +538,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                 query={query}
                 searchId={result.searchId}
                 creatorFirst={firstName}
+                canOffer={!guest}
                 onRetry={() => {
                   setQuery("");
                   setResult(null);
@@ -721,7 +722,7 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
                 <>
                   {groups.length > 1 && (
                     <li className="sticky top-0 z-10 -mx-5 bg-panel px-5 pb-2">
-                      <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" aria-label="Ir a una constelación">
+                      <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" aria-label="Ir a una categoría">
                         {groups.map((g) => (
                           <button
                             key={g.c.id}
@@ -1037,11 +1038,14 @@ function NoResults({
   searchId,
   creatorFirst,
   onRetry,
+  canOffer = false,
 }: {
   query: string;
   searchId: string;
   creatorFirst: string;
   onRetry: () => void;
+  /** Vecino con cuenta: si nadie lo ofrece, quizá él sí (el mejor momento para descubrir que puede sumarse). */
+  canOffer?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -1102,6 +1106,7 @@ function NoResults({
           <button onClick={onRetry} className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 px-4 font-bold">
             <RotateCcw size={16} /> Intentar otra búsqueda
           </button>
+          {canOffer && <AddBusinessCard compact />}
         </div>
       )}
     </div>

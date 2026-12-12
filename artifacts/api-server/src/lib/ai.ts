@@ -1,4 +1,4 @@
-import { config, aiEnabled } from "./config";
+import { config, aiEnabled, noteAiFailure, noteAiSuccess } from "./config";
 import { logger } from "./logger";
 
 const OPENAI = "https://api.openai.com/v1";
@@ -14,8 +14,11 @@ async function openai<T>(path: string, body: unknown): Promise<T> {
     signal: AbortSignal.timeout(12_000),
   });
   if (!res.ok) {
-    throw new Error(`OpenAI ${path} ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const text = await res.text();
+    noteAiFailure(res.status, text);
+    throw new Error(`OpenAI ${path} ${res.status}: ${text.slice(0, 200)}`);
   }
+  noteAiSuccess();
   return (await res.json()) as T;
 }
 

@@ -80,6 +80,7 @@ import type {
   MerchantPhotos,
   MerchantProfile,
   MyBusiness,
+  MyBusinessRequest,
   MyHomeWish,
   MyHomeWishState,
   NewsInput,
@@ -1186,6 +1187,94 @@ export function useListMyBusinesses<TData = Awaited<ReturnType<typeof listMyBusi
 
 
 
+
+export const getRequestMyBusinessUrl = () => {
+
+
+
+
+  return `/api/me/businesses/request`
+}
+
+/**
+ * @summary Un vecino suma su negocio, servicio o emprendimiento; queda «Por revisar» y ya ligado a su cuenta
+ */
+export const requestMyBusiness = async (myBusinessRequest: MyBusinessRequest, options?: Parameters<typeof customFetch>[1]): Promise<MyBusiness> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MyBusiness>(getRequestMyBusinessUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(myBusinessRequest)
+  }
+);}
+
+
+
+
+
+export const getRequestMyBusinessMutationKey = () => ['requestMyBusiness'] as const;
+
+export const getRequestMyBusinessMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestMyBusiness>>, TError,RequestMyBusinessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestMyBusiness>>, TError,RequestMyBusinessMutationVariables, TContext> => {
+
+const mutationKey = getRequestMyBusinessMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestMyBusiness>>, RequestMyBusinessMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestMyBusiness(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestMyBusinessMutationResult = NonNullable<Awaited<ReturnType<typeof requestMyBusiness>>>
+    export type RequestMyBusinessMutationBody = BodyType<MyBusinessRequest>
+    export type RequestMyBusinessMutationError = ErrorType<unknown>
+    export type RequestMyBusinessMutationVariables = {data: BodyType<MyBusinessRequest>}
+
+    /**
+ * @summary Un vecino suma su negocio, servicio o emprendimiento; queda «Por revisar» y ya ligado a su cuenta
+ */
+export const useRequestMyBusiness = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestMyBusiness>>, TError,RequestMyBusinessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestMyBusiness>>,
+        TError,
+        RequestMyBusinessMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestMyBusinessMutationOptions(options));
+    }
 
 export const getOpenMyBusinessUrl = (id: string,) => {
 

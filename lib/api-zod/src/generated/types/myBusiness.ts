@@ -11,4 +11,7 @@ export interface MyBusiness {
   name: string;
   active: boolean;
   isProperty: boolean;
+  /** Es suyo (para Mike, que ve todos para dar soporte) */
+  mine: boolean;
+  category: string;
 }

@@ -245,6 +245,24 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MyBusiness"
+  /me/businesses/request:
+    post:
+      operationId: requestMyBusiness
+      tags: [auth]
+      summary: Un vecino suma su negocio, servicio o emprendimiento; queda «Por revisar» y ya ligado a su cuenta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MyBusinessRequest"
+      responses:
+        "201":
+          description: Registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyBusiness"
   /me/businesses/{id}/open:
     post:
       operationId: openMyBusiness
@@ -3223,7 +3241,33 @@ components:
           type: boolean
         isProperty:
           type: boolean
-      required: [id, name, active, isProperty]
+        mine:
+          type: boolean
+          description: Es suyo (para Mike, que ve todos para dar soporte)
+        category:
+          type: string
+      required: [id, name, active, isProperty, mine, category]
+    MyBusinessRequest:
+      type: object
+      properties:
+        business:
+          type: string
+          minLength: 2
+          maxLength: 80
+        giro:
+          type: string
+          maxLength: 40
+        where:
+          type: string
+          enum: [dentro, fuera, servicio]
+        story:
+          type: string
+          maxLength: 1500
+        whatsapp:
+          type: [string, "null"]
+          maxLength: 20
+          description: WhatsApp del negocio si es otro (null = el de su cuenta)
+      required: [business, giro, where, story, whatsapp]
     AccessKey:
       type: object
       properties:
