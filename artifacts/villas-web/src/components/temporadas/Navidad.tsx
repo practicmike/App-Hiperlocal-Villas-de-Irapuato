@@ -3,11 +3,13 @@
  * Una estrella amarilla entre las del fondo; quien la toca «prende la Navidad» ~9 s.
  * Sin botón ni aviso: se descubre por curiosidad. Para probarlo fuera de temporada: ?navidad=1.
  *
- * Primer experimento de temporadas/skins: todo vive aquí y en navidad.css.
+ * Con tonadita (tonada.ts): «Jingle Bells» en campanitas, de dominio público.
+ * Primer experimento de temporadas/skins: todo vive aquí, en navidad.css y en tonada.ts.
  * Para apagarlo: NAVIDAD_ACTIVA = false.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./navidad.css";
+import { callarTonada, tocarTonada } from "./tonada";
 
 export const NAVIDAD_ACTIVA = true;
 const DURACION_MS = 9000;
@@ -47,13 +49,24 @@ export function useNavidad() {
     setOn(next);
     if (next) {
       setVuelta((n) => n + 1);
+      // Tonadita: arranca con el toque (los navegadores solo dejan sonar así).
+      tocarTonada();
       timer.current = setTimeout(() => {
         onRef.current = false;
         setOn(false);
+        callarTonada();
       }, DURACION_MS);
+    } else {
+      callarTonada();
     }
   }, []);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      callarTonada();
+    },
+    [],
+  );
   return { disponible, on, vuelta, toggle };
 }
 
