@@ -79,13 +79,18 @@ export function HomePage({ me, creator }: { me: Me | null; creator: Creator }) {
   /** Lo último que publicó un comercio hoy: lo que hace que el inicio cambie cada día. */
   const latestNews = [...news].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
 
-  const [screen, setScreen] = useState<"ask" | "radar">("ask");
+  // ?ver=<lugar>: viene de un link compartido; abre el radar con ese lugar (y de ahí sigue explorando).
+  const verInicial = useMemo(() => new URLSearchParams(window.location.search).get("ver"), []);
+  const [screen, setScreen] = useState<"ask" | "radar">(verInicial ? "radar" : "ask");
   /** Radar mostrando solo lo que el vecino guardó. */
   const [savedOnly, setSavedOnly] = useState(false);
   const saved = useSaved(!guest);
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResult | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(verInicial);
+  useEffect(() => {
+    if (verInicial) window.history.replaceState(null, "", window.location.pathname);
+  }, [verInicial]);
   /** Lugar que se pidió «Ver en el mapa» desde su tarjeta. */
   const [focusId, setFocusId] = useState<string | null>(null);
   const [creatorOpen, setCreatorOpen] = useState(false);
