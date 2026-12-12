@@ -1,6 +1,7 @@
 import type { Creator } from "@workspace/api-client-react";
 import { MessageCircle, X } from "lucide-react";
 import { whatsappLink } from "@/lib/constellations";
+import { SelloOrbitu } from "@/components/SelloOrbitu";
 
 /** Cara visible: quién hizo la app y cómo hablar con él, siempre a un toque. */
 export function CreatorAvatar({ creator, onClick }: { creator: Creator; onClick: () => void }) {
@@ -54,6 +55,9 @@ export function CreatorSheet({ creator, onClose }: { creator: Creator; onClose: 
             <MessageCircle size={20} /> Escríbeme
           </a>
         )}
+        <div className="mb-3">
+          <SelloOrbitu size={112} />
+        </div>
         <p className="pb-2 text-center text-xs text-muted">
           Sin anuncios, sin rastreo. Las quejas me llegan solo a mí.
         </p>
