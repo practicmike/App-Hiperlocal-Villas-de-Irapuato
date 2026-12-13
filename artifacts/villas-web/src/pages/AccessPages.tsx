@@ -14,6 +14,7 @@ import {
 import { Home, KeyRound, MessageCircle, Store } from "lucide-react";
 import { CreatorAvatar } from "@/components/CreatorSheet";
 import { whatsappLink } from "@/lib/constellations";
+import { LegalConsent, LegalLinks } from "@/pages/LegalPages";
 
 export const errorMessage = (err: unknown, fallback: string) => {
   const data = (err as { data?: { message?: string } } | null)?.data;
@@ -140,6 +141,7 @@ export function LandingPage({ creator }: { creator: Creator }) {
       <Link href="/" className="mt-4 block text-center text-sm font-bold text-primary underline underline-offset-4">
         Primero quiero ver la guía
       </Link>
+      <LegalLinks className="mt-8" />
     </Shell>
   );
 }
@@ -207,6 +209,7 @@ function ResidentForm({
       <button disabled={request.isPending} className="w-full rounded-2xl bg-primary py-3.5 font-black text-space disabled:opacity-50">
         {request.isPending ? "Enviando…" : "Enviar"}
       </button>
+      <LegalConsent />
     </form>
   );
 }
@@ -357,6 +360,7 @@ function BusinessForm({
       <button disabled={send.isPending} className={`w-full rounded-2xl py-3.5 font-black text-space disabled:opacity-50 ${realEstate ? "bg-[#E6C882]" : "bg-[#50e3c2]"}`}>
         {send.isPending ? "Enviando…" : "Enviar"}
       </button>
+      <LegalConsent />
     </form>
   );
 }

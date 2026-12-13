@@ -16,6 +16,7 @@ import { NeedsSetup, SetupPage } from "@/pages/SetupPage";
 import { MerchantHomePage, MerchantKeyPage, MemberPassPage } from "@/pages/MerchantPages";
 import { SharedPlacePage } from "@/pages/SharedPlacePage";
 import { VivirPage } from "@/pages/VivirPage";
+import { PrivacyPage, TermsPage } from "@/pages/LegalPages";
 import { PreviewBar } from "@/components/PreviewBar";
 import { previewOn } from "@/lib/preview";
 
@@ -38,6 +39,8 @@ function Routes() {
     <Switch>
       {/* Siempre accesibles, aunque el sitio no esté configurado. */}
       <Route path="/setup" component={SetupPage} />
+      <Route path="/privacidad" component={PrivacyPage} />
+      <Route path="/terminos" component={TermsPage} />
       <Route path="/llave/:token">{(p) => <KeyLoginPage token={p.token} />}</Route>
       {/* Modo comercio y credencial: no cargan el universo, solo lo necesario en la caja. */}
       <Route path="/comercio/:token">{(p) => <MerchantKeyPage token={p.token} />}</Route>
