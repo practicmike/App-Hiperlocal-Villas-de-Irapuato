@@ -205,14 +205,35 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
   );
 }
 
+type HomeType = "casa" | "depa" | "terreno" | "local";
+const HOME_TYPES: Array<{ id: HomeType; label: string }> = [
+  { id: "casa", label: "Casas" },
+  { id: "depa", label: "Departamentos" },
+  { id: "terreno", label: "Terrenos" },
+  { id: "local", label: "Locales" },
+];
+/** El tipo va al inicio del giro que se elige en el panel: «Casa…», «Departamento…», «Terreno…», «Local…». */
+function homeType(category: string): HomeType {
+  const c = category.trim().toLowerCase();
+  if (c.startsWith("depa")) return "depa";
+  if (c.startsWith("terreno") || c.startsWith("lote")) return "terreno";
+  if (c.startsWith("local")) return "local";
+  return "casa";
+}
+
 type HomeItem = { id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null; factsLine: string | null; createdAt: string };
 
 /** Las casas publicadas, con filtro de renta y venta (en el inicio del módulo y en «Lo que busco»). */
 function HomesList({ homes, colorOf, onOpenHome }: { homes: HomeItem[]; colorOf: (constellation: string) => string; onOpenHome: (id: string) => void }) {
   const [op, setOp] = useState<"todas" | "renta" | "venta">("todas");
+  const [type, setType] = useState<HomeType | "todo">("todo");
+  const byOp = homes.filter((h) => op === "todas" || h.operation === op);
+  // Solo los tipos que hay con la operación elegida: ningún botón lleva a una lista vacía.
+  const types = HOME_TYPES.filter((t) => byOp.some((h) => homeType(h.category) === t.id));
+  const activeType = type !== "todo" && types.some((t) => t.id === type) ? type : "todo";
   // Las nuevas primero.
-  const shown = homes
-    .filter((h) => op === "todas" || h.operation === op)
+  const shown = byOp
+    .filter((h) => activeType === "todo" || homeType(h.category) === activeType)
     .sort((a, b) => Number(isNew(b.createdAt)) - Number(isNew(a.createdAt)));
   return (
     <>
@@ -234,6 +255,20 @@ function HomesList({ homes, colorOf, onOpenHome }: { homes: HomeItem[]; colorOf:
               </button>
             ))}
           </div>
+          {types.length > 1 && (
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Tipo de propiedad">
+              {[{ id: "todo" as const, label: "Todo" }, ...types].map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setType(t.id)}
+                  aria-pressed={activeType === t.id}
+                  className={`min-h-10 rounded-full px-3.5 text-[13px] font-bold ${activeType === t.id ? "bg-ink text-space" : "border border-white/15 text-muted"}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
           <ul className="mt-3 flex flex-col gap-2.5">
             {shown.map((h) => (
               <li key={h.id}>
@@ -577,8 +612,8 @@ function MyWish({
           </button>
         )}
 
-        <p className="mt-3 text-xs text-muted">Entendimos esto{editable ? " (toca para corregir)" : ""}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-sm font-bold">Buscas:</span>
           {(["renta", "venta"] as const).map((op) => (
             <button
               key={op}
@@ -590,6 +625,20 @@ function MyWish({
               {op === "renta" ? "Rentar" : "Comprar"}
             </button>
           ))}
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">
+          {wish.operation === "renta"
+            ? "Solo te mostramos las que están en renta."
+            : wish.operation === "venta"
+              ? "Solo te mostramos las que están en venta."
+              : "Te mostramos en renta y en venta."}
+          {editable && wish.operation ? " Tócalo otra vez si te da igual." : ""}
+        </p>
+
+        {(facts.length > 0 || wish.tags.length > 0) && (
+          <p className="mt-4 text-xs text-muted">Lo demás que entendimos{editable && wish.tags.length > 0 ? " (toca la × para quitarlo)" : ""}</p>
+        )}
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {facts.map((f) => (
             <span key={f} className="flex min-h-9 items-center rounded-full bg-space-2 px-3 text-xs">
               {f}
