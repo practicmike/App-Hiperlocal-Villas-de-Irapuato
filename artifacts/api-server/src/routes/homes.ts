@@ -210,7 +210,9 @@ router.patch("/homes/wish", async (req, res) => {
     res.status(404).json({ message: "No tienes una búsqueda activa." });
     return;
   }
-  if (wish.status === "hidden") {
+  // En revisión solo se puede borrar (cerrar). El admin sí puede moverle a la suya.
+  const admin = req.resident?.role === "admin" && req.resident.status === "approved";
+  if (wish.status === "hidden" && body.status !== "closed" && !admin) {
     res.status(403).json({ message: "Mike está revisando tu búsqueda." });
     return;
   }

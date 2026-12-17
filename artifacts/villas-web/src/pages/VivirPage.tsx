@@ -131,7 +131,18 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
       />
     );
   } else if (wish) {
-    body = <MyWish wish={wish} onEdit={() => setComposing(true)} onOpenOffer={setOpenOfferId} onOpenHome={setPlaceId} onChanged={refresh} />;
+    body = (
+      <MyWish
+        wish={wish}
+        isAdmin={me?.role === "admin"}
+        homes={homes}
+        colorOf={(c) => (constellations.get(c) ?? FALLBACK).color}
+        onEdit={() => setComposing(true)}
+        onOpenOffer={setOpenOfferId}
+        onOpenHome={setPlaceId}
+        onChanged={refresh}
+      />
+    );
   } else {
     body = (
       <Intro
@@ -194,63 +205,17 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
   );
 }
 
-// ------------------------------------------------------------------ inicio del módulo
+type HomeItem = { id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null; factsLine: string | null; createdAt: string };
 
-function Intro({
-  title,
-  isResident,
-  homes,
-  nearby,
-  colorOf,
-  creator,
-  onStart,
-  onOpenHome,
-  onOpenCreator,
-}: {
-  title: string;
-  isResident: boolean;
-  homes: Array<{ id: string; name: string; category: string; constellation: string; coverUrl: string | null; operation: string | null; priceLabel: string | null; zone: string | null; teaser: string | null; factsLine: string | null; createdAt: string }>;
-  nearby: { groups: Array<{ id: string; name: string; count: number; color: string }>; welcome: number };
-  colorOf: (constellation: string) => string;
-  creator: Creator;
-  onStart: () => void;
-  onOpenHome: (id: string) => void;
-  onOpenCreator: () => void;
-}) {
-  const creatorFirst = creator.name.split(" ")[0] ?? creator.name;
+/** Las casas publicadas, con filtro de renta y venta (en el inicio del módulo y en «Lo que busco»). */
+function HomesList({ homes, colorOf, onOpenHome }: { homes: HomeItem[]; colorOf: (constellation: string) => string; onOpenHome: (id: string) => void }) {
   const [op, setOp] = useState<"todas" | "renta" | "venta">("todas");
   // Las nuevas primero.
   const shown = homes
     .filter((h) => op === "todas" || h.operation === op)
     .sort((a, b) => Number(isNew(b.createdAt)) - Number(isNew(a.createdAt)));
-  const counts = { renta: homes.filter((h) => h.operation === "renta").length, venta: homes.filter((h) => h.operation === "venta").length };
-  const nearbyTotal = nearby.groups.reduce((a, b) => a + b.count, 0);
-
   return (
-    <main className="flex flex-1 flex-col">
-      <h1 className="mt-8 text-[32px] font-black leading-[1.1]">{title}</h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-muted">
-        {isResident
-          ? "Cuéntanos cómo te imaginas tu siguiente casa. Te llegan las que van contigo y tú decides con quién hablar."
-          : "Cuéntanos cómo te imaginas tu vida aquí. Te llegan casas que van contigo y tú decides con quién hablar."}
-      </p>
-
-      <button onClick={onStart} className="mt-6 flex flex-col gap-4 rounded-3xl border border-casas/70 bg-panel/90 p-5 text-left shadow-xl">
-        <span className="text-base leading-relaxed text-muted">“{EXAMPLE}”</span>
-        <span className="flex items-center justify-between">
-          <span className="text-sm font-bold text-casas">Escríbelo o díctalo</span>
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-casas text-space">
-            <Mic size={22} aria-hidden />
-          </span>
-        </span>
-      </button>
-      <p className="mt-4 flex items-center gap-2 text-sm text-confianza">
-        <Lock size={15} aria-hidden /> Nadie ve tu nombre ni tu teléfono
-      </p>
-
-      {homes.length > 0 && (
-        <section className="mt-8" aria-label="Disponibles en Villas">
-          <h2 className="text-lg font-black">Disponibles en Villas</h2>
+    <>
           <div className="mt-3 flex gap-2" role="group" aria-label="Filtrar casas">
             {(
               [
@@ -289,6 +254,62 @@ function Intro({
               </li>
             ))}
           </ul>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ inicio del módulo
+
+function Intro({
+  title,
+  isResident,
+  homes,
+  nearby,
+  colorOf,
+  creator,
+  onStart,
+  onOpenHome,
+  onOpenCreator,
+}: {
+  title: string;
+  isResident: boolean;
+  homes: HomeItem[];
+  nearby: { groups: Array<{ id: string; name: string; count: number; color: string }>; welcome: number };
+  colorOf: (constellation: string) => string;
+  creator: Creator;
+  onStart: () => void;
+  onOpenHome: (id: string) => void;
+  onOpenCreator: () => void;
+}) {
+  const creatorFirst = creator.name.split(" ")[0] ?? creator.name;
+  const nearbyTotal = nearby.groups.reduce((a, b) => a + b.count, 0);
+
+  return (
+    <main className="flex flex-1 flex-col">
+      <h1 className="mt-8 text-[32px] font-black leading-[1.1]">{title}</h1>
+      <p className="mt-3 text-[15px] leading-relaxed text-muted">
+        {isResident
+          ? "Cuéntanos cómo te imaginas tu siguiente casa. Te llegan las que van contigo y tú decides con quién hablar."
+          : "Cuéntanos cómo te imaginas tu vida aquí. Te llegan casas que van contigo y tú decides con quién hablar."}
+      </p>
+
+      <button onClick={onStart} className="mt-6 flex flex-col gap-4 rounded-3xl border border-casas/70 bg-panel/90 p-5 text-left shadow-xl">
+        <span className="text-base leading-relaxed text-muted">“{EXAMPLE}”</span>
+        <span className="flex items-center justify-between">
+          <span className="text-sm font-bold text-casas">Escríbelo o díctalo</span>
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-casas text-space">
+            <Mic size={22} aria-hidden />
+          </span>
+        </span>
+      </button>
+      <p className="mt-4 flex items-center gap-2 text-sm text-confianza">
+        <Lock size={15} aria-hidden /> Nadie ve tu nombre ni tu teléfono
+      </p>
+
+      {homes.length > 0 && (
+        <section className="mt-8" aria-label="Disponibles en Villas">
+          <h2 className="text-lg font-black">Disponibles en Villas</h2>
+          <HomesList homes={homes} colorOf={colorOf} onOpenHome={onOpenHome} />
           <button onClick={onStart} className="mt-3 min-h-11 w-full rounded-2xl border border-casas/50 text-sm font-bold text-casas">
             ¿Ninguna te convence? Cuéntanos qué buscas
           </button>
@@ -507,12 +528,18 @@ function daysLeft(iso: string) {
 
 function MyWish({
   wish,
+  isAdmin,
+  homes,
+  colorOf,
   onEdit,
   onOpenOffer,
   onOpenHome,
   onChanged,
 }: {
   wish: MyHomeWish;
+  isAdmin: boolean;
+  homes: HomeItem[];
+  colorOf: (constellation: string) => string;
   onEdit: () => void;
   onOpenOffer: (id: string) => void;
   onOpenHome: (placeId: string) => void;
@@ -521,9 +548,12 @@ function MyWish({
   const update = useUpdateMyHomeWish({ mutation: { onSuccess: (w) => onChanged(w) } });
   const [showPublic, setShowPublic] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
-  const st = STATUS[wish.status];
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showHomes, setShowHomes] = useState(false);
+  const st = wish.status === "hidden" && isAdmin ? { label: "OCULTA · SOLO TÚ LA VES", color: "text-ai" } : STATUS[wish.status];
   const busy = update.isPending;
-  const editable = wish.status !== "hidden";
+  // En revisión el vecino no la puede mover (solo editarla o borrarla); el admin sí.
+  const editable = wish.status !== "hidden" || isAdmin;
 
   const facts = [
     wish.bedrooms ? `${wish.bedrooms} recámaras o más` : null,
@@ -578,11 +608,12 @@ function MyWish({
           ))}
         </div>
 
-        {editable && (
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <button onClick={onEdit} className="min-h-10 font-bold text-casas">
-              Editar
-            </button>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <button onClick={onEdit} className="min-h-10 font-bold text-casas">
+            Editar
+          </button>
+          {editable && (
+            <>
             {wish.status === "active" && (
               <button disabled={busy} onClick={() => update.mutate({ data: { status: "paused" } })} className="flex min-h-10 items-center gap-1 text-muted">
                 <Pause size={14} aria-hidden /> Pausar
@@ -613,10 +644,26 @@ function MyWish({
                 </button>
               </span>
             )}
-          </div>
-        )}
-        {wish.status === "hidden" && (
-          <p className="mt-3 text-sm leading-relaxed text-muted">Mike la está revisando.</p>
+            </>
+          )}
+          {!confirmDelete ? (
+            <button onClick={() => setConfirmDelete(true)} className="min-h-10 text-muted">
+              Borrar
+            </button>
+          ) : (
+            <span className="flex min-h-10 items-center gap-3">
+              <span className="text-muted">¿Borrar tu búsqueda?</span>
+              <button disabled={busy} onClick={() => update.mutate({ data: { status: "closed" } }, { onSuccess: () => onChanged() })} className="font-bold text-alert">
+                Sí, borrar
+              </button>
+              <button onClick={() => setConfirmDelete(false)} className="text-muted">
+                No
+              </button>
+            </span>
+          )}
+        </div>
+        {wish.status === "hidden" && !isAdmin && (
+          <p className="mt-3 text-sm leading-relaxed text-muted">Mike la está revisando. Si la editas, vuelve a revisión.</p>
         )}
         {update.isError && <p className="mt-2 text-sm text-alert">{errorMessage(update.error, "No pude guardar. Revisa tu conexión.")}</p>}
       </section>
@@ -665,6 +712,20 @@ function MyWish({
         </ul>
       )}
 
+      {homes.length > 0 && (
+        <section className="mt-8" aria-label="Todas las casas">
+          {!showHomes ? (
+            <button onClick={() => setShowHomes(true)} className="flex min-h-12 w-full items-center justify-center gap-1 rounded-2xl border border-casas/50 text-sm font-bold text-casas">
+              Ver todas las casas ({homes.length}) <ChevronRight size={16} aria-hidden />
+            </button>
+          ) : (
+            <>
+              <h2 className="text-lg font-black">Disponibles en Villas</h2>
+              <HomesList homes={homes} colorOf={colorOf} onOpenHome={onOpenHome} />
+            </>
+          )}
+        </section>
+      )}
     </main>
   );
 }
