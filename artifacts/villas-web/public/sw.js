@@ -40,8 +40,8 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  // La presentación para fundadores es una página aparte: no se guarda como la app.
-  if (url.pathname.startsWith("/fundadores")) return;
+  // Las presentaciones (fundadores, asesores) son páginas aparte: no se guardan como la app.
+  if (url.pathname.startsWith("/fundadores") || url.pathname.startsWith("/asesores")) return;
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
