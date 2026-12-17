@@ -176,6 +176,13 @@
       "when": 1797117442066,
       "tag": "0024_packs_y_envio",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797481464578,
+      "tag": "0025_tipo_busqueda",
+      "breakpoints": true
     }
   ]
 }

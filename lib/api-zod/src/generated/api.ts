@@ -3190,6 +3190,7 @@ export const AdminResolveComplaintResponse = zod.void()
 export const GetMyHomeWishResponse = zod.object({
   "wish": zod.union([zod.object({
   "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "propertyType": zod.union([zod.enum(['casa', 'depa', 'terreno', 'local']).describe('casa, depa (departamento), terreno o local'),zod.null()]).optional(),
   "bedrooms": zod.number().int().nullable(),
   "budgetMax": zod.number().int().nullable(),
   "moveWhen": zod.string().nullable(),
@@ -3269,6 +3270,7 @@ export const SaveMyHomeWishBody = zod.object({
 
 export const SaveMyHomeWishResponse = zod.object({
   "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "propertyType": zod.union([zod.enum(['casa', 'depa', 'terreno', 'local']).describe('casa, depa (departamento), terreno o local'),zod.null()]).optional(),
   "bedrooms": zod.number().int().nullable(),
   "budgetMax": zod.number().int().nullable(),
   "moveWhen": zod.string().nullable(),
@@ -3341,12 +3343,14 @@ export const UpdateMyHomeWishBody = zod.object({
   "status": zod.enum(['active', 'paused', 'closed']).optional(),
   "renew": zod.boolean().optional(),
   "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]).optional(),
+  "propertyType": zod.union([zod.enum(['casa', 'depa', 'terreno', 'local']).describe('casa, depa (departamento), terreno o local'),zod.null()]).optional(),
   "bedrooms": zod.number().int().min(1).max(updateMyHomeWishBodyBedroomsMax).nullish(),
   "tags": zod.array(zod.string().max(updateMyHomeWishBodyTagsItemMax)).max(updateMyHomeWishBodyTagsMax).optional()
 })
 
 export const UpdateMyHomeWishResponse = zod.object({
   "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "propertyType": zod.union([zod.enum(['casa', 'depa', 'terreno', 'local']).describe('casa, depa (departamento), terreno o local'),zod.null()]).optional(),
   "bedrooms": zod.number().int().nullable(),
   "budgetMax": zod.number().int().nullable(),
   "moveWhen": zod.string().nullable(),
@@ -3492,6 +3496,7 @@ export const MerchantGetHomesResponse = zod.object({
   "topTags": zod.array(zod.string()),
   "wishes": zod.array(zod.object({
   "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "propertyType": zod.union([zod.enum(['casa', 'depa', 'terreno', 'local']).describe('casa, depa (departamento), terreno o local'),zod.null()]).optional(),
   "bedrooms": zod.number().int().nullable(),
   "budgetMax": zod.number().int().nullable(),
   "moveWhen": zod.string().nullable(),
@@ -3565,6 +3570,7 @@ export const MerchantDescribeHomeResponse = zod.void()
 export const AdminListHomesResponse = zod.object({
   "wishes": zod.array(zod.object({
   "operation": zod.union([zod.enum(['renta', 'venta']),zod.null()]),
+  "propertyType": zod.union([zod.enum(['casa', 'depa', 'terreno', 'local']).describe('casa, depa (departamento), terreno o local'),zod.null()]).optional(),
   "bedrooms": zod.number().int().nullable(),
   "budgetMax": zod.number().int().nullable(),
   "moveWhen": zod.string().nullable(),

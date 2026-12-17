@@ -1,0 +1,1 @@
+ALTER TABLE "home_wishes" ADD COLUMN "property_type" text;

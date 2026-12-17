@@ -18,7 +18,7 @@ import { embed } from "./ai";
 import { logger } from "./logger";
 import { cosineSimilarity, placeFacts } from "./search-core";
 import { photosByPlace } from "./photos";
-import { KNOWN_TAGS, detailLevel, kindFits, readWish, scrubPersonal, wishMatch, type Audience, type MatchExplained, type WishFacts } from "./homes-core";
+import { KNOWN_TAGS, detailLevel, homeKind, kindFits, readWish, scrubPersonal, wishMatch, type Audience, type MatchExplained, type WishFacts, type WishKind } from "./homes-core";
 
 /** Reglas del flujo. */
 export const WISH_DAYS = 30;
@@ -41,6 +41,7 @@ export function offerStatus(o: HomeOffer, now = new Date()): OfferStatus {
 
 export const wishFacts = (w: HomeWish): WishFacts => ({
   operation: w.operation,
+  propertyType: w.propertyType,
   bedrooms: w.bedrooms,
   budgetMax: w.budgetMax,
   moveWhen: w.moveWhen,
@@ -57,6 +58,7 @@ export async function understandWish(text: string): Promise<WishFacts & { public
       const ai = await askAi(text);
       facts = {
         operation: ai.operation ?? base.operation,
+        propertyType: ai.propertyType ?? base.propertyType ?? null,
         bedrooms: ai.bedrooms ?? base.bedrooms,
         budgetMax: ai.budgetMax ?? base.budgetMax,
         moveWhen: ai.moveWhen ?? base.moveWhen,
@@ -74,6 +76,7 @@ export async function understandWish(text: string): Promise<WishFacts & { public
 
 interface AiWish {
   operation: "renta" | "venta" | null;
+  propertyType: WishKind | null;
   bedrooms: number | null;
   budgetMax: number | null;
   moveWhen: string | null;
@@ -95,6 +98,7 @@ async function askAi(text: string): Promise<AiWish> {
           content:
             "Alguien describe la casa que busca en Villas de Irapuato (México) para rentar o comprar. Extrae:\n" +
             '- operation: "renta", "venta" (si quiere comprar) o null.\n' +
+            '- propertyType: qué busca: "casa", "depa" (departamento), "terreno" (o lote) o "local" (para negocio, consultorio, oficina); null si no lo dice o le da igual casa o depa.\n' +
             "- bedrooms: recámaras mínimas (número) o null.\n" +
             "- budgetMax: presupuesto máximo en pesos (número entero; renta al mes) o null.\n" +
             '- moveWhen: cuándo se quiere mudar, máximo 3 palabras ("Ya", "En enero", "En 3 meses", "Sin prisa") o null.\n' +
@@ -114,6 +118,7 @@ async function askAi(text: string): Promise<AiWish> {
   const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
   return {
     operation: p["operation"] === "renta" || p["operation"] === "venta" ? p["operation"] : null,
+    propertyType: (["casa", "depa", "terreno", "local"] as const).find((k) => k === p["propertyType"]) ?? null,
     bedrooms: int(p["bedrooms"], 10),
     budgetMax: int(p["budgetMax"], 200_000_000),
     moveWhen: str(p["moveWhen"], 30),
@@ -152,7 +157,8 @@ export async function homesOfOfferer(place: Place): Promise<Place[]> {
 
 export function matchHome(wish: HomeWish, home: Place, audience: Audience = "prospecto"): (MatchExplained & { placeId: string }) | null {
   // Quien busca casa no quiere que le ofrezcan un local o un terreno (y al revés).
-  if (!kindFits(wish.publicText, home.category)) return null;
+  // Con el tipo ya entendido (o corregido por la persona) manda ese; las búsquedas viejas, por palabras.
+  if (wish.propertyType ? wish.propertyType !== homeKind(home.category) : !kindFits(wish.publicText, home.category)) return null;
   const similarity = wish.embedding && home.embedding ? cosineSimilarity(wish.embedding, home.embedding) : null;
   const m = wishMatch(
     // El texto público: lo que se muestra en común nunca trae datos personales.

@@ -3768,6 +3768,10 @@ components:
     HomeOperation:
       type: string
       enum: [renta, venta]
+    HomePropertyType:
+      type: string
+      description: casa, depa (departamento), terreno o local
+      enum: [casa, depa, terreno, local]
     HomeWishStatus:
       type: string
       enum: [active, paused, closed, hidden, expired]
@@ -3783,6 +3787,10 @@ components:
         operation:
           anyOf:
             - $ref: "#/components/schemas/HomeOperation"
+            - type: "null"
+        propertyType:
+          anyOf:
+            - $ref: "#/components/schemas/HomePropertyType"
             - type: "null"
         bedrooms:
           type: [integer, "null"]
@@ -3957,6 +3965,10 @@ components:
         operation:
           anyOf:
             - $ref: "#/components/schemas/HomeOperation"
+            - type: "null"
+        propertyType:
+          anyOf:
+            - $ref: "#/components/schemas/HomePropertyType"
             - type: "null"
         bedrooms:
           type: [integer, "null"]

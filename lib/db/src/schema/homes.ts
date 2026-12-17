@@ -26,6 +26,8 @@ export const homeWishesTable = pgTable(
     publicText: text("public_text").notNull(),
     // Lo que entendió la IA (o las palabras clave). El prospecto lo puede corregir.
     operation: text("operation", { enum: ["venta", "renta"] }),
+    /** Qué busca: casa, departamento, terreno o local. null = cualquier vivienda (o no lo dijo). */
+    propertyType: text("property_type", { enum: ["casa", "depa", "terreno", "local"] }),
     bedrooms: integer("bedrooms"),
     budgetMax: integer("budget_max"),
     moveWhen: text("move_when"),
