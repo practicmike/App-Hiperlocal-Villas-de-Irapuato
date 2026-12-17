@@ -1,5 +1,10 @@
 /** Ícono del giro: se reconoce qué es cada estrella sin tocarla. El orden importa (lo más específico primero). */
 const RULES: Array<[RegExp, string]> = [
+  // Propiedades: el tipo va al inicio del giro («Departamento en renta», «Terreno»…).
+  [/^departamento|^depa\b/i, "🏢"],
+  [/^terreno|^lote/i, "🌳"],
+  [/^local\b/i, "🏪"],
+  [/^casa\b/i, "🏠"],
   [/pizz/i, "🍕"],
   [/taco|taquer/i, "🌮"],
   [/caf[eé]/i, "☕"],
