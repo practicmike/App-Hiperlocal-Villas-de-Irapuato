@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OrbiTú Villas · Asesores inmobiliarios</title>
 <meta name="description" content="Una invitación de Mike para asesores inmobiliarios con propiedades en Villas de Irapuato.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OrbiTú Villas · Una invitación para asesores inmobiliarios">
+<meta property="og:description" content="Clientes que quieren vivir en Villas, presentados en persona por Mike. Publicar no cuesta.">
+<meta property="og:image" content="https://villas-web.vercel.app/asesores/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://villas-web.vercel.app/asesores">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -70,9 +78,9 @@ p{margin:0}
 .cap span{display:block;color:var(--muted);font-weight:400;font-size:calc(var(--fs) * .88)}
 .cap.fade{animation:pop .45s ease-out}
 /* proceso */
-.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
-.clock{font-weight:900;color:var(--gold);font-size:calc(var(--fs) * .85);white-space:nowrap}
-.ptitle{font-weight:900;font-size:calc(var(--fs) * 1.05);text-align:right}
+.phead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.pnum{font-weight:900;color:var(--gold);font-size:calc(var(--fs) * .85);white-space:nowrap}
+.ptitle{font-weight:900;font-size:calc(var(--fs) * 1.1)}
 .ptitle.fade{animation:pop .4s ease-out}
 .segs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
 .segs i{height:5px;border-radius:9px;background:#ffffff1a;transition:background .4s}
@@ -145,6 +153,10 @@ p{margin:0}
 .rules b{display:block;font-size:calc(var(--fs) * 1.02)}.rules span{color:var(--muted);font-size:calc(var(--fs) * .88);line-height:1.4}
 .rules .money{background:#39ff1412;border:1.5px solid #39ff1455;border-radius:16px;padding:10px;margin:0 -10px}
 .ctas{display:flex;flex-wrap:wrap;gap:10px}
+/* música */
+.music{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(4vw,14px);z-index:3;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #ffffff33;background:#151a45cc;color:var(--muted);font-size:calc(var(--fs) * .8);font-weight:800}
+.music span{font-size:1.2em}.music em{font-style:normal}
+.music[aria-pressed=true]{color:#062b00;background:var(--neon);border-color:var(--neon);box-shadow:0 0 16px #39ff1466}
 /* navegación */
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0c0f2ef2 35%)}
 .dots{display:flex;gap:8px;justify-content:center}
@@ -157,6 +169,7 @@ p{margin:0}
 </head>
 <body>
 <div class="sky" id="sky"></div>
+<button class="music" id="music" aria-label="Música" aria-pressed="false"><span aria-hidden="true">♪</span><em>Música</em></button>
 
 <main class="deck" id="deck" aria-label="Presentación OrbiTú Villas para asesores inmobiliarios">
   <!-- 1 -->
@@ -201,7 +214,7 @@ p{margin:0}
         <p class="lead">Tú solo me mandas la ficha. <b>Del resto me encargo yo.</b></p>
       </div>
       <div class="card proc">
-        <div class="phead"><span class="clock" id="clock">Lunes · 9:00</span><span class="ptitle" id="ptitle"></span></div>
+        <div class="phead"><span class="pnum" id="pnum"></span><span class="ptitle" id="ptitle"></span></div>
         <div class="segs" id="segs"></div>
         <div class="stage">
           <div class="scene" data-s="0">
@@ -237,7 +250,7 @@ p{margin:0}
             </div>
           </div>
           <div class="scene" data-s="6">
-            <div class="closed"><span class="big">🔑</span><b>Cita para verla el sábado</b><span>De tu ficha a un cliente presentado.</span></div>
+            <div class="closed"><span class="big">🔑</span><b>Cita para ver la casa</b><span>De tu ficha a un cliente presentado.</span></div>
           </div>
         </div>
         <p class="hint">Ejemplo.</p>
@@ -284,9 +297,10 @@ p{margin:0}
       </div>
       <div class="ctas">
         <a class="btn neon" id="wa" target="_blank" rel="noopener">Mandarle mi propiedad a Mike</a>
+        <a class="btn" href="/" target="_top">Date una vuelta por OrbiTú</a>
         <a class="btn ghost" id="dudas" target="_blank" rel="noopener">¿Dudas?</a>
       </div>
-      <p class="hint">Publicar no cuesta.</p>
+      <p class="hint">Publicar no cuesta. ¿Quieres ver cómo se ven las casas? <a href="/vivir" target="_top" style="color:var(--gold);font-weight:700">Entra aquí</a>.</p>
     </div>
   </section>
 </main>
@@ -329,8 +343,37 @@ sputter();
 // la voz de Mike
 const voz = $("voz"), play = $("play");
 play.onclick = () => { if (voz.paused) { voz.play().catch(() => {}); } else { voz.pause(); } };
-voz.onplay = () => { play.classList.add("on"); $("playic").textContent = "❚❚"; };
-voz.onpause = voz.onended = () => { play.classList.remove("on"); $("playic").textContent = "▶"; };
+voz.onplay = () => { play.classList.add("on"); $("playic").textContent = "❚❚"; if (musicOn) duck(true); };
+voz.onpause = voz.onended = () => { play.classList.remove("on"); $("playic").textContent = "▶"; if (musicOn) duck(false); };
+
+// música suave, hecha aquí mismo (sin archivos ni canciones de nadie); se baja sola cuando habla Mike
+let ctx = null, master = null, musicOn = false, loopT = null;
+const CHORDS = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]];
+const note = (f, t, dur, vol, type) => {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(1.2, dur / 3)); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+};
+let bar = 0;
+const schedule = () => {
+  const t = ctx.currentTime + .05, ch = CHORDS[bar % CHORDS.length];
+  ch.forEach((f) => note(f / 2, t, 4.2, .05, "sine"));
+  [0, 1, 2, 3, 2, 1].forEach((k, j) => note(ch[k] * 2, t + j * .66, .9, .025, "triangle"));
+  bar++;
+};
+const duck = (low) => { if (master) master.gain.linearRampToValueAtTime(low ? .12 : 1, ctx.currentTime + .4); };
+$("music").onclick = () => {
+  musicOn = !musicOn; $("music").setAttribute("aria-pressed", String(musicOn));
+  if (musicOn) {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+      master = ctx.createGain(); master.gain.value = 1; master.connect(lp); lp.connect(ctx.destination);
+    }
+    ctx.resume(); duck(!voz.paused); schedule(); loopT = setInterval(schedule, 4000);
+  } else { clearInterval(loopT); master.gain.linearRampToValueAtTime(0, ctx.currentTime + .5); setTimeout(() => { if (!musicOn) { ctx.suspend(); master.gain.value = 1; } }, 600); }
+};
 
 // WhatsApp de Mike
 const setLinks = () => {
@@ -407,21 +450,21 @@ const PLAYS = {
     run(); every(run, 300 + 6 * 2700 + 4200);
   },
   proceso(s) {
-    const scenes = [...s.querySelectorAll(".scene")], segs = $("segs"), clock = $("clock"), title = $("ptitle");
+    const scenes = [...s.querySelectorAll(".scene")], segs = $("segs"), num = $("pnum"), title = $("ptitle");
     segs.innerHTML = scenes.map(() => "<i></i>").join("");
     const T = [
-      ["Lunes · 9:00", "Me mandas la ficha", 2800],
-      ["Lunes · 9:10", "La subo a OrbiTú", 2800],
-      ["Lunes · 9:20", "Le escribo su historia", 5200],
-      ["Martes · 20:40", "Una familia la busca", 4000],
-      ["Martes · 20:41", "Hacen match", 2800],
-      ["Martes · 20:45", "Te presento al cliente", 3600],
-      ["Sábado · 11:00", "¡Listo!", 3400],
+      ["Me mandas la ficha", 2800],
+      ["La subo a OrbiTú", 2800],
+      ["Le escribo su historia", 5200],
+      ["Una familia la busca", 4000],
+      ["Hacen match", 2800],
+      ["Te presento al cliente", 3600],
+      ["¡Listo!", 3400],
     ];
     const show = (i) => {
       scenes.forEach((sc, j) => sc.classList.toggle("on", j === i));
       [...segs.children].forEach((x, j) => { x.classList.toggle("on", j === i); x.classList.toggle("done", j < i); });
-      clock.textContent = T[i][0]; title.textContent = T[i][1];
+      num.textContent = `${i + 1}`; title.textContent = T[i][0];
       title.classList.remove("fade"); void title.offsetWidth; title.classList.add("fade");
       if (i === 1) { $("upt").textContent = "Subiendo fotos…"; later(() => ($("upt").textContent = "Publicada ✓"), 2000); }
       if (i === 2) {
@@ -431,8 +474,8 @@ const PLAYS = {
       }
       if (i === 3) typeInto($("typed"), "Busco casa con jardín para mi perro, cerca de un parque y de la escuela", 34);
     };
-    const total = T.reduce((a, t) => a + t[2], 0);
-    const run = () => { let t = 0; T.forEach((x, i) => { later(() => show(i), t); t += x[2]; }); };
+    const total = T.reduce((a, t) => a + t[1], 0);
+    const run = () => { let t = 0; T.forEach((x, i) => { later(() => show(i), t); t += x[1]; }); };
     run(); every(run, total);
   },
   tiles(s) { s.classList.remove("go"); void s.offsetWidth; s.classList.add("go"); },
