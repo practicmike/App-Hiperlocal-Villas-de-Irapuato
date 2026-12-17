@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OrbiTú Villas · Asesores inmobiliarios</title>
 <meta name="description" content="Una invitación de Mike para asesores inmobiliarios con propiedades en Villas de Irapuato.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,189 +10,262 @@
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: de tú, cercano pero profesional; de asesor a asesor. Sin palabras de tecnología.
-   IDEA: el mismo letrero de neón de fundadores; cada lámina responde «¿y a mí qué me deja?».
-   AUDIENCIA: asesoras y asesores de 45+; letra grande, pocas láminas, todo termina en WhatsApp.
-   COLOUR and TYPE: noche #0c0f2e, neón #39ff14, dorado #E6C882, azul #7d80d9, verde agua #50e3c2; Lato 400/700/900.
-   LAYOUT: deck horizontal de 6 láminas; al final, WhatsApp directo a Mike. */
-:root{color-scheme:dark;--bg:#0c0f2e;--bg2:#151a45;--panel:#1b2052;--ink:#eef0ff;--muted:#b4b9e2;--neon:#39ff14;--gold:#E6C882;--blue:#7d80d9;--aqua:#50e3c2;--violet:#c38cf3;--pink:#e38fc1;--red:#ffabab;--sky:#6eb5ff}
+   IDEA: el letrero de neón de OrbiTú; cada lámina responde «¿y a mí qué me deja?» con un ejemplo que se mueve.
+   AUDIENCIA: asesoras y asesores de 45+; letra grande, todo cabe en la pantalla sin scroll, todo termina en WhatsApp.
+   COLOUR and TYPE: noche #0c0f2e, neón #39ff14, dorado #E6C882, azul #7d80d9, verde agua #50e3c2; Lato 400/700/900. */
+:root{color-scheme:dark;--bg:#0c0f2e;--panel:#1b2052;--ink:#eef0ff;--muted:#b4b9e2;--neon:#39ff14;--gold:#E6C882;--blue:#7d80d9;--aqua:#50e3c2;--violet:#c38cf3;--pink:#e38fc1;--red:#ffabab;--sky:#6eb5ff;
+  --fs:clamp(15px,min(4.3vw,2.3vh),19px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:19px/1.55 Lato,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:var(--fs)/1.45 Lato,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
 .sky{position:fixed;inset:0;pointer-events:none;background:radial-gradient(1200px 700px at 70% -10%,#2a2f7a 0,transparent 60%),radial-gradient(900px 600px at -10% 110%,#1d235e 0,transparent 60%)}
 .star{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:tw var(--d) ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.12;transform:scale(.6)}}
-.deck{position:fixed;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;place-items:center;padding:clamp(20px,5vw,64px) max(6vw,20px) 120px;overflow-y:auto}
-.in{width:100%;max-width:980px;display:grid;gap:28px;align-items:center}
-@media(min-width:860px){.two{grid-template-columns:1fr 1fr;gap:56px}}
-h1,h2{margin:0;line-height:1.08;text-wrap:balance;font-weight:900}
-h2{font-size:clamp(34px,5.4vw,54px)}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) max(5vw,18px) calc(84px + env(safe-area-inset-bottom));overflow:hidden}
+.in{width:100%;max-width:980px;display:grid;gap:clamp(10px,2vh,22px);align-items:center}
+@media(min-width:860px) and (min-height:560px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+h2{margin:0;line-height:1.08;text-wrap:balance;font-weight:900;font-size:clamp(26px,min(8vw,4.6vh),52px)}
 p{margin:0}
-.lead{font-size:clamp(20px,2.4vw,23px);color:var(--muted);max-width:36ch}
+.lead{font-size:calc(var(--fs) * 1.05);color:var(--muted);max-width:38ch}
+.lead b{color:var(--ink)}
 .k{color:var(--gold)}
-.word{font-weight:900;font-size:clamp(56px,12vw,120px);letter-spacing:-.02em;background:none;border:0;padding:0;color:#b9d8b4;transition:color .3s,text-shadow .3s}
+.word{font-weight:900;font-size:clamp(52px,min(15vw,9vh),120px);letter-spacing:-.02em;background:none;border:0;padding:0;color:#b9d8b4;transition:color .3s,text-shadow .3s;line-height:1}
 .word.on{color:#eaffe0;text-shadow:0 0 4px #fff,0 0 10px var(--neon),0 0 22px var(--neon),0 0 44px var(--neon),0 0 80px var(--neon);animation:flick 1.3s linear 1}
 .word.on.sput{animation:sput 1.1s linear 1}
 @keyframes flick{0%,8%,14%{opacity:.2}10%,18%,100%{opacity:1}30%{opacity:.6}34%{opacity:1}}
 @keyframes sput{6%{opacity:.25;text-shadow:none}10%{opacity:1}16%{opacity:.45}22%,100%{opacity:1}}
-.sub{font-size:clamp(22px,3vw,30px);color:var(--muted);font-weight:700;margin-left:.3em}
-.hint{font-size:16px;color:var(--muted)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;border:0;background:var(--gold);color:#121531;font-weight:900;font-size:19px;text-decoration:none}
+.sub{font-size:clamp(20px,3vw,30px);color:var(--muted);font-weight:700;margin-left:.3em}
+.hint{font-size:calc(var(--fs) * .82);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;border:0;background:var(--gold);color:#121531;font-weight:900;font-size:calc(var(--fs) * 1.02);text-decoration:none}
 .btn.neon{background:var(--neon);color:#062b00;box-shadow:0 0 24px #39ff1466}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid #ffffff44}
-.card{background:var(--panel);border-radius:24px;padding:22px;box-shadow:0 20px 50px #0006}
-/* ficha fría vs. historia */
-.ficha{display:grid;gap:12px}
-.cold{background:#2a2d3f;border-radius:18px;padding:16px;color:#c9cbd6;font-size:17px}
-.cold b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
-.cold .tags{display:flex;flex-wrap:wrap;gap:8px}
-.cold .tags span{padding:4px 12px;border-radius:8px;background:#3a3e55;font-size:15px}
-.warm{background:linear-gradient(135deg,#1d2366,#16193f);border:1.5px solid #39ff1444;border-radius:18px;padding:16px;font-size:17px;opacity:0;transform:translateY(12px)}
-.warm b{display:block;color:var(--gold);font-size:18px;margin-bottom:6px}
-.show .warm{animation:pop .6s ease-out forwards 1.2s}
-.arrowdown{justify-self:center;color:var(--neon);font-weight:900;font-size:15px;opacity:0}
-.show .arrowdown{animation:pop .4s ease-out forwards .7s}
-@keyframes pop{to{opacity:1;transform:none}}
-/* búsqueda y match */
-.search{display:flex;align-items:flex-start;gap:10px;border:1.5px solid #ffffff2a;border-radius:22px;padding:14px 18px;background:#121640;min-height:84px;font-size:17px}
-.search svg{flex:0 0 auto;margin-top:3px}
-.typed{border-right:2px solid var(--gold)}
-.res{display:grid;gap:10px;margin-top:14px}
-.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#20255a;border-radius:16px;padding:12px 14px;opacity:0;transform:translateX(16px)}
-.show .row{animation:pop .5s ease-out forwards;animation-delay:calc(4.2s + var(--i)*.35s)}
-.row small{display:block;color:var(--muted);font-size:15px}
-.pct{font-weight:900;color:var(--aqua);font-size:20px}
-.bar{height:6px;border-radius:9px;background:#ffffff14;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aqua);width:0;transition:width 1s 4.6s}
-.show .bar i{width:var(--w)}
-/* datos */
-.kpis{display:grid;gap:10px}
-.kpi{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#20255a;border-radius:16px;padding:14px 16px}
-.kpi b{font-size:18px}.kpi small{display:block;color:var(--muted);font-size:15px}
-.kpi strong{font-size:26px;font-weight:900;color:var(--gold)}
-/* reglas */
-.list{display:grid;gap:16px;list-style:none;margin:0;padding:0}
-.list li{display:grid;grid-template-columns:50px 1fr;gap:14px;align-items:start}
-.ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:#ffffff0f}
-.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.list b{display:block;font-size:20px}.list span{color:var(--muted);font-size:17px}
+.card{background:var(--panel);border-radius:22px;padding:clamp(12px,2vh,20px);box-shadow:0 20px 50px #0006}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 /* Mike */
-.mike{display:flex;align-items:center;gap:16px}
-.mike img,.mike .ph{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--neon);box-shadow:0 0 18px #39ff1455;flex:0 0 auto}
-.mike .ph{display:grid;place-items:center;background:#1d2366;font-weight:900;font-size:30px;color:var(--neon)}
-.mike b{display:block;font-size:20px}.mike span{color:var(--muted);font-size:16px}
-.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.mike{display:flex;align-items:center;gap:14px}
+.mike img{width:clamp(64px,10vh,88px);height:clamp(64px,10vh,88px);border-radius:50%;object-fit:cover;border:2px solid var(--neon);box-shadow:0 0 18px #39ff1455;flex:0 0 auto;background:#1d2366}
+.mike b{display:block;font-size:calc(var(--fs) * 1.05)}.mike span{color:var(--muted);font-size:calc(var(--fs) * .85)}
+.play{display:inline-flex;align-items:center;gap:10px;min-height:46px;margin-top:6px;padding:0 16px 0 6px;border-radius:999px;border:1.5px solid #39ff1466;background:#39ff1414;color:var(--ink);font-weight:800;font-size:calc(var(--fs) * .9)}
+.play i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:#062b00;font-style:normal;font-size:14px}
+.wave{display:inline-flex;gap:3px;align-items:center;height:18px}
+.wave s{width:3px;height:6px;border-radius:2px;background:var(--neon);opacity:.5}
+.play.on .wave s{animation:wv .9s ease-in-out infinite;animation-delay:calc(var(--j)*.12s);opacity:1}
+@keyframes wv{0%,100%{height:5px}50%{height:18px}}
+/* órbita */
+.orbit{position:relative;width:min(100%,46vh,380px);aspect-ratio:1;justify-self:center}
+.orbit .ring{position:absolute;inset:12%;border-radius:50%;border:2px dashed #ffffff22}
+.core{position:absolute;inset:36%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#1d2366,#0f1238);border:2px solid var(--neon);box-shadow:0 0 30px #39ff1455;font-weight:900;color:#eaffe0;font-size:calc(var(--fs) * 1.05)}
+.node{position:absolute;width:30%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-size:calc(var(--fs) * .8);color:#121531;background:var(--c);transform:translate(-50%,-50%) scale(.82);opacity:.75;transition:transform .5s,opacity .5s,box-shadow .5s;line-height:1.1}
+.node.on{opacity:1;transform:translate(-50%,-50%) scale(1.05);box-shadow:0 0 0 6px #ffffff18,0 0 30px var(--c)}
+.cap{min-height:2.8em;text-align:center;font-weight:700;font-size:calc(var(--fs) * 1.02)}
+.cap span{display:block;color:var(--muted);font-weight:400;font-size:calc(var(--fs) * .88)}
+.cap.fade{animation:pop .45s ease-out}
+/* ficha que se vuelve historia */
+.cold{background:#2a2d3f;border-radius:16px;padding:14px;color:#c9cbd6}
+.cold b{display:block;color:#fff;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{padding:4px 12px;border-radius:8px;background:#3a3e55;font-size:calc(var(--fs) * .85);transition:opacity .6s,filter .6s}
+.cold{transition:opacity .6s}
+.lbl{display:block;font-size:calc(var(--fs) * .72);font-weight:900;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.melt .tags span{opacity:.35;text-decoration:line-through;filter:grayscale(1)}
+.melt .cold{opacity:.6}
+.melt .tags span:nth-child(2){transition-delay:.12s}.melt .tags span:nth-child(3){transition-delay:.24s}.melt .tags span:nth-child(4){transition-delay:.36s}
+.warm{margin-top:10px;background:linear-gradient(135deg,#1d2366,#16193f);border:1.5px solid #39ff1444;border-radius:16px;padding:14px;min-height:8.5em}
+.warm b{display:block;color:var(--gold);margin-bottom:6px}
+.warm p{color:var(--ink)}
+.cursor::after{content:"";display:inline-block;width:2px;height:1em;background:var(--gold);margin-left:2px;vertical-align:-2px;animation:bl .8s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+/* recorrido del cliente */
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.steps4 span{text-align:center;font-size:calc(var(--fs) * .74);font-weight:800;color:var(--muted);padding-top:8px;border-top:4px solid #ffffff1a;transition:.4s}
+.steps4 span.on{color:var(--neon);border-color:var(--neon)}
+.steps4 span.done{color:var(--ink);border-color:#39ff1466}
+.stage{position:relative;min-height:clamp(235px,31vh,265px)}
+.scene{position:absolute;inset:0;display:grid;align-content:start;gap:10px;opacity:0;pointer-events:none;transition:opacity .4s}
+.scene.on{opacity:1}
+.search{display:flex;align-items:flex-start;gap:10px;border:1.5px solid #ffffff2a;border-radius:18px;padding:12px 14px;background:#121640;min-height:5.2em}
+.search svg{flex:0 0 auto;margin-top:3px}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#20255a;border-radius:16px;padding:12px 14px}
+.mrow small{display:block;color:var(--muted);font-size:calc(var(--fs) * .82)}
+.pct{font-weight:900;color:var(--aqua);font-size:calc(var(--fs) * 1.3)}
+.bar{height:6px;border-radius:9px;background:#ffffff14;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aqua);width:0;transition:width 1.2s .3s}
+.scene.on .bar i{width:94%}
+.mrow.dim{opacity:.5}
+.wa{background:#0b141a;border-radius:16px;padding:10px 12px;display:grid;gap:8px}
+.wa header{display:flex;align-items:center;gap:10px;font-size:calc(var(--fs) * .85);color:#e9edef}
+.wa header i{width:30px;height:30px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-style:normal;color:#062b00;font-weight:900;font-size:13px}
+.wa header small{display:block;color:#8696a0;font-size:calc(var(--fs) * .72)}
+.bub{max-width:92%;background:#202c33;border-radius:12px 12px 12px 3px;padding:8px 10px;font-size:calc(var(--fs) * .88);color:#e9edef}
+.bub b{display:block;font-size:calc(var(--fs) * .72);color:var(--neon)}
+.bub.r{justify-self:end;background:#005c4b;border-radius:12px 12px 3px 12px}
+.bub.r b{color:var(--gold)}
+.scene.on .bub{animation:pop .45s ease-out both}.scene.on .bub:nth-of-type(2){animation-delay:1s}
+.closed{display:grid;place-items:center;text-align:center;gap:8px;padding:18px;border-radius:18px;background:linear-gradient(135deg,#1d2366,#0f1238);border:1.5px solid #39ff1466}
+.closed .big{font-size:calc(var(--fs) * 2.2);line-height:1}
+.closed b{font-size:calc(var(--fs) * 1.15)}
+.closed span{color:var(--muted);font-size:calc(var(--fs) * .88)}
+.scene.on .closed{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+/* beneficios */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:860px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{background:#1b2052;border-radius:16px;padding:clamp(10px,1.6vh,16px);border-top:4px solid var(--c);opacity:0}
+.tile b{display:block;font-size:calc(var(--fs) * .98);line-height:1.2;margin-bottom:4px}
+.tile span{display:block;color:var(--muted);font-size:calc(var(--fs) * .82);line-height:1.35}
+.go .tile{animation:pop .45s ease-out forwards;animation-delay:calc(var(--i)*.22s)}
+/* reglas */
+.rules{display:grid;gap:clamp(8px,1.6vh,14px);list-style:none;margin:0;padding:0}
+.rules li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;opacity:0}
+.go .rules li{animation:pop .45s ease-out forwards;animation-delay:calc(var(--i)*.25s)}
+.ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#ffffff0f}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rules b{display:block;font-size:calc(var(--fs) * 1.02)}.rules span{color:var(--muted);font-size:calc(var(--fs) * .88);line-height:1.4}
+.rules .money{background:#39ff1412;border:1.5px solid #39ff1455;border-radius:16px;padding:10px;margin:0 -10px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
 /* navegación */
-.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0c0f2ee6 40%)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0c0f2ef2 35%)}
 .dots{display:flex;gap:8px;justify-content:center}
 .dots i{width:10px;height:10px;border-radius:9px;background:#ffffff33;transition:.3s}.dots i.on{width:26px;background:var(--neon)}
-.arrow{width:56px;height:56px;border-radius:50%;border:1.5px solid #ffffff44;background:#151a45;display:grid;place-items:center}
+.arrow{width:54px;height:54px;border-radius:50%;border:1.5px solid #ffffff44;background:#151a45;display:grid;place-items:center}
 .arrow svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .arrow:disabled{opacity:.3}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.row,.warm,.arrowdown{opacity:1;transform:none}.bar i{width:var(--w)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tile,.rules li{opacity:1}}
 </style>
 </head>
 <body>
 <div class="sky" id="sky"></div>
 
 <main class="deck" id="deck" aria-label="Presentación OrbiTú Villas para asesores inmobiliarios">
+  <!-- 1 -->
   <section class="slide" aria-label="Portada">
     <div class="in" style="justify-items:start">
       <p><button class="word" id="w1" aria-label="OrbiTú">OrbiTú</button><span class="sub">Villas</span></p>
       <h2>Para quien ayuda a la gente<br><span class="k">a llegar a Villas.</span></h2>
       <div class="mike">
-        <span class="ph" id="mikeph" aria-hidden="true">M</span>
-        <p><b>Mike</b><span>Vecino de Villas y creador de OrbiTú</span></p>
+        <img src="/asesores/mike.jpg" alt="Mike">
+        <div><b>Mike</b><span>Vecino de Villas y creador de OrbiTú</span><br>
+          <button class="play" id="play" aria-label="Escuchar a Mike"><i id="playic">▶</i><span class="wave" aria-hidden="true"><s style="--j:0"></s><s style="--j:1"></s><s style="--j:2"></s><s style="--j:3"></s><s style="--j:4"></s><s style="--j:5"></s></span>Escúchame · 26 s</button>
+        </div>
       </div>
+      <audio id="voz" src="/asesores/mike.m4a" preload="none"></audio>
       <button class="btn" data-go="1">Te cuento</button>
-      <p class="hint">Desliza o usa las flechas.</p>
     </div>
   </section>
 
-  <section class="slide" aria-label="Qué es OrbiTú">
+  <!-- 2 -->
+  <section class="slide" aria-label="Qué es OrbiTú" data-play="orbit">
     <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>En los portales,<br><span class="k">todas las casas se parecen.</span></h2>
-        <p class="lead">Y te llegan muchos curiosos y pocos que de verdad quieren vivir aquí.</p>
-        <p class="lead">OrbiTú es la comunidad de Villas en el celular: los vecinos, sus negocios y las casas donde puede vivir el próximo vecino. Aquí la gente no busca «una casa»: <b style="color:var(--ink)">busca ser vecino de Villas.</b></p>
+      <div style="display:grid;gap:12px">
+        <h2>OrbiTú es Villas<br><span class="k">en tu celular.</span></h2>
+        <p class="lead">Una comunidad de vecinos, no un portal de anuncios. <b>Conozco en persona a cada vecino que entra.</b></p>
       </div>
-      <div class="card ficha" id="ficha">
-        <div class="cold"><b>Casa en venta</b><div class="tags"><span>3 recámaras</span><span>2 baños</span><span>180 m²</span><span>2 autos</span></div></div>
-        <span class="arrowdown">En OrbiTú se cuenta así ↓</span>
-        <div class="warm"><b>Para la familia que quiere jardín y calle tranquila</b>Una casa donde los niños salen en bici a la calle y el perro tiene su jardín. A una cuadra del parque y a cinco minutos caminando de la escuela.</div>
+      <div style="display:grid;gap:8px">
+        <div class="orbit" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="core">Villas</div>
+          <div class="node" style="--c:var(--sky);left:50%;top:14%">Vecinos</div>
+          <div class="node" style="--c:var(--pink);left:86%;top:50%">Negocios</div>
+          <div class="node" style="--c:var(--red);left:50%;top:86%">Avisos</div>
+          <div class="node" style="--c:var(--neon);left:14%;top:50%">Casas</div>
+        </div>
+        <p class="cap" id="cap" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" aria-label="Tu ficha, contada como se vive" data-play="ficha">
+    <div class="in two">
+      <div style="display:grid;gap:12px">
+        <h2>Tu ficha,<br><span class="k">contada como se vive.</span></h2>
+        <p class="lead">Me mandas la ficha que ya tienes y yo la convierto en una historia que se antoje. <b>Tú no haces nada extra.</b></p>
+      </div>
+      <div class="card" id="ficha">
+        <div class="cold"><span class="lbl" style="color:#9aa0b8">En los portales</span><b>Casa en venta</b><div class="tags"><span>3 recámaras</span><span>2 baños</span><span>180 m²</span><span>Cochera 2 autos</span></div></div>
+        <div class="warm"><span class="lbl" style="color:var(--neon)">En OrbiTú</span><b id="wt"></b><p id="wp"></p></div>
+        <p class="hint" style="margin-top:8px">Ejemplo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" aria-label="Así te llega un cliente" data-play="flow">
+    <div class="in two">
+      <div style="display:grid;gap:12px">
+        <h2>Así te llega<br><span class="k">un cliente.</span></h2>
+        <p class="lead">Gente que quiere vivir en Villas, que encontró tu propiedad y que yo te presento en persona.</p>
+      </div>
+      <div class="card">
+        <div class="steps4" id="st"><span>Busca</span><span>Match</span><span>Te presento</span><span>Cierras</span></div>
+        <div class="stage">
+          <div class="scene" data-s="0">
+            <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3a8d6" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="typed" class="cursor"></span></div>
+            <p class="hint">Quien busca lo cuenta con sus palabras, escrito o con su voz.</p>
+          </div>
+          <div class="scene" data-s="1">
+            <div class="mrow"><span>Casa con jardín, junto al parque<small>Tu propiedad · en venta</small><span class="bar"><i></i></span></span><span class="pct">94%</span></div>
+            <div class="mrow dim"><span>Casa de una planta con patio<small>En renta</small></span><span class="pct" style="font-size:1em">71%</span></div>
+          </div>
+          <div class="scene" data-s="2">
+            <div class="wa">
+              <header><i>O</i><span>Casa junto al parque<small>Tú, Ana, Mike</small></span></header>
+              <div class="bub"><b>Mike</b>Ana, te presento a Laura, la asesora de la casa junto al parque. Ella te enseña todo.</div>
+              <div class="bub r"><b>Tú</b>¡Mucho gusto, Ana! ¿Te late verla el sábado?</div>
+            </div>
+          </div>
+          <div class="scene" data-s="3">
+            <div class="closed"><span class="big">🔑</span><b>Cierras tú, con tu cliente</b><span>Y la presentación queda por escrito en ese mismo chat.</span></div>
+          </div>
+        </div>
         <p class="hint">Ejemplo.</p>
       </div>
     </div>
   </section>
 
-  <section class="slide" aria-label="Cómo te junto con quien busca">
-    <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>Te junto con gente que busca<br><span class="k">justo lo que tú tienes.</span></h2>
-        <p class="lead">Quien busca cuenta, escrito o con su voz, cómo quiere vivir. Tu propiedad cuenta cómo se vive en ella. Cuando las dos historias se parecen, se encuentran.</p>
-        <p class="lead"><b style="color:var(--ink)">Tú no haces nada extra:</b> mándame la ficha que ya tienes y yo la convierto en una historia que se antoje.</p>
-      </div>
-      <div class="card" id="demo">
-        <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3a8d6" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="typed" id="typed"></span></div>
-        <div class="res">
-          <div class="row" style="--i:0"><span>Casa con jardín, junto al parque<small>En venta · dentro de Villas</small><span class="bar"><i style="--w:94%"></i></span></span><span class="pct">94%</span></div>
-          <div class="row" style="--i:1"><span>Casa de una planta con patio<small>En renta · dentro de Villas</small><span class="bar"><i style="--w:81%"></i></span></span><span class="pct">81%</span></div>
-          <div class="row" style="--i:2"><span>Terreno para construir<small>En venta · dentro de Villas</small><span class="bar"><i style="--w:63%"></i></span></span><span class="pct">63%</span></div>
-        </div>
-        <p class="hint" style="margin-top:12px">Ejemplo.</p>
+  <!-- 5 -->
+  <section class="slide" aria-label="Por qué publicar en OrbiTú" data-play="tiles">
+    <div class="in">
+      <h2>¿Por qué publicar<br><span class="k">en OrbiTú?</span></h2>
+      <div class="tiles">
+        <div class="tile" style="--c:var(--neon);--i:0"><b>Solo Villas</b><span>Tu propiedad no compite con miles de anuncios.</span></div>
+        <div class="tile" style="--c:var(--gold);--i:1"><b>Gente con intención</b><span>Llegan buscando ser vecinos, no curioseando.</span></div>
+        <div class="tile" style="--c:var(--aqua);--i:2"><b>Confianza</b><span>Cada cliente llega presentado por mí. Nada de anónimos.</span></div>
+        <div class="tile" style="--c:var(--violet);--i:3"><b>Cero trabajo</b><span>Yo redacto y publico tu propiedad.</span></div>
+        <div class="tile" style="--c:var(--sky);--i:4"><b>Datos cada mes</b><span>Qué buscan, a qué precio y en qué sección.</span></div>
+        <div class="tile" style="--c:var(--pink);--i:5"><b>Se ve en Villas</b><span>Carteles de neón en las calles y vecinos que recomiendan.</span></div>
       </div>
     </div>
   </section>
 
-  <section class="slide" aria-label="Lo que ningún portal te da">
+  <!-- 6 -->
+  <section class="slide" aria-label="Cómo trabajamos juntos" data-play="rules">
     <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>Lo que ningún portal<br><span class="k">te da.</span></h2>
-        <p class="lead">A los asesores que publican conmigo les comparto qué está buscando la gente que quiere vivir en Villas: presupuesto, tamaño, sección y lo que más le importa.</p>
-        <p class="lead">Así sabes qué propiedades conseguir y a qué precio se mueven.</p>
-      </div>
-      <div class="card">
-        <p class="hint" style="margin-bottom:12px">Lo que más se buscó este mes</p>
-        <div class="kpis">
-          <div class="kpi"><span><b>Casa en renta con jardín</b><small>Familias con niños</small></span><strong>38%</strong></div>
-          <div class="kpi"><span><b>Casa en venta de 3 recámaras</b><small>Rango más pedido: $2 a $3 millones</small></span><strong>27%</strong></div>
-          <div class="kpi"><span><b>Local para negocio</b><small>Cerca de la entrada principal</small></span><strong>14%</strong></div>
-        </div>
-        <p class="hint" style="margin-top:12px">Ejemplo. Los datos reales te los comparto cada mes.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="slide" aria-label="Cómo trabajamos">
-    <div class="in two">
-      <div style="display:grid;gap:18px">
-        <h2>Cómo trabajamos<br><span class="k">juntos.</span></h2>
-        <p class="lead">Reglas claras desde el principio, para que trabajemos tranquilos.</p>
-      </div>
-      <ul class="list">
-        <li><span class="ic" style="color:var(--neon)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M15 15c2.6 0 4.6 1.6 5.4 4.5"/></svg></span><p><b>El cliente es tuyo</b><span>Quien llega por OrbiTú pasa por mí y yo te lo presento. Nunca te brinco: la operación la cierras tú.</span></p></li>
-        <li><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4.6 9 2.6 9 7.4 0 2-2 3.4-4.5 3.4s-4.5-1.2-4.5-3"/></svg></span><p><b>Trabajamos a éxito</b><span>Solo hay honorarios cuando cierras una operación con un cliente que llegó por OrbiTú: el 20% de tu comisión. Sin cierre, no hay ningún costo.</span></p></li>
-        <li><span class="ic" style="color:var(--aqua)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><p><b>Todo queda por escrito</b><span>Cada vez que te presento a alguien, nos escribimos los tres en un mismo WhatsApp. Ese mensaje es nuestro registro.</span></p></li>
-        <li><span class="ic" style="color:var(--violet)"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><p><b>Solo propiedades de Villas</b><span>Casas, terrenos y locales, en venta o en renta.</span></p></li>
-        <li><span class="ic" style="color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><p><b>Va paso a paso</b><span>OrbiTú se construye a lo largo de 2027. Empieza poco a poco, pero llega gente que sí quiere vivir aquí.</span></p></li>
+      <h2>Cómo trabajamos<br><span class="k">juntos.</span></h2>
+      <ul class="rules">
+        <li style="--i:0"><span class="ic" style="color:var(--neon)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M15 15c2.6 0 4.6 1.6 5.4 4.5"/></svg></span><p><b>El cliente es tuyo</b><span>Yo te lo presento; la operación la cierras tú. Nunca te brinco.</span></p></li>
+        <li style="--i:1" class="money"><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4.6 9 2.6 9 7.4 0 2-2 3.4-4.5 3.4s-4.5-1.2-4.5-3"/></svg></span><p><b>Trabajamos a éxito</b><span>Solo hay honorarios cuando cierras con un cliente que llegó por OrbiTú: el 20% de tu comisión. Sin cierre, no hay ningún costo.</span></p></li>
+        <li style="--i:2"><span class="ic" style="color:var(--aqua)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><p><b>Todo queda por escrito</b><span>Cada presentación se hace en un WhatsApp de tres.</span></p></li>
+        <li style="--i:3"><span class="ic" style="color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><p><b>Solo Villas, paso a paso</b><span>Casas, terrenos y locales. OrbiTú crece a lo largo de 2027.</span></p></li>
       </ul>
     </div>
   </section>
 
+  <!-- 7 -->
   <section class="slide" aria-label="Empecemos">
     <div class="in" style="justify-items:start;max-width:720px">
       <h2>¿Empezamos<br><span class="k">con una propiedad?</span></h2>
-      <p class="lead" style="max-width:40ch">Mándame la ficha por WhatsApp, como ya lo haces. En 48 horas la ves publicada en OrbiTú.</p>
+      <p class="lead">Mándame la ficha por WhatsApp, como ya lo haces. En 48 horas la ves publicada en OrbiTú.</p>
       <div class="mike">
-        <span class="ph" id="mikeph2" aria-hidden="true">M</span>
+        <img src="/asesores/mike.jpg" alt="Mike">
         <p><b>Mike</b><span>Te contesto yo, en persona.</span></p>
       </div>
       <div class="ctas">
         <a class="btn neon" id="wa" target="_blank" rel="noopener">Mandarle mi propiedad a Mike</a>
         <a class="btn ghost" id="dudas" target="_blank" rel="noopener">¿Dudas?</a>
       </div>
-      <p class="hint">Sin costo por publicar. Solo pagas si cierras.</p>
+      <p class="hint">Publicar no cuesta. Solo pagas si cierras.</p>
     </div>
   </section>
 </main>
@@ -206,73 +279,123 @@ p{margin:0}
 <script>
 {
 let MIKE_WA = "9841461524";
-const deck = document.getElementById("deck");
+const $ = (id) => document.getElementById(id);
+const deck = $("deck");
 const slides = [...deck.children];
-const dots = document.getElementById("dots");
+const dots = $("dots");
 dots.innerHTML = slides.map(() => "<i></i>").join("");
-let cur = 0;
+let cur = -1;
 
-// estrellas que se atenúan y brillan
-const sky = document.getElementById("sky");
-sky.innerHTML += Array.from({ length: 46 }, (_, i) => {
+// estrellas
+$("sky").innerHTML += Array.from({ length: 46 }, (_, i) => {
   const s = 1 + (i % 3);
   return `<span class="star" style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;width:${s}px;height:${s}px;--d:${2.4 + (i % 7) * 0.55}s;animation-delay:${(i % 9) * 0.4}s"></span>`;
 }).join("");
 
 const go = (i) => { i = Math.max(0, Math.min(slides.length - 1, i)); slides[i].scrollIntoView({ behavior: "smooth", inline: "start" }); };
-document.getElementById("prev").onclick = () => go(cur - 1);
-document.getElementById("next").onclick = () => go(cur + 1);
+$("prev").onclick = () => go(cur - 1);
+$("next").onclick = () => go(cur + 1);
 document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(+b.dataset.go)));
-addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") go(cur + 1);
-  if (e.key === "ArrowLeft") go(cur - 1);
-});
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
 
-// neón: toca el letrero; de vez en cuando «pierde energía»
-const w1 = document.getElementById("w1");
+// neón
+const w1 = $("w1");
 w1.onclick = () => w1.classList.toggle("on");
 setTimeout(() => w1.classList.add("on"), 700);
-const sputter = () => { setTimeout(() => { if (w1.classList.contains("on")) { w1.classList.add("sput"); setTimeout(() => w1.classList.remove("sput"), 1100); } sputter(); }, 6000 + Math.random() * 9000); };
+const sputter = () => setTimeout(() => { if (w1.classList.contains("on")) { w1.classList.add("sput"); setTimeout(() => w1.classList.remove("sput"), 1100); } sputter(); }, 6000 + Math.random() * 9000);
 sputter();
 
-// WhatsApp de Mike: mensajes listos
+// la voz de Mike
+const voz = $("voz"), play = $("play");
+play.onclick = () => { if (voz.paused) { voz.play().catch(() => {}); } else { voz.pause(); } };
+voz.onplay = () => { play.classList.add("on"); $("playic").textContent = "❚❚"; };
+voz.onpause = voz.onended = () => { play.classList.remove("on"); $("playic").textContent = "▶"; };
+
+// WhatsApp de Mike
 const setLinks = () => {
   const ficha = "Hola Mike, vi la presentación de OrbiTú. Te mando mi propiedad en Villas para publicarla:\n\nTipo (casa, terreno o local):\nVenta o renta:\nPrecio:\nSección:\n\n(Adjunto la ficha y fotos)";
   const dudas = "Hola Mike, vi la presentación de OrbiTú para asesores y tengo una duda:";
-  document.getElementById("wa").href = `https://wa.me/52${MIKE_WA}?text=${encodeURIComponent(ficha)}`;
-  document.getElementById("dudas").href = `https://wa.me/52${MIKE_WA}?text=${encodeURIComponent(dudas)}`;
+  $("wa").href = `https://wa.me/52${MIKE_WA}?text=${encodeURIComponent(ficha)}`;
+  $("dudas").href = `https://wa.me/52${MIKE_WA}?text=${encodeURIComponent(dudas)}`;
 };
 setLinks();
-
-// foto de Mike, si está configurada en la app
 fetch("/api/creator").then((r) => (r.ok ? r.json() : null)).then((c) => {
-  if (!c) return;
-  if (c.whatsapp) { const n = String(c.whatsapp).replace(/\D/g, "").slice(-10); if (n.length === 10) { MIKE_WA = n; setLinks(); } }
-  if (c.photoUrl) ["mikeph", "mikeph2"].forEach((id) => {
-    const el = document.getElementById(id);
-    const img = document.createElement("img"); img.src = c.photoUrl; img.alt = "Mike"; el.replaceWith(img);
-  });
+  const n = String(c?.whatsapp || "").replace(/\D/g, "").slice(-10);
+  if (n.length === 10) { MIKE_WA = n; setLinks(); }
 }).catch(() => {});
 
-// cada lámina se anima al llegar
-const typed = document.getElementById("typed");
-const phrase = "Busco casa con jardín para mi perro, cerca de un parque, y que mis hijos puedan caminar a la escuela";
-let typing;
-const playSlide = (s) => {
-  s.querySelectorAll(".card").forEach((el) => { el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); });
-  if (s.contains(typed)) {
-    clearInterval(typing); typed.textContent = ""; let k = 0;
-    typing = setInterval(() => { typed.textContent = phrase.slice(0, ++k); if (k >= phrase.length) clearInterval(typing); }, 36);
-  }
+// ------------------------------------------ ejemplos que se mueven (solo en la lámina visible)
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const every = (fn, ms) => timers.push(setInterval(fn, ms));
+const stop = () => { timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers = []; };
+const typeInto = (el, text, speed, done) => {
+  el.textContent = ""; let k = 0;
+  const t = setInterval(() => { el.textContent = text.slice(0, ++k); if (k >= text.length) { clearInterval(t); done && done(); } }, speed);
+  timers.push(t);
 };
+
+const PLAYS = {
+  orbit(s) {
+    const nodes = [...s.querySelectorAll(".node")], cap = $("cap");
+    const TXT = [
+      ["Vecinos que se conocen", "Cada uno entra presentado por mí."],
+      ["Negocios de gente de aquí", "Lo que se vende y se hace en Villas."],
+      ["Avisos de la colonia", "Agua, luz y calles cerradas, al momento."],
+      ["El lugar del próximo vecino", "Casas, terrenos y locales. Aquí entras tú."],
+    ];
+    let i = 0;
+    const step = () => {
+      nodes.forEach((n, j) => n.classList.toggle("on", j === i));
+      cap.innerHTML = `${TXT[i][0]}<span>${TXT[i][1]}</span>`;
+      cap.classList.remove("fade"); void cap.offsetWidth; cap.classList.add("fade");
+      i = (i + 1) % nodes.length;
+    };
+    step(); every(step, 2600);
+  },
+  ficha(s) {
+    const card = $("ficha"), wt = $("wt"), wp = $("wp");
+    const run = () => {
+      card.classList.remove("melt"); wt.textContent = ""; wp.textContent = ""; wp.classList.remove("cursor");
+      later(() => card.classList.add("melt"), 1400);
+      later(() => {
+        wp.classList.add("cursor");
+        typeInto(wt, "Para la familia que quiere jardín y calle tranquila", 28, () =>
+          typeInto(wp, "Los niños salen en bici a la calle y el perro tiene su jardín. A una cuadra del parque y a cinco minutos caminando de la escuela.", 26));
+      }, 2300);
+    };
+    run(); every(run, 12000);
+  },
+  flow(s) {
+    const scenes = [...s.querySelectorAll(".scene")], st = [...$("st").children], typed = $("typed");
+    const show = (i) => {
+      scenes.forEach((sc, j) => sc.classList.toggle("on", j === i));
+      st.forEach((x, j) => { x.classList.toggle("on", j === i); x.classList.toggle("done", j < i); });
+    };
+    const run = () => {
+      show(0);
+      typeInto(typed, "Busco casa con jardín para mi perro, cerca de un parque, y que mis hijos caminen a la escuela", 32);
+      later(() => show(1), 4400);
+      later(() => show(2), 7400);
+      later(() => show(3), 11000);
+    };
+    run(); every(run, 14500);
+  },
+  tiles(s) { s.classList.remove("go"); void s.offsetWidth; s.classList.add("go"); },
+  rules(s) { s.classList.remove("go"); void s.offsetWidth; s.classList.add("go"); },
+};
+
 const io = new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting && e.intersectionRatio > 0.6) {
-    cur = slides.indexOf(e.target);
-    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === cur));
-    document.getElementById("prev").disabled = cur === 0;
-    document.getElementById("next").disabled = cur === slides.length - 1;
-    playSlide(e.target);
-  }
+  if (!(e.isIntersecting && e.intersectionRatio > 0.6)) return;
+  const i = slides.indexOf(e.target);
+  if (i === cur) return;
+  cur = i;
+  [...dots.children].forEach((d, j) => d.classList.toggle("on", j === cur));
+  $("prev").disabled = cur === 0;
+  $("next").disabled = cur === slides.length - 1;
+  stop();
+  const p = e.target.dataset.play;
+  if (p && PLAYS[p]) PLAYS[p](e.target);
 }), { root: deck, threshold: [0.6] });
 slides.forEach((s) => io.observe(s));
 }
