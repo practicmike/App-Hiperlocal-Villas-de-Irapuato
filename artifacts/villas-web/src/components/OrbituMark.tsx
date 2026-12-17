@@ -1,5 +1,7 @@
 /**
  * El logo de OrbiTú (C · Órbita): el vecino al centro y el barrio girando alrededor.
+ * La órbita no se dibuja: los 4 puntos están exactamente sobre la elipse
+ * (cx 256, cy 256, rx 176, ry 104, rotada -24°) y el ojo la completa.
  * Única fuente del dibujo dentro de la app; los íconos (public/brand/logo-c.svg,
  * favicon, PNG) usan la misma geometría. Dibuja en coordenadas 0–512 sin fondo.
  */
@@ -15,14 +17,13 @@ export function OrbituMarkShapes() {
           <stop offset="1" stopColor="#6eb5ff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse cx="256" cy="256" rx="176" ry="104" transform="rotate(-24 256 256)" fill="none" stroke="#a6abd6" strokeOpacity=".5" strokeWidth="7" />
       <circle cx="256" cy="256" r="96" fill={`url(#${g})`} />
       <circle cx="256" cy="256" r="52" fill="#6eb5ff" />
       <circle cx="256" cy="256" r="18" fill="#fff" opacity=".85" />
-      <circle cx="98" cy="300" r="26" fill="#E6C882" />
-      <circle cx="404" cy="168" r="26" fill="#e38fc1" />
-      <circle cx="330" cy="356" r="20" fill="#50e3c2" />
-      <circle cx="176" cy="150" r="20" fill="#7d80d9" />
+      <circle cx="90" cy="300" r="26" fill="#E6C882" />
+      <circle cx="405" cy="167" r="26" fill="#e38fc1" />
+      <circle cx="321" cy="340" r="20" fill="#50e3c2" />
+      <circle cx="189" cy="173" r="20" fill="#7d80d9" />
     </>
   );
 }
