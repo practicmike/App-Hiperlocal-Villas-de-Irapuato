@@ -42,7 +42,7 @@ El mismo repo corre en Replit (desarrollo) y en Vercel (producción). `vercel.js
 
 Si perdiste tu llave: vuelve a `/setup` con el mismo WhatsApp; la anterior deja de servir.
 
-**Cambios al esquema:** edita `lib/db/src/schema/`, corre `pnpm --filter @workspace/db run generate` (crea la migración SQL y la embebe en el código), despliega y vuelve a enviar `/setup`: solo aplica lo que falta.
+**Cambios al esquema:** edita `lib/db/src/schema/`, corre `pnpm --filter @workspace/db run generate` (crea la migración SQL y la embebe en el código) y despliega. **No hay que volver a `/setup`:** la API aplica sola las migraciones pendientes con la primera petición después del deploy (`artifacts/api-server/src/app.ts`, idempotente y con candado). Reenviar `/setup` genera una llave de creador nueva y anula la anterior; úsalo solo si perdiste tu llave.
 
 Cómo funciona: el build empaqueta la API en `artifacts/api-server/dist/vercel.mjs` y `api/index.mjs` la expone como una sola función para `/api/*`. Las migraciones viajan dentro de ese paquete (`lib/db/src/migrations.generated.ts`), así no dependen de que Vercel copie archivos sueltos. Sin `DATABASE_URL` o sin tablas, la API responde 503 con lo que falta, y la web lo muestra en lugar de un error genérico.
 
@@ -118,7 +118,7 @@ pnpm workspaces · Node 24 · TypeScript 5.9 · Express 5 · Postgres + Drizzle 
 
 - Tras editar `openapi.yaml`, corre codegen; si no, los tipos del frontend y la validación del backend quedan desfasados.
 - El límite de intentos vive en la tabla `rate_limits` (sirve igual en Replit y en Vercel). Si pruebas muchas llaves falsas desde tu IP, te bloqueas 15 minutos.
-- Cambios al esquema: corre `db push` contra Neon **antes** de desplegar el código que los usa.
+- Cambios al esquema: se aplican solos al desplegar (ver «Despliegue en Vercel»). Las migraciones deben ser compatibles hacia atrás (agregar columnas nullable, no borrar ni renombrar), porque durante unos segundos conviven el código viejo y la base nueva.
 - Borrar una visita en Panel → Visitas también borra el pase que generó o canjeó (limpieza de pruebas).
 - Al editar un lugar se borra su embedding y se recalcula en segundo plano; si OpenAI falla, el lugar sigue encontrándose por palabras.
 - Los sinónimos del buscador están en `search-core.ts` (`SYNONYMS`). Amplíalos con lo que aparezca en "Búsquedas sin resultado".
