@@ -153,6 +153,10 @@ p{margin:0}
 .rules b{display:block;font-size:calc(var(--fs) * 1.02)}.rules span{color:var(--muted);font-size:calc(var(--fs) * .88);line-height:1.4}
 .rules .money{background:#39ff1412;border:1.5px solid #39ff1455;border-radius:16px;padding:10px;margin:0 -10px}
 .ctas{display:flex;flex-wrap:wrap;gap:10px}
+/* pausa */
+.pp{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.5px solid #ffffff33;background:#151a45;color:var(--ink);font-size:13px;font-weight:900;display:grid;place-items:center}
+[data-hold]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x}
+.paused .slide *{animation-play-state:paused!important}
 /* música */
 .music{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(4vw,14px);z-index:3;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #ffffff33;background:#151a45cc;color:var(--muted);font-size:calc(var(--fs) * .8);font-weight:800}
 .music span{font-size:1.2em}.music em{font-style:normal}
@@ -195,7 +199,8 @@ p{margin:0}
         <h2>Más que una app:<br><span class="k">una comunidad.</span></h2>
         <p class="lead">Vecinos, negocios y casas que se conectan y se recomiendan entre sí. <b>Conozco en persona a cada vecino que entra.</b></p>
       </div>
-      <div style="display:grid;gap:6px">
+      <div style="display:grid;gap:6px;position:relative" data-hold>
+        <button class="pp" data-pp aria-label="Pausar" style="position:absolute;right:0;top:0;z-index:2">❚❚</button>
         <div class="net" id="net" aria-hidden="true">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" id="links"></svg>
           <div class="core" id="core">Villas</div>
@@ -213,8 +218,8 @@ p{margin:0}
         <h2>De tu ficha<br><span class="k">a un cliente.</span></h2>
         <p class="lead">Tú solo me mandas la ficha. <b>Del resto me encargo yo.</b></p>
       </div>
-      <div class="card proc">
-        <div class="phead"><span class="pnum" id="pnum"></span><span class="ptitle" id="ptitle"></span></div>
+      <div class="card proc" data-hold>
+        <div class="phead"><span class="pnum" id="pnum"></span><span class="ptitle" id="ptitle"></span><button class="pp" data-pp aria-label="Pausar">❚❚</button></div>
         <div class="segs" id="segs"></div>
         <div class="stage">
           <div class="scene" data-s="0">
@@ -253,7 +258,7 @@ p{margin:0}
             <div class="closed"><span class="big">🔑</span><b>Cita para ver la casa</b><span>De tu ficha a un cliente presentado.</span></div>
           </div>
         </div>
-        <p class="hint">Ejemplo.</p>
+        <p class="hint">Ejemplo · mantén el dedo encima para pausar.</p>
       </div>
     </div>
   </section>
@@ -279,7 +284,7 @@ p{margin:0}
       <h2>Cómo trabajamos<br><span class="k">juntos.</span></h2>
       <ul class="rules">
         <li style="--i:0"><span class="ic" style="color:var(--neon)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M15 15c2.6 0 4.6 1.6 5.4 4.5"/></svg></span><p><b>El cliente es tuyo</b><span>Yo te lo presento; la operación la cierras tú. Nunca te brinco.</span></p></li>
-        <li style="--i:1" class="money"><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4.6 9 2.6 9 7.4 0 2-2 3.4-4.5 3.4s-4.5-1.2-4.5-3"/></svg></span><p><b>Trabajamos a éxito</b><span>Solo hay honorarios cuando cierras con un cliente que llegó por OrbiTú: el 20% de tu comisión. Sin cierre, no hay ningún costo.</span></p></li>
+        <li style="--i:1" class="money"><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4.6 9 2.6 9 7.4 0 2-2 3.4-4.5 3.4s-4.5-1.2-4.5-3"/></svg></span><p><b>Trabajamos a éxito</b><span>Para asesores pioneros, los honorarios son el 10% de tu comisión, y solo cuando cierras con un cliente que llegó por OrbiTú. Sin cierre, no hay ningún costo.</span></p></li>
         <li style="--i:2"><span class="ic" style="color:var(--aqua)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></span><p><b>Todo queda por escrito</b><span>Cada presentación se hace en un WhatsApp de tres.</span></p></li>
         <li style="--i:3"><span class="ic" style="color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><p><b>Solo Villas, paso a paso</b><span>Casas, terrenos y locales. OrbiTú crece a lo largo de 2027.</span></p></li>
       </ul>
@@ -389,15 +394,39 @@ fetch("/api/creator").then((r) => (r.ok ? r.json() : null)).then((c) => {
 }).catch(() => {});
 
 // ------------------------------------------ ejemplos que se mueven (solo en la lámina visible)
-let timers = [];
-const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-const every = (fn, ms) => timers.push(setInterval(fn, ms));
-const stop = () => { timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers = []; };
+// Reloj propio que se puede pausar: al detenerlo, todo el ejemplo se queda congelado.
+let jobs = [], vt = 0, last = performance.now(), paused = false, held = false;
+setInterval(() => {
+  const now = performance.now();
+  if (!paused && !held) vt += now - last;
+  last = now;
+  const due = jobs.filter((j) => j.t <= vt);
+  jobs = jobs.filter((j) => j.t > vt);
+  due.forEach((j) => { if (j.every) jobs.push({ ...j, t: j.t + j.every }); j.fn(); });
+}, 30);
+const later = (fn, ms) => jobs.push({ fn, t: vt + ms });
+const every = (fn, ms) => jobs.push({ fn, t: vt + ms, every: ms });
+const stop = () => { jobs = []; };
 const typeInto = (el, text, speed, done) => {
   el.textContent = ""; let k = 0;
-  const t = setInterval(() => { el.textContent = text.slice(0, ++k); if (k >= text.length) { clearInterval(t); done && done(); } }, speed);
-  timers.push(t);
+  const job = { t: vt + speed, every: speed, fn: () => { el.textContent = text.slice(0, ++k); if (k >= text.length) { jobs = jobs.filter((j) => j !== job && j.fn !== job.fn); done && done(); } } };
+  jobs.push(job);
 };
+const frozen = () => document.body.classList.toggle("paused", paused || held);
+const setPaused = (v) => {
+  paused = v;
+  document.querySelectorAll("[data-pp]").forEach((b) => { b.textContent = v ? "▶" : "❚❚"; b.setAttribute("aria-label", v ? "Seguir" : "Pausar"); });
+  frozen();
+};
+document.querySelectorAll("[data-pp]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); setPaused(!paused); }));
+// Mantener el dedo encima pausa, como en un video; al soltar, sigue.
+document.querySelectorAll("[data-hold]").forEach((el) => {
+  const on = (e) => { if (e.target.closest("[data-pp]")) return; held = true; frozen(); };
+  const off = () => { held = false; frozen(); };
+  el.addEventListener("pointerdown", on);
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => el.addEventListener(ev, off));
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+});
 
 const PLAYS = {
   comunidad(s) {
@@ -490,7 +519,7 @@ const io = new IntersectionObserver((es) => es.forEach((e) => {
   [...dots.children].forEach((d, j) => d.classList.toggle("on", j === cur));
   $("prev").disabled = cur === 0;
   $("next").disabled = cur === slides.length - 1;
-  stop();
+  stop(); setPaused(false);
   const p = e.target.dataset.play;
   if (p && PLAYS[p]) PLAYS[p](e.target);
 }), { root: deck, threshold: [0.6] });
