@@ -260,5 +260,11 @@ export const MIGRATIONS: ReadonlyArray<{ tag: string; statements: readonly strin
       "ALTER TABLE \"places\" ADD COLUMN \"order_rules\" jsonb DEFAULT '{}'::jsonb NOT NULL;",
       "ALTER TABLE \"catalog_items\" ADD COLUMN \"pack_size\" integer;"
     ]
+  },
+  {
+    "tag": "0025_tipo_busqueda",
+    "statements": [
+      "ALTER TABLE \"home_wishes\" ADD COLUMN \"property_type\" text;"
+    ]
   }
 ];

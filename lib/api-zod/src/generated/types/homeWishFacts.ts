@@ -6,9 +6,11 @@
  * OpenAPI spec version: 0.2.0
  */
 import type { HomeOperation } from './homeOperation';
+import type { HomePropertyType } from './homePropertyType';
 
 export interface HomeWishFacts {
   operation: HomeOperation | null;
+  propertyType?: HomePropertyType | null;
   /** @nullable */
   bedrooms: number | null;
   /** @nullable */

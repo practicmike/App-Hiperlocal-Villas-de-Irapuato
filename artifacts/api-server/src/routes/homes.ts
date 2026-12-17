@@ -124,6 +124,7 @@ router.post("/homes/wish", rateLimit("home-wish", 10, 60 * 60_000), async (req, 
     text,
     publicText: read.publicText,
     operation: read.operation,
+    propertyType: read.propertyType ?? null,
     bedrooms: read.bedrooms,
     budgetMax: read.budgetMax,
     moveWhen: read.moveWhen,
@@ -224,6 +225,7 @@ router.patch("/homes/wish", async (req, res) => {
   }
   if (body.operation !== undefined) set.operation = body.operation;
   if (body.bedrooms !== undefined) set.bedrooms = body.bedrooms;
+  if (body.propertyType !== undefined) set.propertyType = body.propertyType;
   if (body.tags) set.tags = [...new Set(body.tags.map((t) => t.trim()).filter(Boolean))].slice(0, 12);
   const [updated] = (await db.update(homeWishesTable).set(set).where(eq(homeWishesTable.id, wish.id)).returning()) as [HomeWish];
   if (body.status === "closed") {

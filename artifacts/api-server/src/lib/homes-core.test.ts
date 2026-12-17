@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { commonWords, parsePrice, readWish, scrubPersonal, wishMatch, type HomeFacts } from "./homes-core";
-import { factsLine, factsSentence, kindFits, type PropertyData } from "./homes-core";
+import { factsLine, factsSentence, homeKind, kindFits, readKind, type PropertyData } from "./homes-core";
+import { normalize } from "./search-core";
 
 test("precios como los escribe el creador", () => {
   assert.equal(parsePrice("$14,500 / mes"), 14500);
@@ -154,4 +155,22 @@ test("a quien busca casa no se le ofrecen locales ni terrenos", () => {
   assert.equal(kindFits("Busco un local para mi estética", "Casa en renta"), false);
   assert.equal(kindFits("Busco terreno para construir", "Terreno en venta"), true);
   assert.equal(kindFits("Algo con patio cerca de la primaria", "Casa en renta"), true);
+});
+
+test("readKind: qué tipo de inmueble pide", () => {
+  const k = (t: string) => readKind(normalize(t));
+  assert.equal(k("Busco un local para mi estética"), "local");
+  assert.equal(k("Un espacio para poner mi negocio cerca de la entrada"), "local");
+  assert.equal(k("Busco terreno para construir mi casa"), "terreno");
+  assert.equal(k("Un depa chico, solo somos dos"), "depa");
+  assert.equal(k("Casa con jardín para mis perritas"), "casa");
+  assert.equal(k("Casa o depa, me da igual"), null);
+  assert.equal(k("Algo con patio cerca de la primaria"), null);
+});
+
+test("homeKind: el tipo de la ficha", () => {
+  assert.equal(homeKind("Departamento en renta"), "depa");
+  assert.equal(homeKind("Terreno en venta"), "terreno");
+  assert.equal(homeKind("Local en renta"), "local");
+  assert.equal(homeKind("Casa en venta"), "casa");
 });

@@ -1456,6 +1456,19 @@ export const HomeOperation = {
   venta: 'venta',
 } as const;
 
+/**
+ * casa, depa (departamento), terreno o local
+ */
+export type HomePropertyType = typeof HomePropertyType[keyof typeof HomePropertyType];
+
+
+export const HomePropertyType = {
+  casa: 'casa',
+  depa: 'depa',
+  terreno: 'terreno',
+  local: 'local',
+} as const;
+
 export type HomeWishStatus = typeof HomeWishStatus[keyof typeof HomeWishStatus];
 
 
@@ -1487,6 +1500,7 @@ export const HomeOfferVia = {
 
 export interface HomeWishFacts {
   operation: HomeOperation | null;
+  propertyType?: HomePropertyType | null;
   /** @nullable */
   bedrooms: number | null;
   /** @nullable */
@@ -1614,6 +1628,7 @@ export interface HomeWishUpdate {
   status?: HomeWishUpdateStatus;
   renew?: boolean;
   operation?: HomeOperation | null;
+  propertyType?: HomePropertyType | null;
   /**
      * @minimum 1
      * @maximum 10

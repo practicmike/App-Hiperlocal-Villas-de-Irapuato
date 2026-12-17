@@ -206,11 +206,11 @@ export function VivirPage({ me, creator }: { me: Me | null; creator: Creator }) 
 }
 
 type HomeType = "casa" | "depa" | "terreno" | "local";
-const HOME_TYPES: Array<{ id: HomeType; label: string }> = [
-  { id: "casa", label: "Casas" },
-  { id: "depa", label: "Departamentos" },
-  { id: "terreno", label: "Terrenos" },
-  { id: "local", label: "Locales" },
+const HOME_TYPES: Array<{ id: HomeType; label: string; one: string }> = [
+  { id: "casa", label: "Casas", one: "Casa" },
+  { id: "depa", label: "Departamentos", one: "Depa" },
+  { id: "terreno", label: "Terrenos", one: "Terreno" },
+  { id: "local", label: "Locales", one: "Local" },
 ];
 /** El tipo va al inicio del giro que se elige en el panel: «Casa…», «Departamento…», «Terreno…», «Local…». */
 function homeType(category: string): HomeType {
@@ -612,8 +612,8 @@ function MyWish({
           </button>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-sm font-bold">Buscas:</span>
+        <p className="mt-4 text-sm font-bold">Buscas</p>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Rentar o comprar">
           {(["renta", "venta"] as const).map((op) => (
             <button
               key={op}
@@ -626,13 +626,24 @@ function MyWish({
             </button>
           ))}
         </div>
+        <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Tipo de propiedad">
+          {HOME_TYPES.map((t) => (
+            <button
+              key={t.id}
+              disabled={!editable || busy}
+              onClick={() => update.mutate({ data: { propertyType: wish.propertyType === t.id ? null : t.id } })}
+              aria-pressed={wish.propertyType === t.id}
+              className={`min-h-9 rounded-full px-3 text-xs font-bold ${wish.propertyType === t.id ? "bg-ink text-space" : "border border-white/15 text-muted"}`}
+            >
+              {t.one}
+            </button>
+          ))}
+        </div>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">
-          {wish.operation === "renta"
-            ? "Solo te mostramos las que están en renta."
-            : wish.operation === "venta"
-              ? "Solo te mostramos las que están en venta."
-              : "Te mostramos en renta y en venta."}
-          {editable && wish.operation ? " Tócalo otra vez si te da igual." : ""}
+          Te mostramos{" "}
+          {wish.propertyType ? (HOME_TYPES.find((t) => t.id === wish.propertyType)?.label.toLowerCase() ?? "casas") : "casas y departamentos"}{" "}
+          {wish.operation === "renta" ? "en renta" : wish.operation === "venta" ? "en venta" : "en renta y en venta"}.
+          {editable && (wish.operation || wish.propertyType) ? " Toca otra vez para quitar un filtro." : ""}
         </p>
 
         {(facts.length > 0 || wish.tags.length > 0) && (

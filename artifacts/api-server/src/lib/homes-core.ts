@@ -8,8 +8,12 @@ import { calibrateSimilarity, normalize } from "./search-core";
 
 export type Operation = "renta" | "venta";
 
+export type WishKind = "casa" | "depa" | "terreno" | "local";
+
 export interface WishFacts {
   operation: Operation | null;
+  /** Lo que busca. null = no lo dijo (cualquier vivienda). */
+  propertyType?: WishKind | null;
   bedrooms: number | null;
   budgetMax: number | null;
   moveWhen: string | null;
@@ -78,6 +82,8 @@ export function readWish(text: string): WishFacts {
       ? "venta"
       : null;
 
+  const propertyType = readKind(n);
+
   let bedrooms: number | null = null;
   const b = n.match(/\b(\d|una|un|uno|dos|tres|cuatro|cinco|seis)\s+(recamaras?|cuartos?|habitaciones?|rec)\b/);
   if (b) bedrooms = /\d/.test(b[1]!) ? Number(b[1]) : (NUMBER_WORDS[b[1]!] ?? null);
@@ -106,8 +112,23 @@ export function readWish(text: string): WishFacts {
   }
 
   const tags = TAGS.filter((t) => t.wish.test(n)).map((t) => t.label);
-  return { operation, bedrooms, budgetMax, moveWhen, tags };
+  return { operation, propertyType, bedrooms, budgetMax, moveWhen, tags };
 }
+
+/** Tipo de inmueble que pide, por palabras (texto ya normalizado). Lo más específico gana. */
+export function readKind(n: string): WishKind | null {
+  if (/\b(local(es)? comercial(es)?|un local|local para|para (mi|un|poner (un|mi)) (negocio|consultorio|estetica|tienda|oficina)|espacio (comercial|para (mi|un) negocio)|poner (un|mi) negocio)\b/.test(n)) return "local";
+  if (/\blocal(es)?\b/.test(n) && !/\b(casas?|depa|departamentos?)\b/.test(n)) return "local";
+  const land = /\b(terrenos?|lotes?)\b/.test(n);
+  if (land && (!/\b(casas?|depa|departamentos?)\b/.test(n) || /\bconstrui/.test(n))) return "terreno";
+  if (/\b(depa|depas|departamentos?|depto)\b/.test(n) && !/\bcasas?\b/.test(n)) return "depa";
+  if (/\bcasas?\b/.test(n) && !/\b(depa|departamentos?)\b/.test(n) && !land) return "casa";
+  return null;
+}
+
+const KIND_OF: Record<PropertyType, WishKind> = { Casa: "casa", Departamento: "depa", Terreno: "terreno", Local: "local" };
+/** El tipo de una propiedad publicada, en las mismas claves que la búsqueda. */
+export const homeKind = (category: string): WishKind => KIND_OF[propertyType(category)];
 
 /**
  * Quita lo que identifica a alguien: teléfonos, correos, links, su nombre

@@ -6,12 +6,14 @@
  * OpenAPI spec version: 0.2.0
  */
 import type { HomeOperation } from './homeOperation';
+import type { HomePropertyType } from './homePropertyType';
 import type { HomeWishUpdateStatus } from './homeWishUpdateStatus';
 
 export interface HomeWishUpdate {
   status?: HomeWishUpdateStatus;
   renew?: boolean;
   operation?: HomeOperation | null;
+  propertyType?: HomePropertyType | null;
   /**
      * @minimum 1
      * @maximum 10
