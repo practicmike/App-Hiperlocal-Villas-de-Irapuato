@@ -24,6 +24,10 @@
       "dest": "/fundadores/index.html"
     },
     {
+      "src": "/asesores/?",
+      "dest": "/asesores/index.html"
+    },
+    {
       "handle": "filesystem"
     },
     {
